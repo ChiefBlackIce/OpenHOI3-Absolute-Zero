@@ -1168,6 +1168,7 @@ public partial class CMapView : Node2D
 		Interface.Map.CFactionMapColours? factions = custom?.Factions?.Invoke(_state);
 		bool changed = false;
 		bool knowledgeInAlpha = _surface?.KnowledgeInAlpha == true;
+		Func<Sim.Countries.CCountry, CColor>? countryColour = _surface?.CountryColour;
 		for (int id = 0; id < _map.ProvinceCount; id++)
 		{
 			CProvince province = _state.Provinces[id];
@@ -1313,7 +1314,7 @@ public partial class CMapView : Node2D
 			{
 				// The controller's colour with the owner's as the thin stripes - the other way round in the lobby
 				// (mapmodes.md, section 1).
-				(CColor ground, CColor stripes) = CPoliticalMapColours.Of(_state, province, viewer, IsLobby);
+				(CColor ground, CColor stripes) = CPoliticalMapColours.Of(_state, province, viewer, IsLobby, countryColour);
 				colour = ground.ToGodot();
 				stripe = stripes.ToGodot();
 				dimmed = !IsLobby;
