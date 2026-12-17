@@ -1345,6 +1345,12 @@ history: `git show 257ed568:CLAUDE.md`.
 - the dates of the orders windows quicker to set in an enhanced game, on the user's word: the choice `quick_mission_dates` - 5, 10 or 100 at once with Alt, Ctrl or Shift, the mouse wheel over a date, and "continuous" cleared by moving one (`CDateWidget`, `CAirOrdersControls`; `fleetsandair.md`, section 4).
 - the next division's name in the designer and a player's own names for a design's divisions, in an enhanced game, on the user's word: a text kept with the template, a count for each text, its number set by hand (`CDivisionNames`, `CDivisionNaming`, `CSaveDivisionNames`; `builders.md`, section 14).
 - the name `change_province_name` gave a province kept through a save and a load, on the user's word: the enhanced fix `saved_province_names` (`CSaveProvinceName`; `effects.md`, section 5; `savegame.md`, section 38).
+- A mod's front end look, 2026-12-16, ours and an enhanced game's (`Content/Frontend`, `Interface/Frontend`, `src/FrontEnd/CMenuScene`):
+  `interface/openhoi/frontend.txt` gives the loading screen a slideshow by the clock, the title music two parts split at its drop,
+  and the main menu a scene of layers - drifting, warped, lit by lightning with its thunder - an entrance timed to the drop, no
+  Quick Start and elements hidden; and `interface/openhoi/buttons.txt` a look for the buttons of a sprite - glass blurring
+  the screen behind, a picture under the mouse, the words' colours, the frame catching the lightning - with the loading
+  line placed where the mod says; an icon's glass and the game options' open tab marked chosen, for a look to show. Asked for by the user as the start of BlackICE's new look - `frontendlook.md`
 
 ## The diary
 

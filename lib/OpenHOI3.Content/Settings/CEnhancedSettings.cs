@@ -50,6 +50,11 @@ namespace OpenHOI3.Content.Settings;
 /// opens (so decided). The player's choice holds in any game; set by the game options' Game tab where a mod
 /// declares its box (gameoptions.md, section 3; savegame.md, section 30; <c>docs/compatibility.md</c>, entry 49).
 /// </param>
+/// <param name="DaltonicMapColours">
+/// Whether the map keeps the colours its effect files give without the engine's <c>OPENHOI3_MAP_COLOURS</c>: on, the
+/// original's colours, for a player who tells colours apart badly; off, an enhanced game's effect files may draw the
+/// map in colours of their own (shaders.md, section 2; gameoptions.md, section 5).
+/// </param>
 /// <param name="SoundVolumes">
 /// How loud the player has set single sound effects, 0 to 99 by the sound's name in <c>interface/sound.sfx</c>, without
 /// case; one at its full volume is not among them, and null where none is set. Set from a page of a mod's windows and
@@ -65,7 +70,7 @@ public sealed record CEnhancedSettings(int PreMonthDays = 0, int TimedMinutes = 
 	EWindowMode? WindowMode = null, float? UiScale = null, bool GameCursors = true,
 	string WikiTheme = CEnhancedSettings.DefaultWikiTheme, string WikiFontSize = CEnhancedSettings.DefaultWikiFontSize,
 	bool WikiExplanations = false, CWindowPlace? WikiWindow = null, bool? CompressSaves = null,
-	string WeatherDisplay = CEnhancedSettings.DefaultWeatherDisplay, EEventWindowPlace MessagePopup = EEventWindowPlace.AsFiled,
+	string WeatherDisplay = CEnhancedSettings.DefaultWeatherDisplay, EEventWindowPlace MessagePopup = EEventWindowPlace.AsFiled, bool DaltonicMapColours = false,
 	IReadOnlyDictionary<string, int>? SoundVolumes = null, IReadOnlyDictionary<int, string>? ObserverChoices = null)
 {
 	/// <summary>A sound effect's volume where the player has set none: as loud as the game plays it.</summary>
