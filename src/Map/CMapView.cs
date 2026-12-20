@@ -641,6 +641,9 @@ public partial class CMapView : Node2D
 	/// <summary>The style the surface draws in: the mode's own.</summary>
 	private int SurfaceStyle => CustomInFull ? FullStyle(CustomSource!) : Style(_mode);
 
+	/// <summary>Whether the political map mode is what is shown, a mod's own figure in full not over it: told to the effects.</summary>
+	private bool PoliticalShown => _mode == MapMode.Political && !CustomInFull;
+
 	/// <summary>
 	/// The style a weather figure in full colours is drawn in: the supply and infrastructure modes', as every other custom
 	/// map mode's, in place of the terrain's own, which takes no province's colour - and for one shown of the sea the air
@@ -802,6 +805,7 @@ public partial class CMapView : Node2D
 			{
 				_surface.Style = SurfaceStyle;
 				_surface.TreeSnow = value == MapMode.Weather ? Snowed : null;
+				CMapSurface.PoliticalShown = PoliticalShown;
 			}
 			RefreshColours();
 		}
@@ -871,6 +875,7 @@ public partial class CMapView : Node2D
 		{
 			_surface.Style = SurfaceStyle;
 			_surface.PreparesTint = _state.Rules.Enhanced;
+			CMapSurface.PoliticalShown = PoliticalShown;
 		}
 		_material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
 		_provinceIds = BuildProvinceTexture();
@@ -1201,6 +1206,7 @@ public partial class CMapView : Node2D
 			if (_surface is not null)
 			{
 				_surface.Style = SurfaceStyle;
+				CMapSurface.PoliticalShown = PoliticalShown;
 			}
 			RefreshColours();
 		}
