@@ -4434,6 +4434,7 @@ public partial class CSession : Node
 	/// fires that event for the player, its trigger not asked, <c>--event=2602:1861</c> for a province of his and
 	/// <c>--event=2001:SPR</c> for another country, which answers it as the AI does,
 	/// <c>--lock=Supplies</c> locks that slider of the production screen,
+	/// <c>--combat=land</c> (or <c>naval</c>, <c>air</c>) brings up the window of the game's first battle of that kind,
 	/// <c>--select=Luftflotte II</c> selects the player's unit of that name, and with several apart by | each in turn,
 	/// <c>--click=700,310;r1240,886;h48</c> clicks at those points of the canvas, in turn -
 	/// with r the right button, with s shift held, with c Ctrl held, with a Alt held, with t1.5: before the point
@@ -4488,7 +4489,7 @@ public partial class CSession : Node
 	/// <summary>The developer switches a game between several machines takes: those that only look at it.</summary>
 	private static readonly string[] NetSwitches =
 	{
-		"--screenshot=", "--click=", "--centre=", "--hash", "--perf=", "--mode=", "--zoom=", "--select=", "--aidebug",
+		"--screenshot=", "--click=", "--centre=", "--hash", "--perf=", "--mode=", "--zoom=", "--select=", "--aidebug", "--combat=",
 	};
 
 	private async void RunDeveloperArguments()
@@ -4496,6 +4497,7 @@ public partial class CSession : Node
 		string? screenshot = null;
 		string? clicks = null;
 		string? select = null;
+		string? combatKind = null;
 		string? aiDebug = null;
 		string? exportVideo = null;
 		int centre = 0;
@@ -5051,6 +5053,10 @@ public partial class CSession : Node
 			{
 				zoom = parsed;
 			}
+			else if (argument.StartsWith("--combat="))
+			{
+				combatKind = argument["--combat=".Length..];
+			}
 			else if (argument.StartsWith("--select="))
 			{
 				select = argument["--select=".Length..];
@@ -5091,6 +5097,25 @@ public partial class CSession : Node
 			if (named[^1] is "full" or "min")
 			{
 				AiDebugWindow().SetFrame(named[^1] == "full" ? Interface.Windows.EWindowFrameState.Full : Interface.Windows.EWindowFrameState.Minimised);
+			}
+		}
+
+		// The first battle of a kind, its window up: land, naval or air (a battle with a side in the air).
+		if (combatKind is not null)
+		{
+			CCombat? battle = State.Combats.FirstOrDefault(each => combatKind switch
+			{
+				"naval" => each.Kind == ECombatKind.Naval,
+				"air" => CAirCombatText.HasAirSide(each),
+				_ => each.Kind == ECombatKind.Land && !CAirCombatText.HasAirSide(each),
+			});
+			if (battle is not null)
+			{
+				ShowCombat(battle);
+			}
+			else
+			{
+				GD.Print($"--combat: no {combatKind} battle in the game.");
 			}
 		}
 
