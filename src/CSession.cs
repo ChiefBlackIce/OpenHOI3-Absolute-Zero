@@ -1894,7 +1894,6 @@ public partial class CSession : Node
 				layer.AddChild(replayBar);
 			}
 			AddBarWindows(layer, gui, messageLog);
-			_gotoBox = gotoBox;
 
 			// Battle plans: the window, what is drawn on the map and the bar's two buttons (docs/mechanics/battleplans.md).
 			var planTypes = Content.BattlePlans.CPlanObjectTypes.Load(_directories);
@@ -2141,6 +2140,12 @@ public partial class CSession : Node
 		_menu = new CInGameMenu();
 		_menu.Setup(gui, _directories, _simulation, Player, options, WantSave);
 		layer.AddChild(_menu);
+		// Over the menu too, and under the tooltips: where a mod's declared window whose veil covers the screen is put up
+		// (uilanguage.md, section 16).
+		var overAll = new Control { Name = "OverAll", MouseFilter = Control.MouseFilterEnum.Ignore };
+		overAll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		layer.AddChild(overAll);
+		gui.OverAll = overAll;
 		// The dialogs opened or brought in front by a press, over the menu too - which goes over them as it opens, but for its own
 		// (docs/mechanics/interface.md, section 3).
 		var raised = new CRaisedDialogs();
@@ -2345,6 +2350,7 @@ public partial class CSession : Node
 		gotoBox.ProvinceChosen += province => _mapView.CentreOn(province);
 		layer.AddChild(gotoBox);
 		bar.GotoPressed += gotoBox.Show;
+		_gotoBox = gotoBox;
 	}
 
 	/// <summary>
