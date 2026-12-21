@@ -418,6 +418,7 @@ public partial class CGuiIcon : CGuiObject
 		}
 		_frame = frame;
 		ShowTexture(_texture);
+		TellSurface();
 	}
 
 	/// <summary>A scrolling sprite's material, made from its effect's ScrollTech; null for any other icon.</summary>
@@ -467,6 +468,7 @@ public partial class CGuiIcon : CGuiObject
 		// picture alone, where the original's is padded to a power of two.
 		_bar?.Set("CurrentState", hundredths / 100f);
 		QueueRedraw();
+		TellSurface();
 	}
 
 	/// <summary>
