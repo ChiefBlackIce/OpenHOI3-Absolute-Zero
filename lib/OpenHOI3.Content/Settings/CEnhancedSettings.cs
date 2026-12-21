@@ -79,7 +79,7 @@ public sealed record CEnhancedSettings(int PreMonthDays = 0, int TimedMinutes = 
 	string WikiTheme = CEnhancedSettings.DefaultWikiTheme, string WikiFontSize = CEnhancedSettings.DefaultWikiFontSize,
 	bool WikiExplanations = false, CWindowPlace? WikiWindow = null, bool? CompressSaves = null,
 	string WeatherDisplay = CEnhancedSettings.DefaultWeatherDisplay, EEventWindowPlace MessagePopup = EEventWindowPlace.AsFiled, bool LegacyMap = false, float InterfaceSway = 1f,
-	bool CameraLean = true,
+	bool CameraLean = true, string UiTheme = "", string UiDensity = "",
 	IReadOnlyDictionary<string, int>? SoundVolumes = null, IReadOnlyDictionary<int, string>? ObserverChoices = null)
 {
 	/// <summary>A sound effect's volume where the player has set none: as loud as the game plays it.</summary>
