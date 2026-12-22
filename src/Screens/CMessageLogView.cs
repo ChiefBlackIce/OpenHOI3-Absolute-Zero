@@ -23,6 +23,22 @@ public sealed partial class CMessageLogView : Control
 	public const string BarName = "menubar";
 	public const string RowName = "logtext";
 
+	private CGuiWindow? MakeRow(CMessage message, string text)
+	{
+		if (CGuiWindow.CreateEntry(_context, RowName) is not { } row)
+		{
+			return null;
+		}
+		if (row.TryFindButton("messagelogbutton") is { } button)
+		{
+			button.SetText(text);
+			button.Pressed += () => RowPressed?.Invoke(message);
+			button.RightPressed += () => RowRightPressed?.Invoke(message);
+		}
+		CWikiClicks.Mark(row, () => WikiPage?.Invoke(message));
+		return row;
+	}
+
 	private static readonly (string Box, EMessageCategory Category)[] Boxes =
 	{
 		("messagecat_combat", EMessageCategory.Combat),
@@ -209,6 +225,24 @@ public sealed partial class CMessageLogView : Control
 				shown.Visible = false;
 			}
 		}
+		if (MapOnly && bar.IsDeclared)
+		{
+			// The same of a declared bar: nobody's windows greyed, and no log nor the key that opens it.
+			foreach (string name in new[] { ModifiersButtonName, "menubar_plans_toggle", "menubar_plans_open", Interface.Screens.CVictoryWindowText.ButtonName })
+			{
+				if (bar.TryFindButton(name) is { } unused)
+				{
+					unused.Disabled = true;
+				}
+			}
+			foreach (Control? hidden in new Control?[] { bar.FindWindow("messagelog_window"), bar.TryFindButton("OPENbutton") })
+			{
+				if (hidden is not null)
+				{
+					hidden.Visible = false;
+				}
+			}
+		}
 		_plansToggle = bar.TryFindButton("menubar_plans_toggle");
 		if (_plansToggle is not null)
 		{
@@ -367,6 +401,11 @@ public sealed partial class CMessageLogView : Control
 		{
 			return;
 		}
+		if (_list.Surface is not null)
+		{
+			RefillDeclared(_list);
+			return;
+		}
 		var made = new List<(CMessage Message, string Text, CGuiWindow Window)>(Log.Rows.Count);
 		int from = 0;
 		foreach ((CMessage message, string text) in Log.Rows)
@@ -379,22 +418,41 @@ public sealed partial class CMessageLogView : Control
 				from = kept + 1;
 				continue;
 			}
-			if (CGuiWindow.CreateEntry(_context, RowName) is not { } row)
+			if (MakeRow(message, text) is not { } row)
 			{
 				break;
 			}
-			if (row.TryFindButton("messagelogbutton") is { } button)
-			{
-				button.SetText(text);
-				CMessage pressed = message;
-				button.Pressed += () => RowPressed?.Invoke(pressed);
-				button.RightPressed += () => RowRightPressed?.Invoke(pressed);
-			}
-			CWikiClicks.Mark(row, () => WikiPage?.Invoke(message));
 			made.Add((message, text, row));
 		}
 		_made = made;
 		_list.Arrange(made.ConvertAll(row => (Control)row.Window));
 		_list.ShowLast();
+	}
+
+	/// <summary>
+	/// The list made again where a mod declares it: all alike, each row made once it comes near what the list shows, where
+	/// keeping them would have a hundred declared windows made as a long log is first shown.
+	/// </summary>
+	private void RefillDeclared(CGuiListBox list)
+	{
+		// The original puts the log's scrollbar back where it was (docs/mechanics/interface.md, section 2).
+		list.ClearKeepingPlace();
+		list.Fill(() =>
+		{
+			float height = 0f;
+			foreach ((CMessage message, string text) in Log.Rows)
+			{
+				if (height > 0f)
+				{
+					list.AddLater(height, () => MakeRow(message, text));
+				}
+				else if (MakeRow(message, text) is { } first)
+				{
+					height = first.DeclaredSize?.Y ?? first.Size.Y;
+					list.Add(first);
+				}
+			}
+		});
+		list.ShowLast();
 	}
 }
