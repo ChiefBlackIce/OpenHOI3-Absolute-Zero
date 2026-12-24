@@ -221,6 +221,7 @@ public sealed class CUnitHeaderEntry : CUnitPanelEntry
 			_leaderButton.Disabled = !CUnitPanelText.MayChangeLeader(_state, _unit, _player);
 		}
 		_leaderTypes?.SetFrame(CUnitPanelText.LeaderTypeFrame(_unit));
+		Window.Publish("leader", _unit.Leader is null ? "no" : "yes");
 	}
 
 	/// <summary>
