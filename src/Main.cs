@@ -1083,6 +1083,9 @@ public partial class Main : Control
 	/// <summary>Whether the developer switches asked for the playback, and not the lobby's button.</summary>
 	private bool _replaySwitched;
 
+	/// <summary>The switches' script in a playback, one for the run, across the sessions it goes through (docs/replay.md, section 18).</summary>
+	private readonly Content.Replays.CPlaybackScript<CSession> _script = new();
+
 	/// <summary>
 	/// <c>--replay=</c> with a save: the game that led to it played back from its start, through every save and load on
 	/// the way (docs/replay.md, section 10). Answers whether there was anything to play.
@@ -1680,6 +1683,10 @@ public partial class Main : Control
 		bool asSaved = false, CReplayHeader? recorded = null)
 	{
 		CSession? old = _session;
+		if (_replayChain is not null)
+		{
+			_script.GiveWay();
+		}
 		// A new game the host sent at its first frame, its players' opening events still owed (frontendlook.md, section 3).
 		bool newGame = _net?.TakeOpening() == true;
 		// The game is here whole: what said how far it had come gives way to the loading screen's own line.
@@ -1825,7 +1832,8 @@ public partial class Main : Control
 		var session = new CSession
 		{
 			Name = "Session", Music = _music, PlaysClicks = switched, Surfaces = _surfaces, Net = _net,
-			SwitchesAgain = switched && _replayChain is not null && _replayAt > 0 || switchesAgain,
+			SwitchesAgain = switched && _replayChain is not null && (_replayAt > 0 || _script.Begun) || switchesAgain,
+			Script = _replayChain is null ? null : _script,
 			LookThrough = _replayLook, Arriving = arriving ?? System.Array.Empty<CCountryTag>(),
 			OpeningEvent = _look.GameStart?.OpeningEvent ?? 0,
 			NewGame = newGame,
@@ -1900,6 +1908,10 @@ public partial class Main : Control
 			_music.EnterGame(game.State, PlayedCountry, songs);
 		}
 		_sounds.Enabled = true;
+		if (_replayChain is not null)
+		{
+			_script.TakeOver(session);
+		}
 		session.Begin();
 	}
 
@@ -1923,6 +1935,7 @@ public partial class Main : Control
 		catch (System.Exception failed)
 		{
 			GD.PushError(failed.ToString());
+			_script.Fail();
 			foreach (Node child in GetChildren())
 			{
 				if (child is CLoadingScreen screen)
