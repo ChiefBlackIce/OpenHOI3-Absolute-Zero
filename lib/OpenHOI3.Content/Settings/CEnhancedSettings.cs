@@ -63,6 +63,10 @@ namespace OpenHOI3.Content.Settings;
 /// Whether the map's camera leans back as it comes down, where a mod's map look asks it to (mapdraw.md, section 9): off,
 /// it looks straight down at every height.
 /// </param>
+/// <param name="UnitMotion">
+/// Whether the unit counters travel, turn and fade on the map, where a mod's map look asks (mapunits.md, section 13): off,
+/// each is where its unit is at once.
+/// </param>
 /// <param name="SoundVolumes">
 /// How loud the player has set single sound effects, 0 to 99 by the sound's name in <c>interface/sound.sfx</c>, without
 /// case; one at its full volume is not among them, and null where none is set. Set from a page of a mod's windows and
@@ -79,7 +83,7 @@ public sealed record CEnhancedSettings(int PreMonthDays = 0, int TimedMinutes = 
 	string WikiTheme = CEnhancedSettings.DefaultWikiTheme, string WikiFontSize = CEnhancedSettings.DefaultWikiFontSize,
 	bool WikiExplanations = false, CWindowPlace? WikiWindow = null, bool? CompressSaves = null,
 	string WeatherDisplay = CEnhancedSettings.DefaultWeatherDisplay, EEventWindowPlace MessagePopup = EEventWindowPlace.AsFiled, bool LegacyMap = false, float InterfaceSway = 1f,
-	bool CameraLean = true, string UiTheme = "", string UiDensity = "",
+	bool CameraLean = true, string UiTheme = "", string UiDensity = "", bool UnitMotion = true,
 	IReadOnlyDictionary<string, int>? SoundVolumes = null, IReadOnlyDictionary<int, string>? ObserverChoices = null)
 {
 	/// <summary>A sound effect's volume where the player has set none: as loud as the game plays it.</summary>
