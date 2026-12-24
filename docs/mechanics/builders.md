@@ -638,3 +638,15 @@ Its words: `OPENHOI_DIVISION_NAMES_NEXT` (`$NAME$`), and the tooltips `OPENHOI_D
 `OPENHOI_DIVISION_NAMES_FIRST_TIP`.
 
 The template's text, the counts and each line's text are in the save (`savegame.md`, section 37).
+
+## 13. What the windows say of themselves
+
+*Ours*, for a mod's declared windows (`uilanguage.md`, section 13.4); the original's are left as they are.
+
+- **The designer's totals** for the columns its line has no element for, as facts of `division_designer`: `total_off` the officers added up,
+  `total_ic`, `total_mp` and `total_time` one division's cost, men and days as quoted, whatever number is ordered; and `total_str`, the men
+  written as the table's lines write them (`9k`), where `str_value` has the comma's (`9,000`).
+- **`selected_brigade_description_list`**, which BlackICE's brigade builder has beside its text, is filled as the air builder's list is
+  (section 12) in a declared window alone; `level`, the level of a row's technology, is a fact of the row in both.
+- **The line of what is picked** (`stats_pos`) is made for its panel's window, so that a mod may declare it apart from the table's:
+  `selected_ship_window/build_ship_entry`.
