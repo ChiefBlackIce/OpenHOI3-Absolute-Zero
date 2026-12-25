@@ -3147,6 +3147,7 @@ public partial class CMapView : Node2D
 		if (_surface is { } drawn && drawn.DefinesMade != _coloursUnder && !GameBusy)
 		{
 			_coloursUnder = drawn.DefinesMade;
+			TakeNameColour();
 			RefreshColours();
 		}
 		if (_provinceNames is not null)
