@@ -701,6 +701,7 @@ public partial class Main : Control
 			_session.QueueFree();
 			_session = null;
 		}
+		Ui.CUiEarly.Nation = "";
 		CLoadingScreen screen = OpenLoadingScreen(known);
 		FrontEnd.CFrontEndContent content = await FrontEnd.CFrontEndContent.Load(screen, _directories, _surfaces, _language);
 		content.Gui.Sounds = _sounds;
