@@ -525,6 +525,7 @@ public sealed class CLeaderSelectionPanel
 		}
 		if (keys.FindTextBox(CLeaderSearch.TextName) is { } box && filter.FindListBox("filterslist") is { } list)
 		{
+			box.Searches = true;
 			box.Typed += () =>
 			{
 				string sought = box.Text.Trim();
@@ -604,6 +605,7 @@ public sealed class CLeaderSelectionPanel
 		_searchText = search.FindTextBox(CLeaderSearch.TextName);
 		if (_searchText is { } box)
 		{
+			box.Searches = true;
 			box.Typed += () =>
 			{
 				_search.Text = box.Text;
