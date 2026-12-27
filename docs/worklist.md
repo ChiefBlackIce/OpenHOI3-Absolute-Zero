@@ -2843,8 +2843,8 @@ April 1936 writes it on 1,540 brigades and 84 lines, where it wrote none.
   original draws every window in the order it was last raised; here the rest of the HUD keeps a fixed order. Two
   places where that shows: a new event's window stands under the offers' icons and the menu, where the original
   has it over the icons until a screen is next opened or shut; and a window a screen has been opened over is under
-  the panels afterwards. Not read: where the panels stand among each other, and whether showing one raises it. And
-  **not seen on screen**: two popups at once, the newer under the older - one popup under an event's window was.
+  the panels afterwards. Not read: where the panels stand among each other, and whether showing one raises it. And a
+  panel, or a dialog with no background, opened after a dialog was raised comes up under it (`mechanics/interface.md`, section 3).
 - **What is left of the "Phony War"** (BlackICE; `moving.md`, 11.4 and 11.7): the odds, the quiet fronts and
   their limit with its reserve are built, and no battle is fought on the Rhine before the campaign in the west. Not tried by hand: France or Germany played by a person, the line stripped.
 - **The storming of the Maginot Line and the Westwall in BlackICE** came of the AI's odds, mended by the fix
