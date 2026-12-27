@@ -1606,6 +1606,10 @@ What the enhanced engine's own save would have to hold, and what its load would 
 - ❌ **The foreign minister's targets never come off.** `foreignminister.md`, 11. *Oversight.* Risk: AI diplomacy.
 - ❌ **An agent with no unit ends the stance pass** for the hour. `agents.md`, 11. *Bug.* Risk: AI land.
 - ❌ **A submarine in a mixed fleet always ends alone.** `agents.md`, 11. *Bug.* Risk: AI fleets.
+- ❌ **The AI makes an empty fleet for a ship that may not be moved**, and another at every pass after it is disbanded:
+  its split does not ask what the move will refuse, a type that is not buildable or a fleet on loan. `agents.md`, 11.
+  *Oversight.* Risk: small; a fix would pass such a ship over, so its fleet stays as it is and the unit numbers and names
+  after it differ.
 - ✅ **A division over 1000 from a theatre's fronts can never be sent there.** **Mended by the fix `balance_any_distance`.** The distance's first best is set against a square, so it caps at 1000, and a capped candidate scores nothing; a theatre with no fronts gets no one. `agents.md`, 10.2. *Bug.* Risk: AI land, where every overseas garrison stays short.
 - ✅ **A rising is answered only at the moment it takes a province.** **Mended by the fix `rebels_answered_daily`.** Units busy then are never sent again and an empty rebel province wants nobody, so a rising can stand for good beside idle divisions. `moving.md`, 7.7. *Oversight.* Risk: AI land, revolts.
 - ✅ **A unit no transport could lift is listed for the sea for good, and keeps its theatre's transports from every other.** **Mended by the fix `sealift_liftable`.** BlackICE's garrison detachment weighs 9020 against a transport ship's 120. `moving.md`, 15. *Oversight.* Risk: AI land and fleets, overseas theatres.

@@ -3059,8 +3059,10 @@ April 1936 writes it on 1,540 brigades and 84 lines, where it wrote none.
   again. On the BlackICE master game's record to 1 January 1944: **99,076 empty fleets**, at 51 (owner, port) places
   hour after hour - Germany's Stavanger 20,794 from 19 December 1940 to 8 June 1943, Bergen 9,594, Japan's Hiroshima
   7,000 - in 29,595 hours, at most 10 in one; Germany 61,639, Japan 16,466, Britain 12,733, Italy 4,650, the United
-  States 3,594; 79% of the record's `unit_created`. **Whether the original's regroup checks these before it makes the
-  fleet is not established** - a reading for the fact base. The Wiki leaves such units out of its search and Random
+  States 3,594; 79% of the record's `unit_created`. **The original's regroup checks neither before it makes the fleet**
+  (`reversing/findings/FINDINGS-agents.md`, section C.3), so it is the original's fault and kept; a played country with a
+  theatre on the AI shows it too, as a fleet of 0 in the outliner. A fix of the enhanced mode is a candidate
+  (`enhanced.md`), waiting on the user's word. The Wiki leaves such units out of its search and Random
   article (`wiki.md`, section 5); the churn itself, and the record's size it costs, are untouched.
 - **France's transport fleet under Beirut by April** (2026-11-29, `agents.md`, section 10.4): with the transports'
   gathering as the original's, the agents check to `Germany1936_04_20_03` puts the *Flotte générale de transport* under
