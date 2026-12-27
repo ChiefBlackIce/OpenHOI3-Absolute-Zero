@@ -242,6 +242,52 @@ public class OwnEffectTests
 		Assert.Empty(germany.ActiveLeaders);
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void All_is_every_leader_in_service_and_those_who_are_not_where_the_effect_says_so(bool inactive)
+	{
+		CGameState state = World(out CCountry germany);
+		CLeader Made(int id, int skill) => new(id) { Skill = skill, StartingSkill = skill, Experience = CLeaders.Floor(skill) };
+		CLeader first = Made(5, 3), best = Made(6, CLeaders.MostSkill), waiting = Made(7, 1), waitingBest = Made(8, CLeaders.MostSkill);
+		germany.Leaders.AddRange(new[] { first, best, waiting, waitingBest });
+		germany.ActiveLeaders.AddRange(new[] { first, best });
+		var fields = new List<(string, CScriptArgument)> { ("leader", Text("all")), ("value", Number(2)) };
+		if (inactive)
+		{
+			fields.Add(("include_inactive", Text("yes")));
+		}
+
+		RunHere(state, Block("change_leader_skill", fields.ToArray()));
+
+		Assert.Equal(new[] { 5, CLeaders.MostSkill, inactive ? 3 : 1, CLeaders.MostSkill }, germany.Leaders.Select(each => each.Skill));
+		// Only one it changed has to be named in a save.
+		Assert.Equal(new[] { false, false, inactive, false }, germany.Leaders.Select(each => each.ChangedWhileInactive));
+		Assert.Equal(2, germany.ActiveLeaders.Count);
+	}
+
+	[Fact]
+	public void A_trait_given_to_all_goes_to_the_kinds_of_leader_it_is_for_and_is_taken_from_all_who_have_it()
+	{
+		CGameState state = World(out CCountry germany);
+		CTrait trait = state.Traits.First(each => each.Key == "old_guard");
+		trait.AllowedSea = false;
+		var general = new CLeader(5) { Type = ELeaderType.Land };
+		var admiral = new CLeader(6) { Type = ELeaderType.Sea };
+		germany.ActiveLeaders.AddRange(new[] { general, admiral });
+		CEffect Trait(string keyword, CScriptArgument leader) => Block(keyword, ("leader", leader), ("trait", Text("old_guard")));
+
+		RunHere(state, Trait("add_leader_trait", Text("all")));
+		Assert.Equal((1, 0), (general.Traits.Count, admiral.Traits.Count));
+		// Named by his number he is given it whatever he is.
+		RunHere(state, Trait("add_leader_trait", Number(6)));
+		Assert.Single(admiral.Traits);
+
+		RunHere(state, Trait("remove_leader_trait", Text("all")));
+		Assert.Equal((0, 0), (general.Traits.Count, admiral.Traits.Count));
+		Assert.Equal((1, 1), (general.TraitsTaken.Count, admiral.TraitsTaken.Count));
+	}
+
 	[Fact]
 	public void A_province_and_a_country_may_be_repaired_faster_in_an_enhanced_game_alone()
 	{

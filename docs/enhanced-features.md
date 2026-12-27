@@ -292,7 +292,7 @@ for it, under the keys `OPENHOI_EFFECT_...` ([`scripttext.md`](mechanics/scriptt
 | `remove_unit` | Takes a unit out of the game by its name |
 | `convert_brigade`, `upgrade_brigade` | Make a brigade another type, at once and for nothing or by the upgrade's way with part of the work done; either may rename it |
 | `set_technology` | Puts a technology at a level, from a number or a variable |
-| `add_leader_trait`, `remove_leader_trait`, `change_leader_skill` | Change a leader in service; with `include_inactive = yes` one not in service too |
+| `add_leader_trait`, `remove_leader_trait`, `change_leader_skill` | Change a leader in service, or with `leader = all` every one; with `include_inactive = yes` those not in service too |
 | `change_law`, `add_nukes`, `add_convoys` | Put a law in force, give nuclear bombs, transports and escorts |
 
 **Four defines are read no more.** `OPENHOI_AI_LENDS_UNITS`, `OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE`,

@@ -60,8 +60,15 @@ public static class COwnEffectLines
 	public const string AddTraitKey = "OPENHOI_EFFECT_ADD_LEADER_TRAIT";
 	public const string RemoveTraitKey = "OPENHOI_EFFECT_REMOVE_LEADER_TRAIT";
 
+	/// <summary>The same two for <c>leader = all</c>: <c>$TRAIT$</c> alone.</summary>
+	public const string AddTraitAllKey = "OPENHOI_EFFECT_ADD_LEADER_TRAIT_ALL";
+	public const string RemoveTraitAllKey = "OPENHOI_EFFECT_REMOVE_LEADER_TRAIT_ALL";
+
 	/// <summary><c>$NAME$</c> and <c>$VALUE$</c>, with its sign.</summary>
 	public const string LeaderSkillKey = "OPENHOI_EFFECT_CHANGE_LEADER_SKILL";
+
+	/// <summary>The same for <c>leader = all</c>: <c>$VALUE$</c> alone.</summary>
+	public const string LeaderSkillAllKey = "OPENHOI_EFFECT_CHANGE_LEADER_SKILL_ALL";
 
 	/// <summary><c>$LAW$</c> and <c>$GROUP$</c>.</summary>
 	public const string ChangeLawKey = "OPENHOI_EFFECT_CHANGE_LAW";
@@ -126,16 +133,12 @@ public static class COwnEffectLines
 			case "remove_leader_trait":
 			{
 				bool adds = effect.Keyword == "add_leader_trait";
-				if (Leader(words, effect, country) is not { } leader || CLeaderEffects.Trait(state, effect) is not { } trait
-					|| (!told && leader.Traits.Contains(trait) == adds))
-				{
-					return "";
-				}
-				return Line(words, adds ? AddTraitKey : RemoveTraitKey, ("NAME", Y + leader.Name + W), ("TRAIT", Named(words, trait.Key)));
+				return CLeaderEffects.Trait(state, effect) is not { } trait ? ""
+					: Leaders(words, effect, country, adds ? AddTraitKey : RemoveTraitKey, adds ? AddTraitAllKey : RemoveTraitAllKey,
+						("TRAIT", Named(words, trait.Key)));
 			}
 			case "change_leader_skill":
-				return Leader(words, effect, country) is not { } skilled ? ""
-					: Line(words, LeaderSkillKey, ("NAME", Y + skilled.Name + W), ("VALUE", Signed(Amount("value"))));
+				return Leaders(words, effect, country, LeaderSkillKey, LeaderSkillAllKey, ("VALUE", Signed(Amount("value"))));
 			case "change_law":
 				return CGrantEffects.Law(state, effect.Argument.Text) is not var (law, group)
 					|| (!told && country is not null && country.Laws.TryGetValue(group, out CLaw? held) && held == law) ? ""
@@ -178,15 +181,26 @@ public static class COwnEffectLines
 			("NEWNAME", Y + (renamed.Length > 0 ? renamed : name.Text) + W));
 	}
 
-	/// <summary>The leader a block names: one in service, or told as written any of the game's.</summary>
-	private static CLeader? Leader(CScriptWords words, CEffect effect, CCountry? country)
+	/// <summary>
+	/// The line for the leader a block names, or for all of them; nothing where it would change none. Told as written, any
+	/// leader of the game's is named.
+	/// </summary>
+	private static string Leaders(CScriptWords words, CEffect effect, CCountry? country, string key, string allKey, (string, string) what)
 	{
-		if (!words.AsWritten)
+		if (CLeaderEffects.IsForAll(effect))
 		{
-			return CLeaderEffects.Leader(country, effect);
+			return !words.AsWritten && CLeaderEffects.Changed(words.State, country, effect).Count == 0 ? "" : Line(words, allKey, what);
 		}
-		int id = (int)CConditions.WholeOf(CEffects.Field(effect, "leader")?.Amount ?? CFixedPoint.Zero);
-		return words.State.Leaders.TryGetValue(id, out CLeader? anyone) ? anyone : null;
+		CLeader? leader;
+		if (words.AsWritten)
+		{
+			words.State.Leaders.TryGetValue((int)CConditions.WholeOf(CEffects.Field(effect, "leader")?.Amount ?? CFixedPoint.Zero), out leader);
+		}
+		else
+		{
+			leader = CLeaderEffects.Changed(words.State, country, effect).Find(_ => true);
+		}
+		return leader is null ? "" : Line(words, key, ("NAME", Y + leader.Name + W), what);
 	}
 
 	private static string Gained(CScriptWords words, string key, CFixedPoint amount)

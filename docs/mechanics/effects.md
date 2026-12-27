@@ -412,14 +412,20 @@ Both keep the brigade to its arm: one of land stays of land, a ship a ship, a wi
 
 ### 10.5 Leaders
 
-    add_leader_trait    = { leader = number trait = T }
-    remove_leader_trait = { leader = number trait = T }
-    change_leader_skill = { leader = number value = N }
+    add_leader_trait    = { leader = number/all trait = T }
+    remove_leader_trait = { leader = number/all trait = T }
+    change_leader_skill = { leader = number/all value = N }
 
 The leader is named by his number, as `kill_leader` names one, and has to be **in the scope country's service**: one not yet
 come into it is not found, and nothing happens. **With `include_inactive = yes`** in the block any leader of the country's is
 found, in service or not - one whose day has not come has the change when it does, and is not put in service by it; one
-`kill_leader` took is changed too, and stays gone. Another country's leader is never found. A trait he has is not given twice. Skill stays between 0 and 12, and his
+`kill_leader` took is changed too, and stays gone. Another country's leader is never found.
+
+**`leader = all`** is every leader of the scope country's in service, and with `include_inactive = yes` every one it has. A
+trait given to all goes only to the kinds of leader its `allowed_leader` in `common/traits.txt` names, so an admiral does not
+become a panzer leader; one named by his number is given it whatever he is, as a file or the original's script gives it.
+
+A trait he has is not given twice. Skill stays between 0 and 12, and his
 experience is put at the new skill's floor where it was below it, or where he lost skill - else the next battle would give the
 old skill back. A trait taken, and whatever was
 changed of a leader not in service, stay so over a load (`savegame.md`, section 34).

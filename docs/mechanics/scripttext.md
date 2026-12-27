@@ -173,6 +173,7 @@ there. Told as written it says it all the same. The variables' arithmetic is nev
 | `OPENHOI_EFFECT_SET_TECHNOLOGY` | `$TECH$`, `$LEVEL$` |
 | `OPENHOI_EFFECT_ADD_LEADER_TRAIT`, `OPENHOI_EFFECT_REMOVE_LEADER_TRAIT` | `$NAME$`, `$TRAIT$` |
 | `OPENHOI_EFFECT_CHANGE_LEADER_SKILL` | `$NAME$`, `$VALUE$` with its plus or minus |
+| the three before with `_ALL`, for `leader = all` | `$TRAIT$` or `$VALUE$`; one line, naming nobody |
 | `OPENHOI_EFFECT_CHANGE_LAW` | `$LAW$`, `$GROUP$` |
 | `OPENHOI_EFFECT_ADD_NUKES`, `OPENHOI_EFFECT_ADD_TRANSPORTS`, `OPENHOI_EFFECT_ADD_ESCORTS` | `$VALUE$` with its plus or minus |
 

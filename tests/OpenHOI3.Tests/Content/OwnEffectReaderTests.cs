@@ -58,13 +58,15 @@ public class OwnEffectReaderTests
 			change_leader_skill = { leader = 5 value = -1 }
 			change_leader_skill = { leader = 5 value = 1 include_inactive = yes }
 			add_leader_trait = { leader = 5 trait = old_guard include_inactive = yes }
+			change_leader_skill = { leader = all value = 1 }
+			add_leader_trait = { leader = all trait = old_guard include_inactive = yes }
 			change_law = free_press
 			add_nukes = 1
 			add_convoys = { transports = 5 escorts = 2 }
 			""");
 		CScriptLoader.CheckAcrossFiles(new List<CEvent>(), new List<CDecision>(), context);
 
-		Assert.Equal(23, effects.Count);
+		Assert.Equal(25, effects.Count);
 		Assert.Equal(0, context.Problems.Count);
 	}
 

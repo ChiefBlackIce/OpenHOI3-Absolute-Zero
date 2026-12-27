@@ -1,16 +1,21 @@
 using System;
+using System.Collections.Generic;
 using OpenHOI3.Sim.Countries;
 using OpenHOI3.Sim.Leaders;
 
 namespace OpenHOI3.Sim.Script;
 
 /// <summary>
-/// An enhanced game's effects on one of the country's leaders, named by his number as <c>kill_leader</c> names one: one in
-/// service, or with <c>include_inactive = yes</c> any it has - <c>add_leader_trait</c>, <c>remove_leader_trait</c> and <c>change_leader_skill</c>:
-/// <c>docs/mechanics/effects.md</c>, section 10.5.
+/// An enhanced game's effects on a country's leaders - <c>add_leader_trait</c>, <c>remove_leader_trait</c> and
+/// <c>change_leader_skill</c>: one named by his number as <c>kill_leader</c> names one, or with <c>leader = all</c> every
+/// one; those in service, or with <c>include_inactive = yes</c> any the country has. <c>docs/mechanics/effects.md</c>,
+/// section 10.5.
 /// </summary>
 public static class CLeaderEffects
 {
+	/// <summary>The word for every leader in place of one's number.</summary>
+	public const string All = "all";
+
 	public static bool TryRun(CGameState state, CEffect effect, CEventScope scope)
 	{
 		if (effect.Keyword is not ("add_leader_trait" or "remove_leader_trait" or "change_leader_skill"))
@@ -18,53 +23,95 @@ public static class CLeaderEffects
 			return false;
 		}
 		CCountry? country = state.Country(scope.Country);
-		if (Leader(country, effect) is not { } leader)
+		List<CLeader> changed = Changed(state, country, effect);
+		if (changed.Count == 0)
 		{
 			return true;
 		}
-		if (!country!.ActiveLeaders.Contains(leader))
+		CTrait? trait = Trait(state, effect);
+		var inService = new HashSet<CLeader>(country!.ActiveLeaders);
+		foreach (CLeader leader in changed)
 		{
-			// A save says nothing else of a leader not in service (CLeader.ChangedWhileInactive).
-			leader.ChangedWhileInactive = true;
-		}
-		if (effect.Keyword == "change_leader_skill")
-		{
-			ChangeSkill(leader, (int)CConditions.WholeOf(CEffects.Field(effect, "value")?.Amount ?? CFixedPoint.Zero));
-			return true;
-		}
-		if (Trait(state, effect) is not { } trait)
-		{
-			return true;
-		}
-		if (effect.Keyword == "add_leader_trait")
-		{
-			leader.TraitsTaken.Remove(trait);
-			if (!leader.Traits.Contains(trait))
+			if (!inService.Contains(leader))
 			{
-				leader.Traits.Add(trait);
+				// A save says nothing else of a leader not in service (CLeader.ChangedWhileInactive).
+				leader.ChangedWhileInactive = true;
 			}
-		}
-		else if (leader.Traits.RemoveAll(held => held == trait) > 0)
-		{
-			// Noted, or a load would give him the trait back out of his file (CLeader.TraitsTaken).
-			leader.TraitsTaken.Add(trait);
+			switch (effect.Keyword)
+			{
+				case "change_leader_skill":
+					ChangeSkill(leader, SkillAfter(leader, effect));
+					break;
+				case "add_leader_trait":
+					leader.TraitsTaken.Remove(trait!);
+					leader.Traits.Add(trait!);
+					break;
+				default:
+					leader.Traits.RemoveAll(held => held == trait);
+					// Noted, or a load would give him the trait back out of his file (CLeader.TraitsTaken).
+					leader.TraitsTaken.Add(trait!);
+					break;
+			}
 		}
 		return true;
 	}
 
+	/// <summary>Whether a block is for every leader and not for one.</summary>
+	public static bool IsForAll(CEffect effect) => CEffects.Field(effect, "leader")?.IsWord(All) == true;
+
 	/// <summary>
-	/// The country's leader a block names, or null: one in service, and with its <c>include_inactive = yes</c> one who is not
-	/// - whose day has not come, or who was taken out of service.
+	/// The leaders the effect would change as they are now: not one who has the trait already, or has not the one to be
+	/// taken, or whose skill stays. Given to all, a trait goes only to the kinds of leader its file allows it.
 	/// </summary>
-	public static CLeader? Leader(CCountry? country, CEffect effect)
+	public static List<CLeader> Changed(CGameState state, CCountry? country, CEffect effect)
 	{
-		if (CEffects.Field(effect, "leader") is not { } named)
+		List<CLeader> found = Found(country, effect);
+		if (effect.Keyword == "change_leader_skill")
 		{
-			return null;
+			return found.FindAll(leader => SkillAfter(leader, effect) != leader.Skill);
+		}
+		if (Trait(state, effect) is not { } trait)
+		{
+			return new List<CLeader>();
+		}
+		if (effect.Keyword == "remove_leader_trait")
+		{
+			return found.FindAll(leader => leader.Traits.Contains(trait));
+		}
+		bool all = IsForAll(effect);
+		return found.FindAll(leader => !leader.Traits.Contains(trait) && (!all || trait.IsAllowed(leader.Type)));
+	}
+
+	/// <summary>
+	/// The country's leaders a block names: those in service, and with its <c>include_inactive = yes</c> those who are not
+	/// - whose day has not come, or who were taken out of service.
+	/// </summary>
+	private static List<CLeader> Found(CCountry? country, CEffect effect)
+	{
+		var found = new List<CLeader>();
+		if (country is null || CEffects.Field(effect, "leader") is not { } named)
+		{
+			return found;
+		}
+		bool inactive = CEffects.Field(effect, "include_inactive")?.IsYes == true;
+		if (IsForAll(effect))
+		{
+			found.AddRange(country.ActiveLeaders);
+			if (inactive)
+			{
+				var inService = new HashSet<CLeader>(found);
+				found.AddRange(country.Leaders.FindAll(leader => !inService.Contains(leader)));
+			}
+			return found;
 		}
 		long id = CConditions.WholeOf(named.Amount);
-		return country?.ActiveLeaders.Find(leader => leader.Id == id)
-			?? (CEffects.Field(effect, "include_inactive")?.IsYes == true ? country?.Leaders.Find(leader => leader.Id == id) : null);
+		CLeader? one = country.ActiveLeaders.Find(leader => leader.Id == id)
+			?? (inactive ? country.Leaders.Find(leader => leader.Id == id) : null);
+		if (one is not null)
+		{
+			found.Add(one);
+		}
+		return found;
 	}
 
 	/// <summary>The trait a block names, or null.</summary>
@@ -84,17 +131,19 @@ public static class CLeaderEffects
 		return null;
 	}
 
-	/// <summary>
-	/// So many levels of skill more, or fewer, held between nothing and the most: his experience is raised to the new
-	/// skill's floor, or set back to it, so that the next battle does not give the old skill back.
-	/// </summary>
-	private static void ChangeSkill(CLeader leader, int by)
+	/// <summary>His skill with so many levels more, or fewer, held between nothing and the most.</summary>
+	private static int SkillAfter(CLeader leader, CEffect effect)
 	{
-		int skill = Math.Clamp(leader.Skill + by, 0, CLeaders.MostSkill);
-		if (skill == leader.Skill)
-		{
-			return;
-		}
+		int by = (int)CConditions.WholeOf(CEffects.Field(effect, "value")?.Amount ?? CFixedPoint.Zero);
+		return Math.Clamp(leader.Skill + by, 0, CLeaders.MostSkill);
+	}
+
+	/// <summary>
+	/// His experience is raised to the new skill's floor, or set back to it, so that the next battle does not give the old
+	/// skill back.
+	/// </summary>
+	private static void ChangeSkill(CLeader leader, int skill)
+	{
 		bool lost = skill < leader.Skill;
 		leader.Skill = skill;
 		CFixed15 floor = CLeaders.Floor(skill);

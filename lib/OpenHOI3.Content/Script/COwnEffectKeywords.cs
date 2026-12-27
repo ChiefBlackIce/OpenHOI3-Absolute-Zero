@@ -17,6 +17,7 @@ public static class COwnEffectKeywords
 	private static readonly CArgumentRule Text = new(EArgumentForm.Text);
 	private static readonly CArgumentRule Yes = new(EArgumentForm.Yes);
 	private static readonly CArgumentRule Whole = new(EArgumentForm.Whole);
+	private static readonly CArgumentRule Leader = new(EArgumentForm.Whole, words: new[] { CLeaderEffects.All });
 	private static readonly CArgumentRule Number = new(EArgumentForm.Number);
 	private static readonly CArgumentRule NumberOrVariable = new(EArgumentForm.NumberOrVariable);
 
@@ -87,9 +88,9 @@ public static class COwnEffectKeywords
 		// A country and its leaders.
 		Add(Own(new CBlockRule().With("name", new CArgumentRule(EArgumentForm.Name, EScriptName.Technology))
 			.With("level", NumberOrVariable).Needs("name").Needs("level")), "set_technology");
-		Add(Own(new CBlockRule().With("leader", Whole).With("trait", new CArgumentRule(EArgumentForm.Name, EScriptName.Trait))
+		Add(Own(new CBlockRule().With("leader", Leader).With("trait", new CArgumentRule(EArgumentForm.Name, EScriptName.Trait))
 			.With("include_inactive", Yes).Needs("leader").Needs("trait")), "add_leader_trait", "remove_leader_trait");
-		Add(Own(new CBlockRule().With("leader", Whole).With("value", Whole)
+		Add(Own(new CBlockRule().With("leader", Leader).With("value", Whole)
 			.With("include_inactive", Yes).Needs("leader").Needs("value")), "change_leader_skill");
 		Add(new CArgumentRule(EArgumentForm.Name, EScriptName.Law), "change_law");
 		Add(Number, "add_nukes");

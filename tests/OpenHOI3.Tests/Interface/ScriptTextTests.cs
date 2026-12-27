@@ -35,6 +35,8 @@ public class ScriptTextTests
 		["OPENHOI_EFFECT_DAMAGE_BUILDING_SHARE"] = "$BUILDING$ in $PROVINCE$ loses $VALUE$.",
 		["OPENHOI_EFFECT_DAMAGE_UNITS"] = "Units in $PROVINCE$ lose $STRENGTH$ and $ORGANISATION$.",
 		["OPENHOI_EFFECT_REMOVE_UNIT"] = "$NAME$ goes.",
+		["OPENHOI_EFFECT_CHANGE_LEADER_SKILL"] = "Skill of $NAME$: $VALUE$",
+		["OPENHOI_EFFECT_CHANGE_LEADER_SKILL_ALL"] = "Skill of every leader: $VALUE$",
 		["OPENHOI_EFFECT_ADD_NUKES"] = "Nukes: $VALUE$",
 		["OPENHOI_EFFECT_ADD_TRANSPORTS"] = "Transports: $VALUE$",
 	};
@@ -420,6 +422,24 @@ public class ScriptTextTests
 		Assert.Equal(Own("add_convoys = { transports = -3 }"), Own("add_convoys = { transports = -3 escorts = 4 }"));
 		Assert.Contains("Transports: §R-3§W", Own("add_convoys = { transports = -3 escorts = 4 }"));
 		Assert.DoesNotContain("change_law", Own("change_law = free_press"));
+	}
+
+	[Fact]
+	public void All_leaders_have_one_line_and_none_where_nobody_would_change()
+	{
+		CGameState state = ScriptWorld.State();
+		OpenHOI3.Sim.Countries.CCountry germany = state.Country(ScriptWorld.Ger)!;
+		var words = new CScriptWords(key => Table.GetValueOrDefault(key, key), state, ScriptWorld.Ger);
+		string Line(string who) => CEffectText.For(words, ScriptWorld.Effects($"change_leader_skill = {{ leader = {who} value = 1 }}", enhanced: true),
+			CEventScope.Start(ScriptWorld.Ger));
+		Assert.DoesNotContain("Skill", Line("all"));
+
+		germany.ActiveLeaders.Add(new OpenHOI3.Sim.Leaders.CLeader(5) { Name = "Rommel", Skill = 3 });
+		germany.ActiveLeaders.Add(new OpenHOI3.Sim.Leaders.CLeader(6) { Name = "Guderian", Skill = OpenHOI3.Sim.Leaders.CLeaders.MostSkill });
+		Assert.Contains("Skill of every leader: §G+1§W", Line("all"));
+		Assert.Contains("Skill of §YRommel§W: §G+1§W", Line("5"));
+		// He has the most there is.
+		Assert.DoesNotContain("Skill", Line("6"));
 	}
 
 	[Fact]

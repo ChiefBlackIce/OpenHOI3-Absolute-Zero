@@ -114,7 +114,8 @@ public static class CSaveLeaders
 	public static void Write(CSaveTextWriter writer, CCountry country)
 	{
 		WriteEach(writer, "active_leaders", country.ActiveLeaders);
-		List<CLeader> inactive = country.Leaders.FindAll(leader => leader.ChangedWhileInactive && !country.ActiveLeaders.Contains(leader));
+		var inService = new HashSet<CLeader>(country.ActiveLeaders);
+		List<CLeader> inactive = country.Leaders.FindAll(leader => leader.ChangedWhileInactive && !inService.Contains(leader));
 		if (inactive.Count > 0)
 		{
 			WriteEach(writer, InactiveKey, inactive);
