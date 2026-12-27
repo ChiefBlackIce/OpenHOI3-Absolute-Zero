@@ -171,6 +171,23 @@ public class OwnUnitEffectTests
 		Assert.Equal(CFixedPoint.FromInt(30), brigade.Strength);
 	}
 
+	[Theory]
+	[InlineData("0.5", 8)]
+	[InlineData("3", 16)]
+	[InlineData("0", 0)]
+	public void A_conversion_may_say_what_share_of_the_organisation_it_may_have_the_brigade_has(string share, int organisation)
+	{
+		(CGameState state, CCountry germany) = World();
+		germany.OfficerRatio = CFixedPoint.Parse("0.8");                        // so the armour's 20 is 16 at the most
+		CSubUnit brigade = Unit(state, germany, "1. Division", "infantry_brigade").SubUnits[0];
+		brigade.Strength = CFixedPoint.FromInt(15);
+
+		Run(state, $"convert_brigade = {{ name = \"1. Division 1\" type = armour_brigade organisation = {share} }}");
+
+		Assert.Equal(CFixedPoint.FromInt(organisation), brigade.Organisation);
+		Assert.Equal(CFixedPoint.FromInt(30), brigade.Strength);                // the share it had, a half
+	}
+
 	[Fact]
 	public void An_upgraded_brigade_comes_back_at_full_strength_and_with_no_organisation()
 	{

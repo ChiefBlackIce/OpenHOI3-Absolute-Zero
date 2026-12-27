@@ -171,6 +171,7 @@ there. Told as written it says it all the same. The variables' arithmetic is nev
 | `OPENHOI_EFFECT_REMOVE_UNIT` | `$NAME$` |
 | `OPENHOI_EFFECT_CONVERT_BRIGADE`, `OPENHOI_EFFECT_UPGRADE_BRIGADE`, and each with `_RENAMED` | `$NAME$`, `$TYPE$`, `$NEWNAME$` |
 | `OPENHOI_EFFECT_CONVERT_BRIGADE_STRENGTH` | `$STRENGTH$`, a percentage with its sign; put after a conversion's line where the effect gives a strength |
+| `OPENHOI_EFFECT_CONVERT_BRIGADE_ORGANISATION` | `$ORGANISATION$`, the same for an organisation, after the strength |
 | `OPENHOI_EFFECT_SET_TECHNOLOGY` | `$TECH$`, `$LEVEL$` |
 | `OPENHOI_EFFECT_ADD_LEADER_TRAIT`, `OPENHOI_EFFECT_REMOVE_LEADER_TRAIT` | `$NAME$`, `$TRAIT$` |
 | `OPENHOI_EFFECT_CHANGE_LEADER_SKILL` | `$NAME$`, `$VALUE$` with its plus or minus |

@@ -51,7 +51,7 @@ public class OwnEffectReaderTests
 			damage_units = { strength = 0.2 organisation = 0.5 }
 			remove_unit = "I. Armeekorps"
 			convert_brigade = { name = "1st" type = infantry_brigade new_name = "2nd" }
-			convert_brigade = { name = "1st" type = infantry_brigade strength = 0.5 }
+			convert_brigade = { name = "1st" type = infantry_brigade strength = 0.5 organisation = 0.5 }
 			upgrade_brigade = { name = "1st" type = infantry_brigade new_name = "2nd" progress = 0.4 }
 			set_technology = { name = infantry_activation level = a }
 			add_leader_trait = { leader = 5 trait = old_guard }

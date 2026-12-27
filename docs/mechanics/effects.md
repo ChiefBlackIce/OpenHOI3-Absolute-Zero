@@ -387,7 +387,7 @@ is left alone. `supplies`, `fuel`, `money`, `crude_oil`, `metal`, `energy`, `rar
 ### 10.4 Units and brigades, by name
 
     remove_unit     = "name"
-    convert_brigade = { name = "name" type = T new_name = "name" strength = S }
+    convert_brigade = { name = "name" type = T new_name = "name" strength = S organisation = S }
     upgrade_brigade = { name = "name" type = T new_name = "name" progress = S }
 
 A name is matched whole, case and all, the first of it in the order `remove_brigade` walks (section 9). **A unit or brigade
@@ -400,7 +400,9 @@ What it commanded is left with nobody above it.
 unit, with its experience. Of the new type's technologies it keeps the level it had of each the old type has too, and takes
 its country's level of the rest. Its strength and organisation are the same shares of the new most as they were of the old.
 **`strength` gives it another share of its full strength**, 0 to 1, instead of the one it had; a reserve's full strength is what
-its law leaves it. No men are taken from the pool or given back. One already of the type takes the strength too.
+its law leaves it. No men are taken from the pool or given back. **`organisation` likewise**, of the most it
+may have as it stands, with its country's officers and modifiers and its commander counted (`organisation.md`, section 2). One
+already of the type takes both too.
 Its place in the unit follows the new type's `priority`. A ship converted to a type with no room for its air groups lets
 them go to the nearest base. Nothing is asked about whether the type is unlocked.
 

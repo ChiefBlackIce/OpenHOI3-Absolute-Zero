@@ -54,6 +54,9 @@ public static class COwnEffectLines
 	/// <summary>Put after either of the two where the effect gives a strength: <c>$STRENGTH$</c>, a percentage with its sign.</summary>
 	public const string ConvertBrigadeStrengthKey = "OPENHOI_EFFECT_CONVERT_BRIGADE_STRENGTH";
 
+	/// <summary>The same for an organisation, after the strength: <c>$ORGANISATION$</c>.</summary>
+	public const string ConvertBrigadeOrganisationKey = "OPENHOI_EFFECT_CONVERT_BRIGADE_ORGANISATION";
+
 	public const string UpgradeBrigadeKey = "OPENHOI_EFFECT_UPGRADE_BRIGADE";
 	public const string UpgradeBrigadeRenamedKey = "OPENHOI_EFFECT_UPGRADE_BRIGADE_RENAMED";
 
@@ -118,9 +121,8 @@ public static class COwnEffectLines
 			case "convert_brigade":
 			{
 				string line = Brigade(words, effect, country, ConvertBrigadeKey, ConvertBrigadeRenamedKey);
-				return Field("strength") is null || line.Length == 0 || words.Localise(ConvertBrigadeStrengthKey) == ConvertBrigadeStrengthKey ? line
-					: line.TrimEnd('\n') + words.T(ConvertBrigadeStrengthKey,
-						("STRENGTH", Percent(CFixedPoint.Clamp(Amount("strength"), CFixedPoint.Zero, CFixedPoint.One)))) + "\n";
+				line = WithShare(words, line, ConvertBrigadeStrengthKey, "STRENGTH", Field("strength"));
+				return WithShare(words, line, ConvertBrigadeOrganisationKey, "ORGANISATION", Field("organisation"));
 			}
 			case "upgrade_brigade":
 				return Brigade(words, effect, country, UpgradeBrigadeKey, UpgradeBrigadeRenamedKey);
@@ -210,6 +212,13 @@ public static class COwnEffectLines
 			leader = CLeaderEffects.Changed(words.State, country, effect).FirstOrDefault();
 		}
 		return leader is null ? "" : Line(words, key, ("NAME", Y + leader.Name + W), what);
+	}
+
+	/// <summary>A line with a share the effect gives put after it, where it gives one and a mod words it.</summary>
+	private static string WithShare(CScriptWords words, string line, string key, string place, CScriptArgument? share)
+	{
+		return share is null || line.Length == 0 || words.Localise(key) == key ? line
+			: line.TrimEnd('\n') + words.T(key, (place, Percent(CFixedPoint.Clamp(share.Amount, CFixedPoint.Zero, CFixedPoint.One)))) + "\n";
 	}
 
 	private static string Gained(CScriptWords words, string key, CFixedPoint amount)

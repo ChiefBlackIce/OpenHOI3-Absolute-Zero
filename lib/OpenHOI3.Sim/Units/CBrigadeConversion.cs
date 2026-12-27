@@ -11,14 +11,17 @@ namespace OpenHOI3.Sim.Units;
 /// A brigade, a ship or a wing made another type where it stands, at once and for nothing: an enhanced game's
 /// <c>convert_brigade</c>. It stays the same brigade in the same unit, with its experience. Of the new type's technologies
 /// it keeps the level it had of each the old type has too, and has its country's level of the rest; its strength and its
-/// organisation are the same shares of the new most as they were of the old, but for a strength the script gives. <c>docs/mechanics/effects.md</c>, section
+/// organisation are the same shares of the new most as they were of the old, but for a share of either the script gives.
+/// <c>docs/mechanics/effects.md</c>, section
 /// 10.4.
 /// </summary>
 public static class CBrigadeConversion
 {
 	/// <param name="name">What it is called from now on; null or nothing keeps its name.</param>
 	/// <param name="strength">The share of its full strength it has from now on, from nothing to one; null keeps the share it had.</param>
-	public static void Convert(CGameState state, CSubUnit brigade, CSubUnitType type, string? name, CFixedPoint? strength = null)
+	/// <param name="organisation">The same of the most organisation it may have as it stands; null keeps the share it had.</param>
+	public static void Convert(CGameState state, CSubUnit brigade, CSubUnitType type, string? name, CFixedPoint? strength = null,
+		CFixedPoint? organisation = null)
 	{
 		if (brigade.Unit is not { } unit || state.Country(unit.FiguresOwner) is not { } owner)
 		{
@@ -40,6 +43,11 @@ public static class CBrigadeConversion
 		{
 			brigade.Strength = CUnits.MaxStrength(state, owner, brigade) * CFixedPoint.Clamp(share, CFixedPoint.Zero, CFixedPoint.One);
 			brigade.Highest = CFixedPoint.Max(brigade.Highest, brigade.Strength);
+		}
+		if (organisation is { } part)
+		{
+			brigade.Organisation = CFixedPoint.Max(CFixedPoint.Zero, COrganisation.Ceiling(state, owner, brigade))
+				* CFixedPoint.Clamp(part, CFixedPoint.Zero, CFixedPoint.One);
 		}
 		if (name is { Length: > 0 })
 		{
