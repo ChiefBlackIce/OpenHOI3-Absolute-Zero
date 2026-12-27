@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpenHOI3.Sim.Countries;
 using OpenHOI3.Sim.Leaders;
 
@@ -23,7 +24,7 @@ public static class CLeaderEffects
 			return false;
 		}
 		CCountry? country = state.Country(scope.Country);
-		List<CLeader> changed = Changed(state, country, effect);
+		List<CLeader> changed = Changed(state, country, effect).ToList();
 		if (changed.Count == 0)
 		{
 			return true;
@@ -61,57 +62,66 @@ public static class CLeaderEffects
 
 	/// <summary>
 	/// The leaders the effect would change as they are now: not one who has the trait already, or has not the one to be
-	/// taken, or whose skill stays. Given to all, a trait goes only to the kinds of leader its file allows it.
+	/// taken, or whose skill stays. Given to all, a trait goes only to the kinds of leader its file allows it. They are
+	/// found one by one as they are asked for: a tooltip, made again each frame, asks for the first alone.
 	/// </summary>
-	public static List<CLeader> Changed(CGameState state, CCountry? country, CEffect effect)
+	public static IEnumerable<CLeader> Changed(CGameState state, CCountry? country, CEffect effect)
 	{
-		List<CLeader> found = Found(country, effect);
+		IEnumerable<CLeader> found = Found(country, effect);
 		if (effect.Keyword == "change_leader_skill")
 		{
-			return found.FindAll(leader => SkillAfter(leader, effect) != leader.Skill);
+			return found.Where(leader => SkillAfter(leader, effect) != leader.Skill);
 		}
 		if (Trait(state, effect) is not { } trait)
 		{
-			return new List<CLeader>();
+			return Enumerable.Empty<CLeader>();
 		}
 		if (effect.Keyword == "remove_leader_trait")
 		{
-			return found.FindAll(leader => leader.Traits.Contains(trait));
+			return found.Where(leader => leader.Traits.Contains(trait));
 		}
 		bool all = IsForAll(effect);
-		return found.FindAll(leader => !leader.Traits.Contains(trait) && (!all || trait.IsAllowed(leader.Type)));
+		return found.Where(leader => !leader.Traits.Contains(trait) && (!all || trait.IsAllowed(leader.Type)));
 	}
 
 	/// <summary>
 	/// The country's leaders a block names: those in service, and with its <c>include_inactive = yes</c> those who are not
 	/// - whose day has not come, or who were taken out of service.
 	/// </summary>
-	private static List<CLeader> Found(CCountry? country, CEffect effect)
+	private static IEnumerable<CLeader> Found(CCountry? country, CEffect effect)
 	{
-		var found = new List<CLeader>();
 		if (country is null || CEffects.Field(effect, "leader") is not { } named)
 		{
-			return found;
+			yield break;
 		}
 		bool inactive = CEffects.Field(effect, "include_inactive")?.IsYes == true;
-		if (IsForAll(effect))
+		if (!IsForAll(effect))
 		{
-			found.AddRange(country.ActiveLeaders);
-			if (inactive)
+			long id = CConditions.WholeOf(named.Amount);
+			CLeader? one = country.ActiveLeaders.Find(leader => leader.Id == id)
+				?? (inactive ? country.Leaders.Find(leader => leader.Id == id) : null);
+			if (one is not null)
 			{
-				var inService = new HashSet<CLeader>(found);
-				found.AddRange(country.Leaders.FindAll(leader => !inService.Contains(leader)));
+				yield return one;
 			}
-			return found;
+			yield break;
 		}
-		long id = CConditions.WholeOf(named.Amount);
-		CLeader? one = country.ActiveLeaders.Find(leader => leader.Id == id)
-			?? (inactive ? country.Leaders.Find(leader => leader.Id == id) : null);
-		if (one is not null)
+		foreach (CLeader leader in country.ActiveLeaders)
 		{
-			found.Add(one);
+			yield return leader;
 		}
-		return found;
+		if (!inactive)
+		{
+			yield break;
+		}
+		var inService = new HashSet<CLeader>(country.ActiveLeaders);
+		foreach (CLeader leader in country.Leaders)
+		{
+			if (!inService.Contains(leader))
+			{
+				yield return leader;
+			}
+		}
 	}
 
 	/// <summary>The trait a block names, or null.</summary>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using OpenHOI3.Sim;
 using OpenHOI3.Sim.Countries;
 using OpenHOI3.Sim.Leaders;
@@ -189,7 +190,7 @@ public static class COwnEffectLines
 	{
 		if (CLeaderEffects.IsForAll(effect))
 		{
-			return !words.AsWritten && CLeaderEffects.Changed(words.State, country, effect).Count == 0 ? "" : Line(words, allKey, what);
+			return !words.AsWritten && !CLeaderEffects.Changed(words.State, country, effect).Any() ? "" : Line(words, allKey, what);
 		}
 		CLeader? leader;
 		if (words.AsWritten)
@@ -198,7 +199,7 @@ public static class COwnEffectLines
 		}
 		else
 		{
-			leader = CLeaderEffects.Changed(words.State, country, effect).Find(_ => true);
+			leader = CLeaderEffects.Changed(words.State, country, effect).FirstOrDefault();
 		}
 		return leader is null ? "" : Line(words, key, ("NAME", Y + leader.Name + W), what);
 	}

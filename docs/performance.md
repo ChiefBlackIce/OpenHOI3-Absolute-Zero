@@ -2204,3 +2204,22 @@ days after one played first. The base game, June 1944: 1,487, 1,479 and 1,272 ms
 BlackICE, December 1942: 4,096, 3,912 and 3,327 before, 3,947, 4,400 and 3,767 with it, where the difference lies evenly over
 steps the change does not touch - the machine's, not the code's. The hash is the same in every run of a game, and so is what is
 allocated a day, 224 and 1,147 MB. Within the spread of the runs.
+
+### 42.1 The leader effects on a country of many leaders
+
+BlackICE's start, the effects of `effects.md`, section 10.5, run 800 times over, in a Release build. The Soviet Union has the
+most leaders of any country, 4,715, of whom 736 are in service; Germany has 2,013 and 687.
+
+| One effect run (median) | Soviet Union | Germany |
+| --- | --- | --- |
+| one leader by his number | 0.02 - 0.04 ms | 0.01 - 0.02 ms |
+| `leader = all` | 0.09 - 0.13 ms | 0.03 - 0.06 ms |
+| `leader = all include_inactive = yes` | 0.36 - 0.46 ms | 0.11 - 0.19 ms |
+
+The first run of all is some milliseconds, the code being compiled. **An option's tooltip is made again each frame**, and it
+went through every leader to learn whether any would change: three such lines were 0.4 to 0.55 ms and 690 KB made a frame for
+the Soviet Union. It stops at the first now: under 0.03 ms and 4 KB. Where nobody in service would change it still goes on
+through the rest.
+
+In a save, the 3,979 Soviet leaders not in service, once changed, are 0.9 MB more of 26.7 plain and 0.04 of 2.2 packed; every
+country's together 3.2 and 0.2. The time to write or parse it did not differ beyond the spread of the runs.
