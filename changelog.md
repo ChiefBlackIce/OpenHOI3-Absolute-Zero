@@ -24,6 +24,7 @@ ones for testing and have no section of their own.
 - A unit's red cross says again when its attack or redeployment delay ends.
 - A click on a message or a dialog brings it in front of the other windows.
 - Loading several units onto a fleet or planes selects the fleet or planes.
+- A unit placed from the deploy menu leaves its list at once, and quick clicks are no longer lost.
 
 ## [1.1.2] - 2026-12-25
 
