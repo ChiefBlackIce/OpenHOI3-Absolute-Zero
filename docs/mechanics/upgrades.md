@@ -65,7 +65,7 @@ experience it will keep. Cancelling it gives back its men, **and not the brigade
 
 ## 4. A finished line
 
-Delivered as any brigade: at the full strength of its type (a reserve's factor apart), its own new organisation, its experience the
+Delivered as any brigade: at the full strength of its type (a reserve's factor apart), whatever strength the old one had, its experience the
 order's or what it gathered if that is more, what it teaches scaled by section 3. **A pride is not a pride any more**: only its
 experience came across.
 
@@ -73,6 +73,9 @@ A line ordered for a unit then joins it (`CDeployment.JoinOrdered`), if that uni
 theatre that may take the unit; at that unit's province, or else the nearest place in the home area. **A unit that is gone, fighting,
 full or otherwise unable leaves the new brigade waiting to be placed**, as any finished one. A brigade joining is told as
 `TRANSFEREDSUBUNIT`.
+
+**It joins with no organisation.** It is made with its type's own, but joining puts it on the map, and every brigade put on the map
+starts at none (`buildqueue.md`, section 7); one left waiting starts at none when it is placed. The rest of the unit keeps its own.
 
 ## 5. The single panel
 

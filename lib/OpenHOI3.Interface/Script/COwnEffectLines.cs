@@ -51,6 +51,9 @@ public static class COwnEffectLines
 	/// <summary>The same for one also given a new name.</summary>
 	public const string ConvertBrigadeRenamedKey = "OPENHOI_EFFECT_CONVERT_BRIGADE_RENAMED";
 
+	/// <summary>Put after either of the two where the effect gives a strength: <c>$STRENGTH$</c>, a percentage with its sign.</summary>
+	public const string ConvertBrigadeStrengthKey = "OPENHOI_EFFECT_CONVERT_BRIGADE_STRENGTH";
+
 	public const string UpgradeBrigadeKey = "OPENHOI_EFFECT_UPGRADE_BRIGADE";
 	public const string UpgradeBrigadeRenamedKey = "OPENHOI_EFFECT_UPGRADE_BRIGADE_RENAMED";
 
@@ -113,7 +116,12 @@ public static class COwnEffectLines
 				return !told && CUnitEffects.Unit(country, effect.Argument.Text) is null ? ""
 					: Line(words, RemoveUnitKey, ("NAME", Y + effect.Argument.Text + W));
 			case "convert_brigade":
-				return Brigade(words, effect, country, ConvertBrigadeKey, ConvertBrigadeRenamedKey);
+			{
+				string line = Brigade(words, effect, country, ConvertBrigadeKey, ConvertBrigadeRenamedKey);
+				return Field("strength") is null || line.Length == 0 || words.Localise(ConvertBrigadeStrengthKey) == ConvertBrigadeStrengthKey ? line
+					: line.TrimEnd('\n') + words.T(ConvertBrigadeStrengthKey,
+						("STRENGTH", Percent(CFixedPoint.Clamp(Amount("strength"), CFixedPoint.Zero, CFixedPoint.One)))) + "\n";
+			}
 			case "upgrade_brigade":
 				return Brigade(words, effect, country, UpgradeBrigadeKey, UpgradeBrigadeRenamedKey);
 			case "set_technology":

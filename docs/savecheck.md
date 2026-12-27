@@ -1546,7 +1546,9 @@ it, the variables' sums as reckoned, the removed units gone, the taken trait sti
 in service changed by `include_inactive = yes`: 19 of 19 days across 2 loads, 2 of 2, 11 of 11 and 6 of 6, one of them put in
 service after the second load with his changes, the other still out of it with his. The same again with `leader = all`: of
 Germany's 995 leaders the 253 in service and the 742 who are not each a skill higher, a land leaders' trait on 184 and 556 of
-them and on no other, and a later `all` without `include_inactive` lowering those in service alone. `script` on BlackICE: the same
+them and on no other, and a later `all` without `include_inactive` lowering those in service alone. And with
+`strength` in the conversion and the upgrade's work all done: 24 of 24 and 6 of 6 days the same; the upgraded brigade, a reserve,
+back in its division within two days at 15 of 30 and no organisation, 2.352 a day later. `script` on BlackICE: the same
 problems as main's build but one, an empty `change_variable = { }` in `events/zBI_USA_EventOOBs.txt` now reported.
 
 `OpenHOI3.SaveCheck replayclear <save folder> [delete]` lists the recordings beside a folder of saves that no save

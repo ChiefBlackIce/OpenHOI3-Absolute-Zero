@@ -80,8 +80,8 @@ public static class COwnEffectKeywords
 		Add(Own(new CBlockRule().With("strength", Number).With("organisation", Number).Needs("strength", "organisation")), "damage_units");
 		Add(Text, "remove_unit");
 		var unitType = new CArgumentRule(EArgumentForm.Name, EScriptName.UnitType);
-		Add(Own(new CBlockRule().With("name", Text).With("type", unitType).With("new_name", Text).Needs("name").Needs("type")),
-			"convert_brigade");
+		Add(Own(new CBlockRule().With("name", Text).With("type", unitType).With("new_name", Text).With("strength", Number)
+			.Needs("name").Needs("type")), "convert_brigade");
 		Add(Own(new CBlockRule().With("name", Text).With("type", unitType).With("new_name", Text).With("progress", Number)
 			.Needs("name").Needs("type")), "upgrade_brigade");
 

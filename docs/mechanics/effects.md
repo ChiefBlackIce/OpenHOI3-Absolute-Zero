@@ -387,7 +387,7 @@ is left alone. `supplies`, `fuel`, `money`, `crude_oil`, `metal`, `energy`, `rar
 ### 10.4 Units and brigades, by name
 
     remove_unit     = "name"
-    convert_brigade = { name = "name" type = T new_name = "name" }
+    convert_brigade = { name = "name" type = T new_name = "name" strength = S }
     upgrade_brigade = { name = "name" type = T new_name = "name" progress = S }
 
 A name is matched whole, case and all, the first of it in the order `remove_brigade` walks (section 9). **A unit or brigade
@@ -399,13 +399,16 @@ What it commanded is left with nobody above it.
 `convert_brigade` makes the brigade another type where it stands, at once and for nothing: the same brigade, in the same
 unit, with its experience. Of the new type's technologies it keeps the level it had of each the old type has too, and takes
 its country's level of the rest. Its strength and organisation are the same shares of the new most as they were of the old.
+**`strength` gives it another share of its full strength**, 0 to 1, instead of the one it had; a reserve's full strength is what
+its law leaves it. No men are taken from the pool or given back. One already of the type takes the strength too.
 Its place in the unit follows the new type's `priority`. A ship converted to a type with no room for its air groups lets
 them go to the nearest base. Nothing is asked about whether the type is unlocked.
 
 `upgrade_brigade` begins the change a player orders (`upgrades.md`, section 2) - at its price, with its men - and **asks none
 of its questions**: not whether the old type may become the new one, whether the unit is fighting, or where it is. So a
 brigade can leave the line in the middle of a battle; a unit it was the last of is out of the battle. `progress` is the
-share of the work already done, 0 to 1.
+share of the work already done, 0 to 1. The new brigade comes back **at full strength and with no organisation**, whatever the
+old one had (`upgrades.md`, section 4).
 
 Both keep the brigade to its arm: one of land stays of land, a ship a ship, a wing a wing; any other type does nothing.
 `new_name` may be left out.

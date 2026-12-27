@@ -33,7 +33,7 @@ public static class CUnitEffects
 		string? named = CEffects.Field(effect, "new_name")?.Text;
 		if (effect.Keyword == "convert_brigade")
 		{
-			CBrigadeConversion.Convert(state, brigade, type, named);
+			CBrigadeConversion.Convert(state, brigade, type, named, CEffects.Field(effect, "strength")?.Amount);
 		}
 		else
 		{

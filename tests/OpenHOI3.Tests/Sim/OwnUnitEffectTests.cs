@@ -147,6 +147,48 @@ public class OwnUnitEffectTests
 		Assert.Equal(CFixedPoint.FromInt(100), germany.Manpower);
 	}
 
+	[Theory]
+	[InlineData("0.4", 24)]
+	[InlineData("1", 60)]
+	[InlineData("7", 60)]
+	[InlineData("-1", 0)]
+	public void A_conversion_may_say_what_share_of_the_new_types_strength_the_brigade_has(string share, int strength)
+	{
+		(CGameState state, CCountry germany) = World();
+		CSubUnit brigade = Unit(state, germany, "1. Division", "infantry_brigade").SubUnits[0];
+		brigade.Strength = CFixedPoint.FromInt(15);
+		brigade.Organisation = CFixedPoint.FromInt(10);
+
+		Run(state, $"convert_brigade = {{ name = \"1. Division 1\" type = armour_brigade strength = {share} }}");
+
+		Assert.Equal(CFixedPoint.FromInt(strength), brigade.Strength);
+		Assert.True(brigade.Highest >= brigade.Strength);
+		Assert.Equal(CFixedPoint.FromInt(5), brigade.Organisation);             // the share it had, a quarter
+		Assert.Equal(CFixedPoint.FromInt(100), germany.Manpower);
+
+		// One already of the type takes the strength all the same.
+		Run(state, "convert_brigade = { name = \"1. Division 1\" type = armour_brigade strength = 0.5 }");
+		Assert.Equal(CFixedPoint.FromInt(30), brigade.Strength);
+	}
+
+	[Fact]
+	public void An_upgraded_brigade_comes_back_at_full_strength_and_with_no_organisation()
+	{
+		(CGameState state, CCountry germany) = World();
+		CUnit unit = Unit(state, germany, "1. Division", "infantry_brigade");
+		unit.SubUnits[0].Strength = CFixedPoint.FromInt(15);
+		Run(state, "upgrade_brigade = { name = \"1. Division 1\" type = armour_brigade progress = 1 }");
+
+		OpenHOI3.Sim.Construction.CBuildQueue.Deliver(state, germany, germany.Constructions[0]);
+
+		// This strip of ground has no area to place it in, so it waits, and is joined by hand as its line would join it.
+		CUnit waiting = Assert.Single(germany.Deployments);
+		OpenHOI3.Sim.Construction.CDeployment.Join(state, germany, waiting, unit);
+		CSubUnit back = Assert.Single(unit.SubUnits, each => each.Type.Key == "armour_brigade");
+		Assert.Equal((CFixedPoint.FromInt(60), CFixedPoint.Zero), (back.Strength, back.Organisation));
+		Assert.Equal(CFixedPoint.FromInt(12), back.Experience);
+	}
+
 	[Fact]
 	public void A_brigade_converted_without_a_new_name_keeps_its_own_and_one_to_another_arm_is_left_alone()
 	{

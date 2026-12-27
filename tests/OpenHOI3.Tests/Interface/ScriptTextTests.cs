@@ -37,6 +37,8 @@ public class ScriptTextTests
 		["OPENHOI_EFFECT_REMOVE_UNIT"] = "$NAME$ goes.",
 		["OPENHOI_EFFECT_CHANGE_LEADER_SKILL"] = "Skill of $NAME$: $VALUE$",
 		["OPENHOI_EFFECT_CHANGE_LEADER_SKILL_ALL"] = "Skill of every leader: $VALUE$",
+		["OPENHOI_EFFECT_CONVERT_BRIGADE"] = "$NAME$ becomes $TYPE$",
+		["OPENHOI_EFFECT_CONVERT_BRIGADE_STRENGTH"] = " at $STRENGTH$ strength",
 		["OPENHOI_EFFECT_ADD_NUKES"] = "Nukes: $VALUE$",
 		["OPENHOI_EFFECT_ADD_TRANSPORTS"] = "Transports: $VALUE$",
 	};
@@ -446,6 +448,9 @@ public class ScriptTextTests
 	public void A_unit_nobody_has_is_not_spoken_of_but_as_the_file_is_written()
 	{
 		Assert.DoesNotContain("goes.", Own("remove_unit = \"I. Korps\""));
+		const string convert = "convert_brigade = { name = \"1st\" type = infantry_brigade";
+		Assert.EndsWith("infantry_brigade§W", Own(convert + " }", asWritten: true));
+		Assert.EndsWith("infantry_brigade§W at §Y50%§W strength", Own(convert + " strength = 0.5 }", asWritten: true));
 		Assert.Contains("§YI. Korps§W goes.", Own("remove_unit = \"I. Korps\"", asWritten: true));
 	}
 }
