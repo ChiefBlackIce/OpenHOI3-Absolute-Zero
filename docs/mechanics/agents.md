@@ -774,6 +774,9 @@ country's units (`expeditions.md`, section 6), are not touched.
   base game's ships are all buildable, so there it takes a fleet on loan; BlackICE's `convoy_raider` and `destroyer`
   are not. A BlackICE game's Germany, its theatre given to the AI, shows it with one convoy raider in a fleet of four
   destroyers and torpedo boats: the raider counts as a sub and has to go.
+  **An enhanced game's fix `no_empty_fleets`** lets a ship of any type be moved (`CSubUnitTransfer.MayTake`), so the
+  raider gets its fleet once and keeps it, and makes no new fleet for a ship of a fleet on loan
+  (`CFleetRegroup.MaySplit`), whose counts for joining stay as they are.
 - **Objectives include provinces of front-worthy neighbours not at war.**
 
 ## 12. Ours

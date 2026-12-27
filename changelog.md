@@ -19,6 +19,7 @@ ones for testing and have no section of their own.
 - A production licence for a unit you cannot build yourself now adds it to your queue.
 - Event and decision tooltips name the country a war is declared on.
 - In enhanced games, the AI no longer storms fortress lines at hopeless odds.
+- In enhanced games, the AI no longer makes empty fleets for ships it cannot move.
 - The orders window comes up over the order of battle browser, its checkboxes in reach.
 - A unit's red cross says again when its attack or redeployment delay ends.
 - A click on a message or a dialog brings it in front of the other windows.
