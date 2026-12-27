@@ -292,7 +292,7 @@ for it, under the keys `OPENHOI_EFFECT_...` ([`scripttext.md`](mechanics/scriptt
 | `remove_unit` | Takes a unit out of the game by its name |
 | `convert_brigade`, `upgrade_brigade` | Make a brigade another type, at once and for nothing or by the upgrade's way with part of the work done; either may rename it |
 | `set_technology` | Puts a technology at a level, from a number or a variable |
-| `add_leader_trait`, `remove_leader_trait`, `change_leader_skill` | Change a leader in service |
+| `add_leader_trait`, `remove_leader_trait`, `change_leader_skill` | Change a leader in service; with `include_inactive = yes` one not in service too |
 | `change_law`, `add_nukes`, `add_convoys` | Put a law in force, give nuclear bombs, transports and escorts |
 
 **Four defines are read no more.** `OPENHOI_AI_LENDS_UNITS`, `OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE`,
@@ -337,6 +337,7 @@ A faithful game's save is the original's, key for key. An enhanced game's has ke
 | `openhoi_delayed_events` | The events an effect ordered for a later day |
 | `openhoi_units_to_go` | The units an effect has taken out, until the hour ends |
 | `openhoi_traits_taken` | The traits an effect took from a leader |
+| `openhoi_inactive_leaders` | The leaders not in service whom an effect changed |
 | `openhoi_fixed_build_cost`, `openhoi_fixed_build_time` | The price a file fixed for a line of the build queue |
 | `openhoi_quiet_decisions` | The decisions a country has taken out of its alert |
 | `openhoi_reserve_rebase` | What an air reserve still owes for a change of base (the choice `air_reserve_rebase`) |

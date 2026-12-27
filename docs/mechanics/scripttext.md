@@ -158,7 +158,7 @@ section 4, *Event*. **Every text the game shows has it null and keeps the origin
 
 **An enhanced game's own effects** (`effects.md`, section 10; `COwnEffectLines`, ours): each has a line where the mod's
 localisation has its key, and says nothing where it has not - the engine words nothing. As with the original's, one that
-would change nothing says nothing: a unit or a brigade nobody has, a leader not in service, a level or a law already
+would change nothing says nothing: a unit or a brigade nobody has, a leader the effect would not find, a level or a law already
 there. Told as written it says it all the same. The variables' arithmetic is never told, as `set_variable` is not.
 
 | Key | What stands in it |

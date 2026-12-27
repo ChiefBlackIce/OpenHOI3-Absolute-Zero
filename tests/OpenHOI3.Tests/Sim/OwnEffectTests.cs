@@ -221,6 +221,27 @@ public class OwnEffectTests
 		RunHere(state, Block("change_leader_skill", ("leader", Number(6)), ("value", Number(1))));
 	}
 
+	[Theory]
+	[InlineData(null, 3)]
+	[InlineData("no", 3)]
+	[InlineData("yes", 5)]
+	public void A_leader_not_in_service_is_reached_only_where_the_effect_says_so(string? include, int skill)
+	{
+		CGameState state = World(out CCountry germany);
+		var leader = new CLeader(6) { Skill = 3, StartingSkill = 3, Experience = CLeaders.Floor(3) };
+		germany.Leaders.Add(leader);
+		var fields = new System.Collections.Generic.List<(string, CScriptArgument)> { ("leader", Number(6)), ("value", Number(2)) };
+		if (include is not null)
+		{
+			fields.Add(("include_inactive", Text(include)));
+		}
+
+		RunHere(state, Block("change_leader_skill", fields.ToArray()));
+
+		Assert.Equal((skill, skill != 3), (leader.Skill, leader.ChangedWhileInactive));
+		Assert.Empty(germany.ActiveLeaders);
+	}
+
 	[Fact]
 	public void A_province_and_a_country_may_be_repaired_faster_in_an_enhanced_game_alone()
 	{

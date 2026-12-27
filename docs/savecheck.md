@@ -1542,7 +1542,9 @@ events and one order of battle, of January 1936, that use every one of them - de
 removed, a brigade converted and one upgraded, damage to buildings, units and stockpiles, and lines at a fixed price. 31 of 31
 days the same across 2 loads, 2 of 2 crossings, and 22 of 22 and 12 of 12 from the later starts; with a fixed price for a
 destroyer 13 of 13 across a load and 4 of 4. In the saves: an event ordered for a later day there until its day and gone after
-it, the variables' sums as reckoned, the removed units gone, the taken trait still taken. `script` on BlackICE: the same
+it, the variables' sums as reckoned, the removed units gone, the taken trait still taken. With two leaders not
+in service changed by `include_inactive = yes`: 19 of 19 days across 2 loads, 2 of 2, 11 of 11 and 6 of 6, one of them put in
+service after the second load with his changes, the other still out of it with his. `script` on BlackICE: the same
 problems as main's build but one, an empty `change_variable = { }` in `events/zBI_USA_EventOOBs.txt` now reported.
 
 `OpenHOI3.SaveCheck replayclear <save folder> [delete]` lists the recordings beside a folder of saves that no save

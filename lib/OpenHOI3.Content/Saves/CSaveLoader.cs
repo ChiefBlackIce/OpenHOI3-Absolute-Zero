@@ -702,6 +702,9 @@ public static class CSaveLoader
 				case "active_leaders" when child.IsBlock:
 					CSaveLeaders.Read(state, country, child, report);
 					continue;
+				case CSaveLeaders.InactiveKey when child.IsBlock:
+					CSaveLeaders.ReadInactive(state, child, report);
+					continue;
 				case "saved_templates" when child.IsBlock:
 					CSaveLines.ReadTemplates(country, child);
 					continue;

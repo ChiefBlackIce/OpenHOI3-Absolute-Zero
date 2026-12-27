@@ -5,8 +5,8 @@ using OpenHOI3.Sim.Leaders;
 namespace OpenHOI3.Sim.Script;
 
 /// <summary>
-/// An enhanced game's effects on one of the country's leaders in service, named by his number as <c>kill_leader</c> names
-/// one - <c>add_leader_trait</c>, <c>remove_leader_trait</c> and <c>change_leader_skill</c>:
+/// An enhanced game's effects on one of the country's leaders, named by his number as <c>kill_leader</c> names one: one in
+/// service, or with <c>include_inactive = yes</c> any it has - <c>add_leader_trait</c>, <c>remove_leader_trait</c> and <c>change_leader_skill</c>:
 /// <c>docs/mechanics/effects.md</c>, section 10.5.
 /// </summary>
 public static class CLeaderEffects
@@ -17,9 +17,15 @@ public static class CLeaderEffects
 		{
 			return false;
 		}
-		if (Leader(state.Country(scope.Country), effect) is not { } leader)
+		CCountry? country = state.Country(scope.Country);
+		if (Leader(country, effect) is not { } leader)
 		{
 			return true;
+		}
+		if (!country!.ActiveLeaders.Contains(leader))
+		{
+			// A save says nothing else of a leader not in service (CLeader.ChangedWhileInactive).
+			leader.ChangedWhileInactive = true;
 		}
 		if (effect.Keyword == "change_leader_skill")
 		{
@@ -46,7 +52,10 @@ public static class CLeaderEffects
 		return true;
 	}
 
-	/// <summary>The country's leader in service a block names, or null.</summary>
+	/// <summary>
+	/// The country's leader a block names, or null: one in service, and with its <c>include_inactive = yes</c> one who is not
+	/// - whose day has not come, or who was taken out of service.
+	/// </summary>
 	public static CLeader? Leader(CCountry? country, CEffect effect)
 	{
 		if (CEffects.Field(effect, "leader") is not { } named)
@@ -54,7 +63,8 @@ public static class CLeaderEffects
 			return null;
 		}
 		long id = CConditions.WholeOf(named.Amount);
-		return country?.ActiveLeaders.Find(leader => leader.Id == id);
+		return country?.ActiveLeaders.Find(leader => leader.Id == id)
+			?? (CEffects.Field(effect, "include_inactive")?.IsYes == true ? country?.Leaders.Find(leader => leader.Id == id) : null);
 	}
 
 	/// <summary>The trait a block names, or null.</summary>

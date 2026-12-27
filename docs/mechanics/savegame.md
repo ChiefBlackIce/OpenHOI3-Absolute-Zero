@@ -1481,6 +1481,10 @@ from.
 **In a leader in service**, `openhoi_traits_taken = { old_guard }`: the traits an effect took from him. A load gives him
 his file's traits first, so without it he would have them back.
 
+**In a country, after `active_leaders`**, `openhoi_inactive_leaders`: the leaders not in service whom an effect changed, each
+written as one in service is. The original's save says nothing of a leader not in service, whose state is his file's until his
+day comes. A load gives him this state and leaves him out of service.
+
 **In a unit's or a building's line of the queue**, `openhoi_fixed_build_cost` and `openhoi_fixed_build_time`, what its file fixed
 (`buildqueue.md`, section 2.1). `cost` and `duration` are written as ever and hold the same figures.
 

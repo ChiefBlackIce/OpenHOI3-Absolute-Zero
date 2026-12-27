@@ -417,9 +417,12 @@ Both keep the brigade to its arm: one of land stays of land, a ship a ship, a wi
     change_leader_skill = { leader = number value = N }
 
 The leader is named by his number, as `kill_leader` names one, and has to be **in the scope country's service**: one not yet
-come into it is not found, and nothing happens. A trait he has is not given twice. Skill stays between 0 and 12, and his
+come into it is not found, and nothing happens. **With `include_inactive = yes`** in the block any leader of the country's is
+found, in service or not - one whose day has not come has the change when it does, and is not put in service by it; one
+`kill_leader` took is changed too, and stays gone. Another country's leader is never found. A trait he has is not given twice. Skill stays between 0 and 12, and his
 experience is put at the new skill's floor where it was below it, or where he lost skill - else the next battle would give the
-old skill back. A trait taken stays taken over a load (`savegame.md`, section 34).
+old skill back. A trait taken, and whatever was
+changed of a leader not in service, stay so over a load (`savegame.md`, section 34).
 
 ### 10.6 Technologies, laws, bombs and convoys
 

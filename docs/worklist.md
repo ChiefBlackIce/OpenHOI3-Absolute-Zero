@@ -2706,8 +2706,7 @@ April 1936 writes it on 1,540 brigades and 84 lines, where it wrote none.
   `mechanics/effects.md`, section 10), on the user's word until told otherwise: tested, recorded and played back across
   loads, and tried in an export with a small mod: an option's tooltip, its answer, and the event it ordered twelve days
   later. Not seen on screen: a line at a fixed price and an upgrade's in the build queue. No event of BlackICE's uses one yet. **Known gaps**:
-  a unit or a brigade a player has renamed is not found by its name, decided so; a leader not yet in service is not
-  either; a law `change_law` puts in force against its own `allow` can be taken back by the diplomacy step.
+  a unit or a brigade a player has renamed is not found by its name, decided so; a law `change_law` puts in force against its own `allow` can be taken back by the diplomacy step.
 - **The fix `bombers_settle` is built and not watched in play** (branch `french-air`; `enhanced.md`,
   *What is built*; `mechanics/agents.md`, section 10.3), for French planes the user saw changing bases every day while
   rebels held land in France: measured with the savegame tool's `rebels` trial, headless BlackICE and the July 1941

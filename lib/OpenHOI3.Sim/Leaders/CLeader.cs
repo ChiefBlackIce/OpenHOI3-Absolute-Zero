@@ -68,6 +68,12 @@ public sealed class CLeader
 	/// </summary>
 	public HashSet<CTrait> TraitsTaken { get; } = new();
 
+	/// <summary>
+	/// Whether an enhanced game's effect changed him while he was not in service. A save holds the leaders in service
+	/// alone, so it has to name him beside them.
+	/// </summary>
+	public bool ChangedWhileInactive { get; set; }
+
 	/// <summary>How far he is towards the traits battles earn, and the hours he has banked.</summary>
 	public CTraitProgress TraitProgress { get; } = new();
 

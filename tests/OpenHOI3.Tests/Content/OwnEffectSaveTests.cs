@@ -90,6 +90,36 @@ public class OwnEffectSaveTests
 	}
 
 	[Fact]
+	public void A_leader_changed_before_he_is_in_service_is_kept_and_is_not_put_in_service()
+	{
+		CGameState state = State(out CCountry germany);
+		var changed = new CLeader(8) { Skill = 5, StartingSkill = 3, Experience = CLeaders.Floor(5), ChangedWhileInactive = true };
+		changed.Traits.Add(state.Traits[0]);
+		changed.TraitsTaken.Add(state.Traits[1]);
+		germany.Leaders.AddRange(new[] { changed, new CLeader(9) { Skill = 2, StartingSkill = 2 } });
+
+		ClausewitzNode save = ClausewitzParser.Parse(Written(writer => CSaveLeaders.Write(writer, germany)));
+		ClausewitzNode kept = save.Get(CSaveLeaders.InactiveKey)!;
+		Assert.Equal("8", Assert.Single(kept.Children).Key);
+
+		CGameState loaded = State(out CCountry again);
+		var fresh = new CLeader(8) { Skill = 3, StartingSkill = 3 };
+		fresh.Traits.Add(loaded.Traits[1]);
+		loaded.Leaders[8] = fresh;
+		again.Leaders.Add(fresh);
+		CSaveLeaders.Read(loaded, again, save.Get("active_leaders")!, new CSaveReport());
+		CSaveLeaders.ReadInactive(loaded, kept, new CSaveReport());
+
+		Assert.Equal((0, 5, CLeaders.Floor(5), true), (fresh.Rank, fresh.Skill, fresh.Experience, fresh.ChangedWhileInactive));
+		Assert.Equal(new[] { "logistics_wizard" }, fresh.Traits.Select(trait => trait.Key));
+		Assert.Empty(again.ActiveLeaders);
+
+		// In service, he is among those in service alone.
+		germany.ActiveLeaders.Add(changed);
+		Assert.DoesNotContain(CSaveLeaders.InactiveKey, Written(writer => CSaveLeaders.Write(writer, germany)));
+	}
+
+	[Fact]
 	public void A_lines_fixed_price_comes_back_and_a_line_priced_as_any_writes_no_key()
 	{
 		CGameState state = State(out CCountry germany);
@@ -138,7 +168,7 @@ public class OwnEffectSaveTests
 		germany.ActiveLeaders.Add(new CLeader(8) { Rank = 1 });
 		germany.Constructions.Add(new CConstruction(Ger) { Building = state.Buildings[0], Location = 1 });
 		string text = CSaveWriter.Write(state);
-		foreach (string key in new[] { CSaveDelayedEvents.Key, CSaveLeaders.TraitsTakenKey, CSaveLines.FixedCostKey, CSaveLines.FixedTimeKey })
+		foreach (string key in new[] { CSaveDelayedEvents.Key, CSaveLeaders.TraitsTakenKey, CSaveLeaders.InactiveKey, CSaveLines.FixedCostKey, CSaveLines.FixedTimeKey })
 		{
 			Assert.DoesNotContain(key, text);
 		}
