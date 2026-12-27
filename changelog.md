@@ -29,6 +29,8 @@ ones for testing and have no section of their own.
 - In multiplayer, what you handed to the AI stays so when the game syncs.
 - In multiplayer, a new game no longer starts with your production sliders set by the AI.
 - Country names lie across the map as in the original, most visibly Canada's.
+- In multiplayer, one cause of players falling out of step at high speed is gone.
+- In multiplayer, a player out of step is synced again instead of stopping the game.
 
 ## [1.1.2] - 2026-12-25
 
