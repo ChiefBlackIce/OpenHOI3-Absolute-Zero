@@ -2196,3 +2196,11 @@ messages write on the map, with and without which the run is the same.
 
 **Not done**: popups nobody closes stand on top of one another and are all drawn; 40 s of that war left unattended took the
 frame rate from 356 to 160 a second.
+
+## 42. What the effects of the enhanced mode's own cost a game that uses none
+
+`mechanics/effects.md`, section 10, the build before it beside the build with it, three runs of each in turn, headless, three
+days after one played first. The base game, June 1944: 1,487, 1,479 and 1,272 ms a day before, 1,302, 1,417 and 1,383 with it.
+BlackICE, December 1942: 4,096, 3,912 and 3,327 before, 3,947, 4,400 and 3,767 with it, where the difference lies evenly over
+steps the change does not touch - the machine's, not the code's. The hash is the same in every run of a game, and so is what is
+allocated a day, 224 and 1,147 MB. Within the spread of the runs.

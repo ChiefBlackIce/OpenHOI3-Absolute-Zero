@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using OpenHOI3.Content.Clausewitz;
 using OpenHOI3.Sim;
@@ -13,6 +14,9 @@ namespace OpenHOI3.Content.Saves;
 /// </summary>
 public static class CSaveLeaders
 {
+	/// <summary>An enhanced game's: the traits an effect took from a leader (<c>savegame.md</c>, section 34).</summary>
+	public const string TraitsTakenKey = "openhoi_traits_taken";
+
 	public static void Read(CGameState state, CCountry country, ClausewitzNode block, CSaveReport report)
 	{
 		country.ActiveLeaders.Clear();
@@ -28,6 +32,7 @@ public static class CSaveLeaders
 				report.Unread("active_leaders", "a leader of no file's, passed over");
 				continue;
 			}
+			ClausewitzNode? taken = null;
 			foreach (ClausewitzNode key in entry.Children)
 			{
 				switch (key.Key)
@@ -57,9 +62,21 @@ public static class CSaveLeaders
 							}
 						}
 						break;
+					case TraitsTakenKey when key.IsBlock:
+						taken = key;
+						break;
 					default:
 						report.Unread("leader", key.Key);
 						break;
+				}
+			}
+			// What an effect took from him, whatever his file gives him.
+			foreach (ClausewitzNode name in taken?.Children ?? new List<ClausewitzNode>())
+			{
+				if (state.Traits.FirstOrDefault(trait => trait.Key == name.Value) is { } trait)
+				{
+					leader.Traits.Remove(trait);
+					leader.TraitsTaken.Add(trait);
 				}
 			}
 			// Then his skill and experience are raised to their floors, as after any reading of him.
@@ -99,6 +116,10 @@ public static class CSaveLeaders
 			if (leader.Traits.Count > 0)
 			{
 				writer.Words("trait", leader.Traits.Select(trait => trait.Key));
+			}
+			if (leader.TraitsTaken.Count > 0)
+			{
+				writer.Words(TraitsTakenKey, leader.TraitsTaken.Select(trait => trait.Key).OrderBy(key => key, System.StringComparer.Ordinal));
 			}
 			writer.End();
 		}

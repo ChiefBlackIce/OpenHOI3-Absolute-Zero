@@ -467,6 +467,19 @@ manpower, 254.936, is the most that modifier's 40% less gives. Built (`CDecision
 new game's manpower is the save's for 78 of 78 countries (`OpenHOI3.SaveCheck firstdays`). *Exe-hardcoded*: when, and
 the order of the two tables; *mod-able*: the lines and the decisions.
 
+## 14. An event ordered for a later day
+
+*Ours*, an enhanced game's: `country_event = { id = N days = D }`, and `province_event` written so (`effects.md`, section
+10.1; `CDelayedEvents`). The effect puts the event on the game's list with the hour it is due - D x 24 hours on - and
+the scope it would have fired in: the country, the province, FROM, and its state of chance.
+
+At the start of the hour's pass of events every one that is due comes off the list and fires, in the order they were
+ordered. **Its own `trigger` is asked then, on the day it is due**, and not when it is ordered; one that does not hold is
+gone and is not asked again. Days of nought or fewer fire it at once, as `country_event = N` does.
+
+The list is in the save (`savegame.md`, section 34) and in the state's hash. An event that a mod's new version no longer
+has is reported as the save is read, and dropped.
+
 ## Not established
 
 - What the original draws when an event's picture does not load.

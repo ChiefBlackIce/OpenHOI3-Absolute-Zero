@@ -57,6 +57,19 @@ public static class CArgumentReader
 			case EArgumentForm.Number:
 				return new CScriptArgument(text, quoted) { Amount = Number(node, text, problems) };
 
+			case EArgumentForm.NumberOrVariable:
+				if (CFixedPoint.TryParse(text, out CFixedPoint number))
+				{
+					return new CScriptArgument(text, quoted) { Amount = number };
+				}
+				context.VariablesRead.Add((problems.File, node.Line, text));
+				return new CScriptArgument(text, quoted) { Variable = text };
+
+			case EArgumentForm.Word:
+				problems.Add(EScriptProblem.UnknownName, node.Line,
+					$"'{node.Key} = {text}': it takes one of {string.Join(", ", rule.Words)}");
+				return argument;
+
 			case EArgumentForm.Text:
 			case EArgumentForm.Ignored:
 				return argument;

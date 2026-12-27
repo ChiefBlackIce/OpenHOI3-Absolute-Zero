@@ -741,7 +741,7 @@ public sealed class CGameState
 	/// <summary>
 	/// The numbers of the units to be taken out of the game at the very end of the hour, in the order they were queued -
 	/// the original's <c>pending_unit_removals</c>. Empty between hours but where a command run between them queued one.
-	/// Not saved, as the original's is not. See <see cref="CPendingUnitRemovals"/>.
+	/// Saved in an enhanced game alone, the original's not being. See <see cref="CPendingUnitRemovals"/>.
 	/// </summary>
 	public List<int> PendingUnitRemovals { get; } = new();
 
@@ -891,6 +891,12 @@ public sealed class CGameState
 	/// <c>docs/mechanics/events.md</c>, section 7.
 	/// </summary>
 	public List<Events.COpenEvent> OpenEvents { get; } = new();
+
+	/// <summary>
+	/// An enhanced game's events ordered for a later day, in the order they were ordered; saved with the game:
+	/// <c>docs/mechanics/events.md</c>, section 14.
+	/// </summary>
+	public List<Events.CDelayedEvent> DelayedEvents { get; } = new();
 
 	/// <summary>
 	/// What the game itself posts while a command runs - an AI's answer to an event, an event that

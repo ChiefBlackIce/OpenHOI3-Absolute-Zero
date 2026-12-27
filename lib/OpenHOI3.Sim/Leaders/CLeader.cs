@@ -62,6 +62,12 @@ public sealed class CLeader
 	/// <summary>His traits, in the order he gained them. One may be there twice.</summary>
 	public List<CTrait> Traits { get; } = new();
 
+	/// <summary>
+	/// The traits an enhanced game's <c>remove_leader_trait</c> took from him, which a save has to name: a load gives him
+	/// his file's traits before it reads what he has.
+	/// </summary>
+	public HashSet<CTrait> TraitsTaken { get; } = new();
+
 	/// <summary>How far he is towards the traits battles earn, and the hours he has banked.</summary>
 	public CTraitProgress TraitProgress { get; } = new();
 

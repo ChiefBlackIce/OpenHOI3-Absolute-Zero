@@ -1537,6 +1537,14 @@ give the same 16 errors of the Lua in both: its `gui-utility.lua` asks for the m
 own that is not there, `autoexec.lua` ends at it, and the five ministers' scripts then call a function it never
 loaded.
 
+**With the effects of the enhanced mode's own** (`mechanics/effects.md`, section 10): the base game with a mod of three
+events and one order of battle, of January 1936, that use every one of them - delayed events waiting over both loads, a unit
+removed, a brigade converted and one upgraded, damage to buildings, units and stockpiles, and lines at a fixed price. 31 of 31
+days the same across 2 loads, 2 of 2 crossings, and 22 of 22 and 12 of 12 from the later starts; with a fixed price for a
+destroyer 13 of 13 across a load and 4 of 4. In the saves: an event ordered for a later day there until its day and gone after
+it, the variables' sums as reckoned, the removed units gone, the taken trait still taken. `script` on BlackICE: the same
+problems as main's build but one, an empty `change_variable = { }` in `events/zBI_USA_EventOOBs.txt` now reported.
+
 `OpenHOI3.SaveCheck replayclear <save folder> [delete]` lists the recordings beside a folder of saves that no save
 leads to, which the client deletes at its main menu, with what each holds and what stays - and deletes them only
 with `delete` (`docs/replay.md`, section 10.1). On 2026-11-30, over the player's three BlackICE folders without

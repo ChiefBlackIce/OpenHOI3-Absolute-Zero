@@ -28,6 +28,15 @@ public class ScriptTextTests
 		["RANDOM_LIST_EFFECT"] = "One of §Y$SIZE$§W options will happen.\n",
 		["RANDOM_EFFECT"] = "§Y$CHANCE$§W% chance of ",
 		["NO_EFFECT"] = "No Effect",
+		["industry"] = "Industry",
+		["free_press"] = "Free Press",
+		["OPENHOI_EFFECT_ALL_BUILDINGS"] = "Every building",
+		["OPENHOI_EFFECT_DAMAGE_BUILDING"] = "$BUILDING$ in $PROVINCE$ loses $VALUE$ levels.",
+		["OPENHOI_EFFECT_DAMAGE_BUILDING_SHARE"] = "$BUILDING$ in $PROVINCE$ loses $VALUE$.",
+		["OPENHOI_EFFECT_DAMAGE_UNITS"] = "Units in $PROVINCE$ lose $STRENGTH$ and $ORGANISATION$.",
+		["OPENHOI_EFFECT_REMOVE_UNIT"] = "$NAME$ goes.",
+		["OPENHOI_EFFECT_ADD_NUKES"] = "Nukes: $VALUE$",
+		["OPENHOI_EFFECT_ADD_TRANSPORTS"] = "Transports: $VALUE$",
 	};
 
 	private static CScriptWords Words(CGameState state)
@@ -377,5 +386,46 @@ public class ScriptTextTests
 	{
 		Assert.Equal("Sudetenland: add_core = FROM", Told("sudetenland = { add_core = FROM }", prose: true));
 		Assert.Equal("Sudetenland: secede_province = POL, money = 5", Told("sudetenland = { secede_province = POL money = 5 }", prose: true));
+	}
+
+	// ---- an enhanced game's own effects (section 4)
+
+	private static string Own(string text, int province = 0, bool asWritten = false)
+	{
+		CGameState state = ScriptWorld.State();
+		var words = new CScriptWords(key => Table.GetValueOrDefault(key, key), state, ScriptWorld.Ger) { AsWritten = asWritten };
+		return CEffectText.For(words, ScriptWorld.Effects(text, enhanced: true), CEventScope.Start(ScriptWorld.Ger, province));
+	}
+
+	[Fact]
+	public void An_if_says_what_it_will_do_as_the_game_stands()
+	{
+		const string both = "if = { limit = { tag = $ } money = 5 else = { manpower = 3 } }";
+		Assert.Equal(Own("money = 5"), Own(both.Replace("$", "GER")));
+		Assert.Equal(Own("manpower = 3"), Own(both.Replace("$", "POL")));
+		Assert.DoesNotContain("money", Own("if = { limit = { tag = POL } money = 5 }"));
+		// As deep as the block stands: a scope's effects read the same through it.
+		Assert.Equal(Own("POL = { money = 5 manpower = 3 }"), Own("POL = { if = { limit = { tag = POL } money = 5 manpower = 3 } }"));
+		Assert.Equal("if = { … }", Own(both.Replace("$", "GER"), asWritten: true));
+	}
+
+	[Fact]
+	public void Its_own_effects_say_what_a_mod_words_and_nothing_where_it_does_not()
+	{
+		Assert.Contains("§YIndustry§W in §Yp2§W loses §Y2§W levels.", Own("damage_building = { building = industry damage = 2 }", province: 2));
+		Assert.Contains("§YEvery building§W in §Yp2§W loses §Y50%§W.", Own("damage_building = { building = all share = 0.5 }", province: 2));
+		Assert.Contains("Units in §Yp2§W lose §Y20%§W and §Y50%§W.", Own("damage_units = { strength = 0.2 organisation = 0.5 }", province: 2));
+		Assert.Contains("Nukes: §G+2§W", Own("add_nukes = 2"));
+		// The escorts have no words of the mod's.
+		Assert.Equal(Own("add_convoys = { transports = -3 }"), Own("add_convoys = { transports = -3 escorts = 4 }"));
+		Assert.Contains("Transports: §R-3§W", Own("add_convoys = { transports = -3 escorts = 4 }"));
+		Assert.DoesNotContain("change_law", Own("change_law = free_press"));
+	}
+
+	[Fact]
+	public void A_unit_nobody_has_is_not_spoken_of_but_as_the_file_is_written()
+	{
+		Assert.DoesNotContain("goes.", Own("remove_unit = \"I. Korps\""));
+		Assert.Contains("§YI. Korps§W goes.", Own("remove_unit = \"I. Korps\"", asWritten: true));
 	}
 }

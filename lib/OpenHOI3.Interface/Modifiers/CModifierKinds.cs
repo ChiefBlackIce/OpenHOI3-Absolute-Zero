@@ -131,13 +131,15 @@ public static class CModifierKinds
 
 	/// <summary>
 	/// The kinds of an enhanced game's own, after the original's: how many units a corps, an army and an army group may
-	/// command, whole numbers that are better for more. Their names are the mod's to give, under these keys.
+	/// command, whole numbers that are better for more, and how fast damage is mended, shares. Their names are the mod's to give, under these keys.
 	/// </summary>
 	public static IReadOnlyList<CModifierKind> Enhanced { get; } = new CModifierKind[]
 	{
 		new(Sim.Units.CCommandLimit.CorpsKind, "OPENHOI_MODIFIER_CORPS_UNIT_LIMIT", false, true),
 		new(Sim.Units.CCommandLimit.ArmyKind, "OPENHOI_MODIFIER_ARMY_UNIT_LIMIT", false, true),
 		new(Sim.Units.CCommandLimit.ArmyGroupKind, "OPENHOI_MODIFIER_ARMY_GROUP_UNIT_LIMIT", false, true),
+		new(Sim.Provinces.CProvinceRepair.RepairRate, "OPENHOI_MODIFIER_REPAIR_RATE", true, true),
+		new(Sim.Provinces.CProvinceRepair.LocalRepairSpeed, "OPENHOI_MODIFIER_LOCAL_REPAIR_SPEED", true, true),
 	};
 
 	private static readonly Dictionary<string, CModifierKind> ByKey = Index();

@@ -1334,6 +1334,7 @@ history: `git show 257ed568:CLAUDE.md`.
 - the enhanced fix `invite_alert_puppets`, on the user's report: the alert that countries can be invited to the faction passes over puppets, whose invitation is greyed (`CAlertPass.Invite`; `alerts.md`, section 2)
 - every machine of a game between machines says how far a game being sent has come, the host and the clients that hold it among them, over the loading screen and under the top bar (`CNetGame.OthersProgress`, `CNetStatusLine`; `multiplayer.md`, section 13)
 - in an enhanced game, each country's own names for the corps, armies, army groups, fleets and air units the game names by counting, out of the mod's localisation (`CCountryUnitNamesReader`, `CUnitNames.Numbered`; `builders.md`, section 13)
+- effects of the enhanced mode's own, on the user's word, on the branch `script-effects`: `if` with `else`, events for a later day, sums with variables, damage to buildings, units and stockpiles, `remove_unit`, `convert_brigade`, `upgrade_brigade`, `set_technology`, leaders' traits and skill, `change_law`, `add_nukes`, `add_convoys`; a fixed price for a line of the build queue; and repair as a modifier of a country or a province (`COwnEffectKeywords`, `COwnEffectLines`, `CDelayedEvents`, `CScriptedDamage`, `CBrigadeConversion`; `effects.md`, section 10; `events.md`, section 14; `buildqueue.md`, section 2.1; `bombing.md`, section 11; `savegame.md`, section 34)
 
 ## The diary
 

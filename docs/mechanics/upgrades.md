@@ -53,6 +53,10 @@ Worked out every time a line is priced, from the new brigade at the item's level
     teaches  = cost x 1000 / the new brigade's IC, x UNIT_UPGRADE_PRACTICAL_MOD / 1000; 1 where it costs nothing to begin with
     days     = the new brigade's days - the old type's days x UNIT_UPGRADE_TIME; under 1 thousandth, nought
 
+*Ours, an enhanced game's*: the effect `upgrade_brigade` begins the same change without the order's checks, and may give the
+brigade a new name and say how much of the work is done (`effects.md`, section 10.4; `CBrigadeUpgrades.Start`, which both go
+through).
+
 All divisions truncate. The three defines are **mod-able** (`military`): 0.4, 0.7 and 0.9 in Their Finest Hour.
 
 **In the queue** its counter is the new type's, its name the old brigade's, and under it `=> ` and the unit it is for - which

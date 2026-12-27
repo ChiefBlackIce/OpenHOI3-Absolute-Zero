@@ -271,7 +271,29 @@ original also reads is one line, `key = value`, which the original steps over.
 | Stretches of front the AI does not attack into while a condition holds - a "Phony War" - with a number of defenders under which it does, and the most divisions it lines up there, the rest in reserve | `common/openhoi_quiet_fronts.txt`: a block an entry, with `no_attack_into`, `trigger`, `unless_defenders_below` and `max_divisions` | [`moving.md`](mechanics/moving.md), section 11.7 |
 | Fronts the AI prepares - a border it lines up along before a war with at least so many divisions, or counts for no more than so many in what its theatres ask for. With a least the country faced is kept clear of land units, so that war can be declared on it; the least is let go while an enemy holds a province of the country's own at home that it has a core on | `common/openhoi_prepared_fronts.txt`: a block an entry, with `facing` (a region, a province or a country's tag), `from_allies` to line up in its faction members' land on its own continent too, whether they are at war or not, `count_allies` for the divisions of those at war to fill places there as its own do, `trigger`, `min_divisions` and `max_divisions` | [`moving.md`](mechanics/moving.md), section 11.8 |
 | What each country calls the corps, armies, army groups, fleets and air units the game names by counting - `III. A.K.`, `First Army` - and its theatres, divisions, brigades and ships where its own lists run out. The original has one text for all countries | `localisation/openhoi/`: `OPENHOI_UNITNAME_<KIND>_<TAG>` the pattern, with `$NUM$`, `$ROMAN$`, `$ORDER$` and `$TYPE$`; `OPENHOI_UNITNAME_<KIND>_<TAG>_<NUMBER>` the name for one number; `OPENHOI_UNITNAME_<KIND>_<TAG>_RESERVED` the numbers left to units the mod's events bring. The family is `OPENHOI_UNITNAME_...` | [`builders.md`](mechanics/builders.md), section 13 |
+| How fast a country, or one province, repairs its damaged buildings | The modifiers `repair_rate` from any source - the original takes it from a technology alone - and `local_repair_speed_modifier` for a province. Their names on screen: `OPENHOI_MODIFIER_REPAIR_RATE`, `OPENHOI_MODIFIER_LOCAL_REPAIR_SPEED` | [`bombing.md`](mechanics/bombing.md), section 11 |
+| A fixed price for a unit or a building already on the build queue: its IC a day and its days in all, whatever the country's laws and practicals are. The production tooltip says so with `OPENHOI_PRODUCTION_COST_FIXED` | In the line's own block of an order of battle file: `fixed_build_cost`, `fixed_build_time` | [`buildqueue.md`](mechanics/buildqueue.md), section 2.1 |
 | The group a decision is listed under | In the decision's own block: `openhoi_category` | [`events.md`](mechanics/events.md), section 12 |
+
+### Effects of the mode's own
+
+For events and decisions, beside the original's. The original does not know them and misreads the rest of a file
+that uses one, so such a file works on this engine alone. Every one is in [`effects.md`](mechanics/effects.md), section 10. Each says in a tooltip what the mod words
+for it, under the keys `OPENHOI_EFFECT_...` ([`scripttext.md`](mechanics/scripttext.md), section 4).
+
+| Effect | What it does |
+| --- | --- |
+| `if = { limit = { ... } ... else = { ... } }` | Does its effects where the limit holds, those of `else` where not |
+| `country_event = { id = N days = D }`, `province_event` too | The event comes D days later, its trigger asked on that day |
+| `set_variable`, `change_variable`, `multiply_variable`, `cap_variable` | Reckon with a variable by a number or by another variable |
+| `count_buildings` | Counts a building's levels in the provinces a country controls into a variable |
+| `damage_building`, `damage_units` | Damage a province's buildings, which are repaired, and the units in it |
+| `damage_stockpile` | Takes a share of a country's stockpile of one good or all |
+| `remove_unit` | Takes a unit out of the game by its name |
+| `convert_brigade`, `upgrade_brigade` | Make a brigade another type, at once and for nothing or by the upgrade's way with part of the work done; either may rename it |
+| `set_technology` | Puts a technology at a level, from a number or a variable |
+| `add_leader_trait`, `remove_leader_trait`, `change_leader_skill` | Change a leader in service |
+| `change_law`, `add_nukes`, `add_convoys` | Put a law in force, give nuclear bombs, transports and escorts |
 
 **Four defines are read no more.** `OPENHOI_AI_LENDS_UNITS`, `OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE`,
 `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY` and `OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP` were made choices.
@@ -295,7 +317,7 @@ What a file meant for both engines may hold is in [`enhanced.md`](enhanced.md), 
 ## What an enhanced save holds
 
 A faithful game's save is the original's, key for key. An enhanced game's has keys of this engine's beside them
-([`savegame.md`](mechanics/savegame.md), sections 21 to 31).
+([`savegame.md`](mechanics/savegame.md), sections 21 to 34).
 
 | Key | What it holds |
 | --- | --- |
@@ -312,6 +334,10 @@ A faithful game's save is the original's, key for key. An enhanced game's has ke
 | `openhoi_manpower_record` | A country's manpower over thirty days |
 | `openhoi_event_candidates` | A country's candidate events (the fix `saved_event_candidates`) |
 | `openhoi_automation` | What a player other than the host has handed to the AI, in a multiplayer game; in any game, not the mode's alone |
+| `openhoi_delayed_events` | The events an effect ordered for a later day |
+| `openhoi_units_to_go` | The units an effect has taken out, until the hour ends |
+| `openhoi_traits_taken` | The traits an effect took from a leader |
+| `openhoi_fixed_build_cost`, `openhoi_fixed_build_time` | The price a file fixed for a line of the build queue |
 | `openhoi_quiet_decisions` | The decisions a country has taken out of its alert |
 | `openhoi_reserve_rebase` | What an air reserve still owes for a change of base (the choice `air_reserve_rebase`) |
 | `openhoi_energy_conversion`, `openhoi_crude_oil_conversion` | A country's own conversions |

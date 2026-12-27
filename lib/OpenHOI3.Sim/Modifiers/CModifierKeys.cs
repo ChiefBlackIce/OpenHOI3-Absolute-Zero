@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OpenHOI3.Sim.Modifiers;
 
@@ -53,10 +54,12 @@ public sealed class CModifierKeys
 
 	/// <summary>
 	/// The kinds an enhanced game's files may name beyond the original's: how many units a corps, an army and an army
-	/// group may command (<see cref="Units.CCommandLimit"/>). The original logs and drops them as it does any key it
+	/// group may command (<see cref="Units.CCommandLimit"/>), and how fast a country's or a province's damage is mended
+	/// (<see cref="Provinces.CProvinceRepair"/>). The original logs and drops them as it does any key it
 	/// does not know, so a file made for both engines may hold them. <c>docs/enhanced.md</c>.
 	/// </summary>
-	public static IReadOnlyList<string> Enhanced => Units.CCommandLimit.Kinds;
+	public static IReadOnlyList<string> Enhanced { get; } =
+		new List<string>(Units.CCommandLimit.Kinds.Concat(Provinces.CProvinceRepair.Kinds));
 
 	/// <summary>The engine's kinds and the missions', with no faction's: what a faction's own modifier may hold before any.</summary>
 	public static CModifierKeys WithoutFactions { get; } = new(Array.Empty<string>());
@@ -82,7 +85,7 @@ public sealed class CModifierKeys
 		}
 	}
 
-	/// <summary>How many keys there are: 139 and one a faction, and an enhanced game's three.</summary>
+	/// <summary>How many keys there are: 139 and one a faction, and an enhanced game's five.</summary>
 	public int Count => _keys.Count;
 
 	/// <summary>
