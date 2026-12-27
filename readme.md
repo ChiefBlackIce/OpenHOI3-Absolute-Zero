@@ -96,6 +96,13 @@ it is the folder the original keeps under Proton.
 exception is written to a `crash-<time>.log` beside them
 ([`docs/mechanics/logs.md`](docs/mechanics/logs.md)). A report of a fault is best sent with them.
 
+**Purple unit counters on a Mac** (CrossOver, on Vulkan): the MoltenVK that CrossOver 26.3 ships is too old. 
+The fix: quit CrossOver, keep a copy of
+`/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/lib64/libMoltenVK.dylib`, and replace it with the
+file of the same name from `MoltenVK-macos.tar` on
+[MoltenVK's releases page](https://github.com/KhronosGroup/MoltenVK/releases). An update of CrossOver may put
+the old file back. Macs are not tested here.
+
 ## Building and running
 
 You need **Godot 4.7.1 .NET** (the plain build cannot run C#), the **.NET SDK 9.x** and, for the Lua
