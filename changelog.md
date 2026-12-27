@@ -23,6 +23,7 @@ ones for testing and have no section of their own.
 - The orders window comes up over the order of battle browser, its checkboxes in reach.
 - A unit's red cross says again when its attack or redeployment delay ends.
 - A click on a message or a dialog brings it in front of the other windows.
+- Loading several units onto a fleet or planes selects the fleet or planes.
 
 ## [1.1.2] - 2026-12-25
 
