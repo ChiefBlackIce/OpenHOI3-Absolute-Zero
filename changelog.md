@@ -25,6 +25,9 @@ ones for testing and have no section of their own.
 - A click on a message or a dialog brings it in front of the other windows.
 - Loading several units onto a fleet or planes selects the fleet or planes.
 - A unit placed from the deploy menu leaves its list at once, and quick clicks are no longer lost.
+- In multiplayer, a player handing production to the AI no longer hands over everyone's.
+- In multiplayer, what you handed to the AI stays so when the game syncs.
+- In multiplayer, a new game no longer starts with your production sliders set by the AI.
 
 ## [1.1.2] - 2026-12-25
 
