@@ -13,4 +13,10 @@ public sealed class CCountryUnitNames
 
 	/// <summary>What the units of these numbers are called in the pattern's place: 1 is <c>First Army</c>.</summary>
 	public SortedDictionary<int, string> Numbered { get; } = new();
+
+	/// <summary>
+	/// The numbers the count passes over, a name for one of them with it: those of units the mod's events bring, which
+	/// would otherwise come upon a unit that has their name already.
+	/// </summary>
+	public HashSet<int> Reserved { get; } = new();
 }

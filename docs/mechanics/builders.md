@@ -550,6 +550,7 @@ both `1st Corps`. In an enhanced game a mod gives a country patterns of its own,
 | --- | --- |
 | `OPENHOI_UNITNAME_<KIND>_<TAG>` | The country's pattern: `OPENHOI_UNITNAME_CORPS_GER;$ROMAN$. A.K.` |
 | `OPENHOI_UNITNAME_<KIND>_<TAG>_<NUMBER>` | The name of the unit with that number, in the pattern's place: `OPENHOI_UNITNAME_ARMY_USA_1;First Army` |
+| `OPENHOI_UNITNAME_<KIND>_<TAG>_RESERVED` | The numbers the count passes over: `OPENHOI_UNITNAME_ARMY_GER_RESERVED;1-10 12` |
 
 `<KIND>` is `CORPS`, `ARMY`, `ARMYGROUP`, `NAVY`, `AIR`, `THEATRE`, `NAMED_THEATRE`, `DIVISION`, `BRIGADE` or `SUBUNIT`,
 each in the place of the general text section 8 and `theatres.md`, section 10, name. All of it is `[mod]`: with no key
@@ -561,6 +562,9 @@ a country's units are named as the original names them.
 - **The count is the original's**: 1, 2, 3 ... until the name is one the country has not in use. So a pattern written as
   the mod's orders of battle write their names goes on from them: with `II. A.K.` on the map the first two made are
   `I. A.K.` and `III. A.K.`.
+- **A reserved number is never given**, nor a name for that number. It is for the units a mod's events bring by
+  `load_oob`: such a unit keeps its file's name whatever is in use, so a unit counted to the same number before it came would
+  leave the country with two. It works with the general pattern too, where the country has none of its own.
 - **Names for numbers with no pattern** go before the general pattern, which goes on with the next number. **With a
   pattern that holds no number**, they are gone through in order and then the pattern is given as it is.
 - **Only what the game names itself**: a name a player types, an order of battle's or an event's stands, and so do the
@@ -570,7 +574,8 @@ a country's units are named as the original names them.
   general patterns.
 - **The text is read in the player's language**, as every table's is; a language whose field is empty has no key, and
   so the general pattern.
-- **A key that names no kind, no country of `common/countries.txt` or the number 0 is reported** and left out.
+- **A key that names no kind, no country of `common/countries.txt` or the number 0 is reported** and left out, as is a
+  reserved word that is no number or range from 1 to 9999.
 
 **Checked** on BlackICE's table: a game of three months from the start with nobody playing named the corps, armies and
 fleets of every country by its pattern, none reported and none doubled. Beside the build before, 40 midnights agree in every

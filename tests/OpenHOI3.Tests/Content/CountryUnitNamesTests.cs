@@ -95,6 +95,24 @@ public class CountryUnitNamesTests : IDisposable
 	}
 
 	[Fact]
+	public void TheCountPassesOverTheNumbersReservedForUnitsAnEventBrings()
+	{
+		CGameState state = State("OPENHOI_UNITNAME_ARMY_GER;$NUM$. Armee|OPENHOI_UNITNAME_ARMY_GER_1;Erste Armee|OPENHOI_UNITNAME_ARMY_GER_RESERVED;1-3 5"
+			+ "|OPENHOI_UNITNAME_CORPS_POL_RESERVED;1");
+		Assert.Equal(new[] { "4. Armee", "6. Armee", "7. Armee" }, Take(state, _germany, EUnitKind.Army, 3));
+		Assert.Equal(new[] { "2nd Corps" }, Take(state, _poland, EUnitKind.Corps, 1));     // everybody's pattern, the country's own gap
+		Assert.Empty(_warnings);
+	}
+
+	[Fact]
+	public void AReservedWordThatIsNoNumberIsReportedAndTheOthersStand()
+	{
+		CGameState state = State("OPENHOI_UNITNAME_CORPS_GER_RESERVED;1 x 4-3 0 2-99999 1-2-3|OPENHOI_UNITNAME_NAMED_THEATRE_GER_RESERVED;1");
+		Assert.Equal(6, _warnings.Count);
+		Assert.Equal(new[] { "2nd Corps" }, Take(state, _germany, EUnitKind.Corps, 1));
+	}
+
+	[Fact]
 	public void ATheatreIsNamedAfterItsProvinceFirstAndThenCounted()
 	{
 		CGameState state = State("OPENHOI_UNITNAME_NAMED_THEATRE_GER;Oberkommando $PROV$|OPENHOI_UNITNAME_THEATRE_GER;$NUM$. Oberkommando");

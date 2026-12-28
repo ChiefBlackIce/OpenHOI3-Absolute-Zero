@@ -161,7 +161,7 @@ public static class CUnitNames
 				foreach ((int number, string given) in own.Numbered)
 				{
 					string name = Expand(state, given, number, shortName);
-					if (number >= from && !country.UnitNamesInUse.Contains(name))
+					if (number >= from && !own.Reserved.Contains(number) && !country.UnitNamesInUse.Contains(name))
 					{
 						return name;
 					}
@@ -171,6 +171,10 @@ public static class CUnitNames
 		}
 		for (int number = from; ; number++)
 		{
+			if (own is not null && own.Reserved.Contains(number))
+			{
+				continue;
+			}
 			string name = Expand(state, own is not null && own.Numbered.TryGetValue(number, out string? given) ? given : pattern,
 				number, shortName);
 			if (!country.UnitNamesInUse.Contains(name))
