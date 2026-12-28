@@ -91,7 +91,7 @@ public static class CScriptLoader
 			if (!context.VariablesSet.Contains(name))
 			{
 				problems.File = file;
-				problems.Add(EScriptProblem.UnknownName, line, $"'{name}' is neither a number nor a variable any effect sets, so it is 0");
+				problems.Add(EScriptProblem.UnknownName, line, $"'{name}' is neither a number nor a variable any effect sets, so it is 0 unless the mod's Lua sets it");
 			}
 		}
 	}
