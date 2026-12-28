@@ -514,6 +514,9 @@ In the order built; [`enhanced-features.md`](enhanced-features.md) has the same 
   **Kept dead, by the same word**: `call_ally` in a `war` effect - "a leftover from EU3" - and the casus belli the
   two effects make, which neither the base game nor BlackICE uses. Each fix's arm is tested but the raid's, the
   fort's and the dissent's, which were only run; a game of 45 days on BlackICE went through.
+- ✅ **A country's own names for the units the game names by counting** (`mechanics/builders.md`, section 13), on the
+  user's word: a pattern for each kind of unit and country, and names for single numbers, in the mod's
+  `localisation/openhoi/`. Switched on by the texts being there, so neither a fix nor a choice; the save holds plain names.
 - ✅ **How many units a command holds** (`mechanics/attaching.md`, section 8), the first of BiceLib's
   rules taken in - "Start with the command limits". A mod's choice written as data, and no fix: a base for a
   corps, an army and an army group in `defines.lua` (`OPENHOI_CORPS_UNIT_LIMIT` and its like, five with none),

@@ -3268,6 +3268,9 @@ April 1936 writes it on 1,540 brigades and 84 lines, where it wrote none.
   lending - with BlackICE's two defines in its working copy. Tried with `OpenHOI3.SaveCheck enhancedstart` and forty
   days of BlackICE. **Left of BiceLib's**: the display items, and what the mod leaves off - the trait's command
   limit, the screen penalty, rank-specific traits.
+- **A country's own unit names are built and not reviewed in play** (`builders.md`, section 13), nor BlackICE's table read
+  by speakers of its languages: `localisation/openhoi/unitnames.csv` there. It gives no patterns for theatres,
+  divisions or brigades, nor for the countries whose orders of battle are in English (Siam, Iraq, Tibet and others).
 - **How many units a command holds is built and not reviewed in play** (`attaching.md`, section 8): the
   bases in `defines.lua`, the three kinds of modifier, and the one-brigade division's define, with BlackICE's data
   for them in its working copy - its twelve steps in its own `common/triggered_modifiers.txt`. Tried with `OpenHOI3.SaveCheck

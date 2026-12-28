@@ -1333,6 +1333,7 @@ history: `git show 257ed568:CLAUDE.md`.
 - a client of a game between machines whose game no longer fits what the host sends says so and is sent the game again, where it stopped with a replay's message and the host waited for good; and a drain between hours is not begun on a part of what it called, which brought that about (`CClientSession`; `multiplayer.md`, sections 5 and 9; `SaveCheck twomachines ... frames`)
 - the enhanced fix `invite_alert_puppets`, on the user's report: the alert that countries can be invited to the faction passes over puppets, whose invitation is greyed (`CAlertPass.Invite`; `alerts.md`, section 2)
 - every machine of a game between machines says how far a game being sent has come, the host and the clients that hold it among them, over the loading screen and under the top bar (`CNetGame.OthersProgress`, `CNetStatusLine`; `multiplayer.md`, section 13)
+- in an enhanced game, each country's own names for the corps, armies, army groups, fleets and air units the game names by counting, out of the mod's localisation (`CCountryUnitNamesReader`, `CUnitNames.Numbered`; `builders.md`, section 13)
 
 ## The diary
 

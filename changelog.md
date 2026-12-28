@@ -14,6 +14,7 @@ ones for testing and have no section of their own.
 - In enhanced games, a mod can have the AI line up along a border before a war.
 - In enhanced games, a mod can group the outliner's fleets and air units by command.
 - A mod's new version can take over the battle plans you saved in an earlier one.
+- In enhanced games, a mod can name each country's new corps, armies and fleets its own way.
 
 ### Fixed
 
