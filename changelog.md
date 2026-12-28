@@ -15,6 +15,10 @@ ones for testing and have no section of their own.
 - In enhanced games, a mod can group the outliner's fleets and air units by command.
 - A mod's new version can take over the battle plans you saved in an earlier one.
 
+### Fixed
+
+- In enhanced games, the decision list updates shortly after a decision, also while paused.
+
 ## [1.1.3] - 2026-12-28
 
 ### Added
