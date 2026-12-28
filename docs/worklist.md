@@ -2702,16 +2702,16 @@ April 1936 writes it on 1,540 brigades and 84 lines, where it wrote none.
   - **Leaning**: way one. Way two if the government should be seen to move after a bomb, and then the stockpile is
     decided first. Either would be a fix of the enhanced mode, and PR #22's four tests (`WarIndustryTests`) and its
     control - a BlackICE save of 1 July 1946, the contributor's - are what to set it beside.
-- **The effects of the enhanced mode's own are built and parked** (branch `script-effects` here and in BlackICE;
-  `mechanics/effects.md`, section 10), on the user's word until told otherwise: tested, recorded and played back across
+- **The effects of the enhanced mode's own are built**
+  (`mechanics/effects.md`, section 10): tested, recorded and played back across
   loads, and tried in an export with a small mod: an option's tooltip, its answer, and the event it ordered twelve days
-  later. Not seen on screen: a line at a fixed price and an upgrade's in the build queue. No event of BlackICE's uses one yet. **Known gaps**:
+  later. Not seen on screen: a line at a fixed price and an upgrade's in the build queue. BlackICE uses `if`, the sums with variables and `set_technology`. **Known gaps**:
   a unit or a brigade a player has renamed is not found by its name, decided so; a law `change_law` puts in force against its own `allow` can be taken back by the diplomacy step.
-- **The conditions, decisions and modifiers of the enhanced mode's own are built and parked** (branch `script-scaling` here
-  and in BlackICE, upon `script-effects`; `mechanics/triggers.md`, section 9; `events.md`, sections 8.1 and 9.1;
+- **The conditions, decisions and modifiers of the enhanced mode's own are built**
+  (`mechanics/triggers.md`, section 9; `events.md`, sections 8.1 and 9.1;
   `modifiers.md`, section 5.1): tested, recorded and played back across loads, and tried in an export with a small mod: a row for each target, its tooltips,
-  one taken, and the modifier in the Strategic Effects window. No file of BlackICE's uses
-  one yet. **Known gap**: a unit left without a base by an order given while the clock stands, in a game saved before it runs
+  one taken, and the modifier in the Strategic Effects window. BlackICE uses scaling
+  modifiers, decisions against a country and `on_unit_lost`. **Known gap**: a unit left without a base by an order given while the clock stands, in a game saved before it runs
   again, goes without its `on_unit_lost`.
 - **The fix `bombers_settle` is built and not watched in play** (branch `french-air`; `enhanced.md`,
   *What is built*; `mechanics/agents.md`, section 10.3), for French planes the user saw changing bases every day while
