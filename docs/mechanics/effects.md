@@ -355,6 +355,10 @@ plain `country_event = N`.
 Wherever a figure is marked **v** it may be the name of a variable of the scope's country instead of a number, read as the
 effect runs; one never set is nought. A name that no effect in any file sets is reported.
 
+**`FROM.name` is that variable of FROM's country, `THIS.name` of the country the script started in**, `from.` and `this.`
+too: `set_variable = { which = bought_from value = FROM.country_number }`. Of no country it is nought. Neither is reported
+where no effect sets it, since it may be the mod's Lua that does.
+
     set_variable       = { which = X value = v }      the original's, its value a variable too
     change_variable    = { which = X value = v }      the same: X and v added
     multiply_variable  = { which = X value = v }

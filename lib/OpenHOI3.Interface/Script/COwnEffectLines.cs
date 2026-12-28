@@ -136,7 +136,7 @@ public static class COwnEffectLines
 				{
 					return CEffectScript.Written(effect) + "\n";
 				}
-				long level = System.Math.Clamp(CConditions.WholeOf(CScriptValue.Of(wanted, country)), 0, technology.HighestLevel);
+				long level = System.Math.Clamp(CConditions.WholeOf(CScriptValue.Of(state, wanted, scope)), 0, technology.HighestLevel);
 				return !told && country?.TechnologyLevels.GetValueOrDefault(technology.Name) == level ? ""
 					: Line(words, SetTechnologyKey, ("TECH", Named(words, technology.Name)), ("LEVEL", Y + CScriptWords.Whole(level) + W));
 			}

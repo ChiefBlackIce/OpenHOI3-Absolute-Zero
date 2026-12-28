@@ -33,7 +33,7 @@ public static class COwnConditionLines
 		return trigger.Fields.Exists(field => field.Key is "min" or "max" || field.Argument.Variable.Length != 0);
 	}
 
-	public static string For(CScriptWords words, CTrigger trigger, CCountry? country, bool redWhen)
+	public static string For(CScriptWords words, CTrigger trigger, CEventScope scope, bool redWhen)
 	{
 		if (trigger.Keyword == "lost_unit")
 		{
@@ -50,10 +50,10 @@ public static class COwnConditionLines
 					which = field.Argument.Text;
 					break;
 				case "max":
-					most = CScriptValue.Of(field.Argument, country);
+					most = CScriptValue.Of(words.State, field.Argument, scope);
 					break;
 				default:
-					CFixedPoint from = CScriptValue.Of(field.Argument, country);
+					CFixedPoint from = CScriptValue.Of(words.State, field.Argument, scope);
 					least = least is { } other && other > from ? other : from;
 					break;
 			}

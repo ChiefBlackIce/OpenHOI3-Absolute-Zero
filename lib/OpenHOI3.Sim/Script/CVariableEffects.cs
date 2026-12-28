@@ -24,17 +24,17 @@ public static class CVariableEffects
 		switch (effect.Keyword)
 		{
 			case "multiply_variable":
-				if (CScriptValue.Field(effect, "value", country) is { } factor)
+				if (CScriptValue.Field(state, effect, "value", scope) is { } factor)
 				{
 					country.Variables[which] = held * factor;
 				}
 				break;
 			case "cap_variable":
-				if (CScriptValue.Field(effect, "min", country) is { } least)
+				if (CScriptValue.Field(state, effect, "min", scope) is { } least)
 				{
 					held = CFixedPoint.Max(held, least);
 				}
-				if (CScriptValue.Field(effect, "max", country) is { } most)
+				if (CScriptValue.Field(state, effect, "max", scope) is { } most)
 				{
 					held = CFixedPoint.Min(held, most);
 				}

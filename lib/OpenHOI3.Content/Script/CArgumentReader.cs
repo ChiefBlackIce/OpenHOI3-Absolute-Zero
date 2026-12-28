@@ -62,7 +62,11 @@ public static class CArgumentReader
 				{
 					return new CScriptArgument(text, quoted) { Amount = number };
 				}
-				context.VariablesRead.Add((problems.File, node.Line, text));
+				// One of FROM's or THIS's is not looked for among those the effects set: it is as a rule the mod's Lua's.
+				if (!CScriptValue.IsAnothers(text))
+				{
+					context.VariablesRead.Add((problems.File, node.Line, text));
+				}
 				return new CScriptArgument(text, quoted) { Variable = text };
 
 			case EArgumentForm.Word:

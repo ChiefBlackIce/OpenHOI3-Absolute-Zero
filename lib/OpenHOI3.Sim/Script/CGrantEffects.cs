@@ -27,7 +27,7 @@ public static class CGrantEffects
 		{
 			case "set_technology":
 				if (CEffects.Field(effect, "name") is { } name && state.Technologies.TryGetValue(name.Text, out CTechnology? technology)
-					&& CScriptValue.Field(effect, "level", country) is { } level)
+					&& CScriptValue.Field(state, effect, "level", scope) is { } level)
 				{
 					SetTechnology(state, country, technology, CConditions.WholeOf(level));
 				}

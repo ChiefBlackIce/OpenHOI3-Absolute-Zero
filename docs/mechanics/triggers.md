@@ -384,7 +384,7 @@ reads `which` and `value` and drops the rest, so a file that has a `min` asks so
 | --- | --- |
 | `check_variable = { which = x min = 5 max = 10 }` | the variable is from 5 to 10, **both included** |
 | `check_variable = { which = x max = 10 }` | it is at most 10 |
-| `check_variable = { which = x value = other }` | it is at least another variable of the same country's; `min` and `max` take one too |
+| `check_variable = { which = x value = other }` | it is at least another variable of the same country's; `min` and `max` take one too, and each may be `FROM.other` or `THIS.other`, that variable of another country's (`effects.md`, section 10.2) |
 | `lost_unit = "Bismarck"` | the brigade, ship or wing an `on_unit_lost` is being fired for has this name, its case and all (`events.md`, section 8.1); at any other time it is false |
 
 `value` and `min` mean the same, and with both the higher counts. A variable named in place of a number is 0 where it was

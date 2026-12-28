@@ -285,7 +285,7 @@ for it, under the keys `OPENHOI_EFFECT_...` ([`scripttext.md`](mechanics/scriptt
 | --- | --- |
 | `if = { limit = { ... } ... else = { ... } }` | Does its effects where the limit holds, those of `else` where not |
 | `country_event = { id = N days = D }`, `province_event` too | The event comes D days later, its trigger asked on that day |
-| `set_variable`, `change_variable`, `multiply_variable`, `cap_variable` | Reckon with a variable by a number or by another variable |
+| `set_variable`, `change_variable`, `multiply_variable`, `cap_variable` | Reckon with a variable by a number or by another variable, `FROM.name` and `THIS.name` being another country's |
 | `count_buildings` | Counts a building's levels in the provinces a country controls into a variable |
 | `damage_building`, `damage_units` | Damage a province's buildings, which are repaired, and the units in it |
 | `damage_stockpile` | Takes a share of a country's stockpile of one good or all |
@@ -299,7 +299,7 @@ for it, under the keys `OPENHOI_EFFECT_...` ([`scripttext.md`](mechanics/scriptt
 
 | What | How it is written | Spec |
 | --- | --- | --- |
-| A variable asked for a range, a most, or against another variable. Its line in a tooltip: `OPENHOI_CONDITION_VARIABLE_RANGE`, `OPENHOI_CONDITION_VARIABLE_MOST`, and each with `_NOT` | `check_variable = { which = x min = 5 max = 10 }`; each figure a number or a variable | [`triggers.md`](mechanics/triggers.md), section 9 |
+| A variable asked for a range, a most, or against another variable. Its line in a tooltip: `OPENHOI_CONDITION_VARIABLE_RANGE`, `OPENHOI_CONDITION_VARIABLE_MOST`, and each with `_NOT` | `check_variable = { which = x min = 5 max = 10 }`; each figure a number or a variable, `FROM.name` and `THIS.name` being another country's | [`triggers.md`](mechanics/triggers.md), section 9 |
 | One decision offered against each country a condition holds for, a row of the list for each | `target = { limit = { ... } }` in the decision; the target is FROM in `allow`, the effects and the texts. In the AI's Lua, `scope:GetTarget()` | [`events.md`](mechanics/events.md), section 9.1 |
 | A triggered modifier whose values go with a variable, in place of a ladder of them | `scale_by = x` and `research_efficiency = { 1 = 0.02 10 = 0.2 }` in `common/triggered_modifiers.txt` | [`modifiers.md`](mechanics/modifiers.md), section 5.1 |
 | Events for a unit lost, a province captured and a month begun, every one whose trigger holds | `on_unit_lost`, `on_province_captured` and `on_monthly` in `common/on_actions.txt`; the condition `lost_unit = "name"`, worded by `OPENHOI_CONDITION_LOST_UNIT` and with `_NOT` | [`events.md`](mechanics/events.md), section 8.1 |

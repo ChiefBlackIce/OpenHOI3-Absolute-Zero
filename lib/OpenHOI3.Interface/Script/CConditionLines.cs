@@ -255,7 +255,7 @@ public static class CConditionLines
 			case "war_exhaustion": return Figure("WAR_EXHAUSTION_MORE_THAN", "WAR_EXHAUSTION_LESS_THAN", CScriptWords.Cut(value.Amount, 1));
 			case "lost_unit":
 			case "check_variable" when COwnConditionLines.IsOwn(trigger):
-				return COwnConditionLines.For(words, trigger, country, redWhen);
+				return COwnConditionLines.For(words, trigger, scope, redWhen);
 			case "check_variable":
 				return words.Localise("VARIABLE") + FieldText(trigger, "which") + Pick("IS_GREATER_THAN", "IS_EQUAL_OR_LESS_THAN", redWhen)
 					+ Y + CScriptWords.Cut(Field(trigger, "value"), 2) + W + "\n";

@@ -50,6 +50,35 @@ public class DecisionTargetTests
 		}";
 
 	[Fact]
+	public void A_figure_may_be_a_variable_of_FROMs_or_THISs_country()
+	{
+		CGameState state = World(@"trade = {
+			potential = { tag = GER }
+			target = { limit = { check_variable = { which = stock value = THIS.wanted } } }
+			allow = { check_variable = { which = cash value = from.price } }
+			effect = {
+				set_variable = { which = seller value = FROM.number }
+				FROM = { set_variable = { which = buyer value = THIS.number } }
+			}
+		}");
+		state.Country(Ger)!.Variables["wanted"] = CFixedPoint.FromInt(3);
+		state.Country(Ger)!.Variables["cash"] = CFixedPoint.FromInt(10);
+		state.Country(Ger)!.Variables["number"] = CFixedPoint.FromInt(42);
+		state.Country(Pol)!.Variables["stock"] = CFixedPoint.FromInt(3);
+		state.Country(Pol)!.Variables["price"] = CFixedPoint.FromInt(10);
+		state.Country(Pol)!.Variables["number"] = CFixedPoint.FromInt(88);
+		state.Country(Ita)!.Variables["stock"] = CFixedPoint.FromInt(2);
+
+		Assert.Equal(new[] { ("trade", (CCountryTag?)Pol, true) }, Offered(state, Ger));
+		state.Country(Pol)!.Variables["price"] = CFixedPoint.FromInt(11);
+		Assert.Equal(new[] { ("trade", (CCountryTag?)Pol, false) }, Offered(state, Ger));
+
+		CEffects.Run(state, state.Decisions[0].Effects, CDecisions.ScopeOf(Ger, Pol));
+		Assert.Equal(CFixedPoint.FromInt(88), state.Country(Ger)!.Variables["seller"]);
+		Assert.Equal(CFixedPoint.FromInt(42), state.Country(Pol)!.Variables["buyer"]);
+	}
+
+	[Fact]
 	public void It_is_offered_once_for_each_country_its_limit_holds_for_in_the_countries_order()
 	{
 		CGameState state = World(Trade);

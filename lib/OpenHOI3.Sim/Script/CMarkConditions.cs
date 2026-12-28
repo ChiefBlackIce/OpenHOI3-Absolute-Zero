@@ -28,7 +28,7 @@ public static class CMarkConditions
 				answer = here.Flags.IsSet(name);
 				return true;
 			case "check_variable":
-				answer = country is not null && CheckVariable(state, country, trigger);
+				answer = country is not null && CheckVariable(state, country, trigger, scope);
 				return true;
 			case "lost_unit":
 				// An enhanced game's: the brigade, ship or wing an on_unit_lost is being asked about; none at any other time.
@@ -51,9 +51,9 @@ public static class CMarkConditions
 	/// <summary>
 	/// The variable is at least the value; one that is not there is made, at nought, by asking. An enhanced game's block may
 	/// give a <c>min</c> and a <c>max</c> too, both of them included, and any of the three as another variable of the
-	/// country's - which asking does not make.
+	/// country's, or of FROM's or THIS's - which asking does not make.
 	/// </summary>
-	private static bool CheckVariable(CGameState state, CCountry country, CTrigger trigger)
+	private static bool CheckVariable(CGameState state, CCountry country, CTrigger trigger, CEventScope scope)
 	{
 		string which = "";
 		CFixedPoint? least = null;
@@ -66,15 +66,15 @@ public static class CMarkConditions
 			}
 			else if (field.Key == "value")
 			{
-				least = Higher(least, CScriptValue.Of(field.Argument, country));
+				least = Higher(least, CScriptValue.Of(state, field.Argument, scope));
 			}
 			else if (field.Key == "min")
 			{
-				least = Higher(least, CScriptValue.Of(field.Argument, country));
+				least = Higher(least, CScriptValue.Of(state, field.Argument, scope));
 			}
 			else if (field.Key == "max")
 			{
-				most = CScriptValue.Of(field.Argument, country);
+				most = CScriptValue.Of(state, field.Argument, scope);
 			}
 		}
 		if (!country.Variables.TryGetValue(which, out CFixedPoint held))
