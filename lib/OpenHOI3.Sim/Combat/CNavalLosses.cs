@@ -77,6 +77,7 @@ public static class CNavalLosses
 				Transport.CCarriers.LetGo(state, ship);
 				ship.Unit = null;
 				CSunkShips.Add(state, fleet.Owner, ship);
+				Events.COwnOnActions.NoteLost(state, fleet, ship);
 			}
 		}
 		if (fleet.SubUnits.Count == 0)
@@ -106,6 +107,7 @@ public static class CNavalLosses
 				ship.Unit = null;
 				side.Sunk.Add(ship);
 				CSunkShips.Add(state, fleet.Owner, ship);
+				Events.COwnOnActions.NoteLost(state, fleet, ship);
 				side.Targets.Remove(ship);
 				side.Combat.Other(side).Targets.Remove(ship);
 			}

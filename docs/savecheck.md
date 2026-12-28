@@ -1551,6 +1551,14 @@ them and on no other, and a later `all` without `include_inactive` lowering thos
 back in its division within two days at 15 of 30 and no organisation, 2.352 a day later. `script` on BlackICE: the same
 problems as main's build but one, an empty `change_variable = { }` in `events/zBI_USA_EventOOBs.txt` now reported.
 
+**With the conditions, decisions and modifiers of its own** (`triggers.md`, section 9; `events.md`, sections 8.1 and 9.1;
+`modifiers.md`, section 5.1): the base game with a mod of a decision against any country at peace, a modifier going with a
+variable that rises each month, and events on each of the three on_actions, two on a list to see that both fire. `replayload`
+as Germany from 1936.1.20 to 2.12: 42 of 42 days the same across 2 loads, 2 of 2 crossings, 23 of 23 and 9 of 9 from the later
+starts; as Italy, over two turns of a month, to 1936.3.8: 66 of 66, 2 of 2, 35 of 35 and 4 of 4. In the saves: the month's
+event fired once for each of 78 countries by February and twice for 77 by March; the AI's countries had taken the decision
+against 49 and 51 others; and both events of each list had fired alike, 3 units lost and 7 provinces taken by one country.
+
 `OpenHOI3.SaveCheck replayclear <save folder> [delete]` lists the recordings beside a folder of saves that no save
 leads to, which the client deletes at its main menu, with what each holds and what stays - and deletes them only
 with `delete` (`docs/replay.md`, section 10.1). On 2026-11-30, over the player's three BlackICE folders without

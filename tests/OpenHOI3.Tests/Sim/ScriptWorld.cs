@@ -118,9 +118,10 @@ internal static class ScriptWorld
 		return context;
 	}
 
-	public static CTrigger Condition(string text)
+	/// <param name="enhanced">Read as an enhanced game's files are, which have conditions of their own.</param>
+	public static CTrigger Condition(string text, bool enhanced = false)
 	{
-		CScriptContext context = Context();
+		CScriptContext context = Context(enhanced);
 		CTrigger all = CTrigger.All();
 		CTriggerReader.ReadInto(all, ScriptFixture.Parse(text, context), context);
 		return all;

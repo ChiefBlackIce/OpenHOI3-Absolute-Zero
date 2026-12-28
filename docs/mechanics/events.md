@@ -189,6 +189,31 @@ coups (`espionage.md`, section 11), though only the intelligence screen posts on
 A battle's `last_*_losses` are kept, set before its on_actions (`triggers.md`, section 5.2).
 `on_surrender` is `war.md`'s and `on_nuke_dropped` `nukes.md`'s.
 
+### 8.1 Three on_actions of an enhanced game's own - ours
+
+Written in the same file and form. In any other game each is reported and never fired. **Unlike the original's thirteen,
+each fires every event of its list whose trigger holds**, in file order, not the first alone; a `fire_only_once` event that
+has fired is dropped as it fires and hides nothing after it.
+
+| on_action | when | THIS | province | FROM |
+| --- | --- | --- | --- | --- |
+| `on_unit_lost` | for each brigade, ship or air wing destroyed | its owner; the lender, for a unit on loan | where it was | none |
+| `on_province_captured` | a province taken by force, a country's own won back too | who controls it now | the province | who controlled it |
+| `on_monthly` | the first hour of a month, after all else the month does, for each country that owns a province, in the countries' order | the country | none | none |
+
+- **Lost** is: beaten with no retreat, shattered, sunk, aboard something that was, cut off, left without land or a base, or
+  stranded. Merged, disbanded, upgraded, removed by a script's effect, and gone with a country annexed or in exile or with a
+  rising put down, is not lost.
+- **What the hour took and lost is told at the hour's end**, the provinces first, in the order it happened: nothing changes in
+  the middle of a battle, and what was lost is gone, so `brigade_exist` no longer finds it.
+- **`lost_unit = "Bismarck"`** (`triggers.md`, section 9) tells which was lost.
+- Each scope draws its seed from the game's generator. A game whose files name none of the three keeps nothing and draws
+  nothing.
+- **A save holds none of it**, being made between hours, when both lists are empty - but for one case: a unit an order leaves
+  without a base while the clock stands, saved before the clock runs again, goes without `on_unit_lost`.
+- A capture fires for every province of an advance. **An `on_province_captured` event without a trigger that narrows it down
+  fires some thousands of times in a war.**
+
 ## 9. Decisions
 
 **Offered**: a country's decisions are its **diplomatic** ones - the `diplomatic_decisions` blocks -
@@ -218,6 +243,37 @@ posted when the war is ready. Built: `foreignminister.md`.
 **A decision in a country's history** (`decision = X`) is run when a new game is made - **if** its date
 is by the start; every one in the base game's and Their Finest Hour's history is dated after
 1 January 1936, so none runs here, and none is read.
+
+### 9.1 A decision against a country - ours, an enhanced game's
+
+    buy_metal = {
+        potential = { ... }
+        target = { limit = { NOT = { war_with = THIS } metal = 500 } }
+        allow = { money = 50  FROM = { metal = 1000 } }
+        effect = { metal = 100  FROM = { metal = -100  money = 50 } }
+    }
+
+With a `target` block a diplomatic decision is **offered once for each country it may be taken against**, in place of a copy
+of the decision for each:
+
+- **`potential`** is asked first, once, of the country alone: there is no FROM in it yet. Where it fails nothing more is asked.
+- **`target`'s `limit`** is then asked of every other country that owns a province, in that country's own scope, with **THIS who
+  takes the decision** and FROM the country asked about. A block without one is reported and takes every other country.
+- **`allow`, the effects and the texts have the target as FROM**: `$FROMCOUNTRY$` and `$FROMCOUNTRY_ADJ$` name it in
+  `_title` and `_desc`.
+- **In the list** its rows stand together, in the order the countries are declared: those that may be taken where the decision
+  would stand among those that may, the rest among the rest. One tick takes the decision out of the alert, or puts it
+  back, for every target (section 12).
+- **Taking it** posts the command with the target in its scope, and `potential`, the `limit` and `allow` are all asked again as it
+  runs. Without a target, or against a country that is none, it is dropped.
+- **The AI** is asked `ForeignMinister_EvaluateDecision` once for each target; `scope:GetTarget()` is its tag
+  (`foreignminister.md`, section 3).
+- **A history's `decision =` and a headless game's list cannot name a target**; each says so and takes nothing.
+- The playthrough record keeps who took a decision and not against whom, so the Wiki writes "another country" where a title
+  names the target.
+
+**The limit is asked of a hundred countries each time the list is made and each day the AI looks**, so a cheap condition in
+`potential` that keeps the decision from most countries is worth writing.
 
 ## 10. The event window
 

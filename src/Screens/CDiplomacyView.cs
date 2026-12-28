@@ -67,7 +67,7 @@ public sealed partial class CDiplomacyView : CCountryView
 	private const long RemoteQuietExpiryMs = 2000;
 
 	/// <summary>The decisions the list was last made from, each taken or not as it then was.</summary>
-	private List<(CDecision Decision, bool MayTake)> _offered = new();
+	private List<CDecisionOffer> _offered = new();
 	private CGuiListBox? _decisionList;
 
 	// The actions towards the chosen country, and the request dialog one of them opened.
@@ -1063,12 +1063,12 @@ public sealed partial class CDiplomacyView : CCountryView
 		return effective;
 	}
 
-	private void AddDecisionRows(CGuiListBox list, IReadOnlyList<(CDecision Decision, bool MayTake)> items)
+	private void AddDecisionRows(CGuiListBox list, IReadOnlyList<CDecisionOffer> items)
 	{
-		foreach ((CDecision decision, bool mayTake) in items)
+		foreach (CDecisionOffer offer in items)
 		{
-			bool? askedCounts = _askedQuiet.TryGetValue(decision.Name, out var asked) ? !asked.Quiet : null;
-			if (CDecisionEntry.Create(Context, Simulation, decision, Player.Tag, mayTake, askedCounts) is { } row)
+			bool? askedCounts = _askedQuiet.TryGetValue(offer.Decision.Name, out var asked) ? !asked.Quiet : null;
+			if (CDecisionEntry.Create(Context, Simulation, offer, Player.Tag, askedCounts) is { } row)
 			{
 				row.AlertPressed += SetDecisionAlert;
 				row.Taken += () => _decisionsDueMs = System.Environment.TickCount64 + DecisionsDelayMs;
@@ -1084,10 +1084,11 @@ public sealed partial class CDiplomacyView : CCountryView
 	/// </summary>
 	private void SetDecisionAlert(CDecisionEntry pressed, bool counts, bool all)
 	{
-		IEnumerable<CDecisionEntry> rows = all ? _decisions : new[] { pressed };
+		// A decision with a target has a row for each, and one tick speaks for them all.
+		List<CDecisionEntry> rows = all ? _decisions : _decisions.FindAll(row => row.DecisionName == pressed.DecisionName);
 		List<string> names = (all && DecisionGroupingEnabled
 			? _offered.Select(item => item.Decision.Name)
-			: rows.Select(row => row.DecisionName)).ToList();
+			: rows.Select(row => row.DecisionName)).Distinct().ToList();
 		if (names.Count == 0)
 		{
 			return;
@@ -1116,16 +1117,16 @@ public sealed partial class CDiplomacyView : CCountryView
 
 	private void SetGroupDecisionAlert(CDecisionGroupEntry entry, bool counts, bool all)
 	{
-		IReadOnlyList<(CDecision Decision, bool MayTake)> items = all ? _offered : entry.Group.Items;
+		IReadOnlyList<CDecisionOffer> items = all ? _offered : entry.Group.Items;
 		if (items.Count == 0)
 		{
 			return;
 		}
 		bool quiet = !counts;
 		var names = new List<string>(items.Count);
-		foreach ((CDecision decision, _) in items)
+		foreach (string name in items.Select(item => item.Decision.Name).Distinct())
 		{
-			names.Add(decision.Name);
+			names.Add(name);
 		}
 		long executedAtPost = Simulation.Executed;
 		if (!Simulation.Post(new CQuietDecisionsCommand(Player.Tag, names, quiet)))

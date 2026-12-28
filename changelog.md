@@ -16,6 +16,8 @@ ones for testing and have no section of their own.
 - A mod's new version can take over the battle plans you saved in an earlier one.
 - In enhanced games, a mod can name each country's new corps, armies and fleets its own way.
 - In enhanced games, events and decisions have new effects, such as `if`, delayed events and damage.
+- In enhanced games, a mod's decision can be taken against a chosen country.
+- In enhanced games, a mod's modifier can grow with a variable.
 - In enhanced games, a mod can fix the price of a unit already being built.
 
 ### Fixed

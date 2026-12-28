@@ -179,6 +179,24 @@ there. Told as written it says it all the same. The variables' arithmetic is nev
 | `OPENHOI_EFFECT_CHANGE_LAW` | `$LAW$`, `$GROUP$` |
 | `OPENHOI_EFFECT_ADD_NUKES`, `OPENHOI_EFFECT_ADD_TRANSPORTS`, `OPENHOI_EFFECT_ADD_ESCORTS` | `$VALUE$` with its plus or minus |
 
+### 4.1 An enhanced game's own conditions
+
+(`triggers.md`, section 9; `COwnConditionLines`.) A `check_variable` that asks for at least a figure is worded as the
+original's is, whether the figure is written or another variable's, which is then shown as it stands. The rest have the
+mod's words, and none where its localisation has no key. Each key has a second with `_NOT` after it, for the
+condition inside a `not`.
+
+| Key | What stands in it |
+| --- | --- |
+| `OPENHOI_CONDITION_VARIABLE_RANGE` | `$VARIABLE$`, `$MIN$`, `$MAX$` |
+| `OPENHOI_CONDITION_VARIABLE_MOST` | `$VARIABLE$`, `$MAX$` |
+| `OPENHOI_CONDITION_LOST_UNIT` | `$NAME$` |
+
+`$VARIABLE$` is the variable's name looked up in the localisation, and as it is written where there is no text for it.
+
+**In the conditions of a decision with a target** (`events.md`, section 9.1) `FROM = { }` is called by the target's name, "Estonia metal is
+at least 1000", where any other has TRIGGER_FROM's word: the list has a row for each country, and the word is the same in all.
+
 **An `if` has no line**: the effects it would do as the game stands are told in its place, its `else`'s where the limit does
 not hold. The limit is asked as the tooltip is made, so it does not see what the effects above it would do first.
 

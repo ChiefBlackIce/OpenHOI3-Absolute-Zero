@@ -41,6 +41,13 @@ public class ScriptTextTests
 		["OPENHOI_EFFECT_CONVERT_BRIGADE_STRENGTH"] = " at $STRENGTH$ strength",
 		["OPENHOI_EFFECT_CONVERT_BRIGADE_ORGANISATION"] = " with $ORGANISATION$ organisation",
 		["OPENHOI_EFFECT_ADD_NUKES"] = "Nukes: $VALUE$",
+		["VARIABLE"] = "The variable ",
+		["IS_GREATER_THAN"] = " is more than ",
+		["IS_EQUAL_OR_LESS_THAN"] = " is less than ",
+		["OPENHOI_CONDITION_VARIABLE_RANGE"] = "$VARIABLE$ is from $MIN$ to $MAX$.",
+		["OPENHOI_CONDITION_VARIABLE_RANGE_NOT"] = "$VARIABLE$ is not from $MIN$ to $MAX$.",
+		["OPENHOI_CONDITION_VARIABLE_MOST"] = "$VARIABLE$ is at most $MAX$.",
+		["OPENHOI_CONDITION_LOST_UNIT"] = "$NAME$ was lost.",
 		["OPENHOI_EFFECT_ADD_TRANSPORTS"] = "Transports: $VALUE$",
 	};
 
@@ -53,6 +60,33 @@ public class ScriptTextTests
 	{
 		CGameState state = ScriptWorld.State(atWar);
 		return CConditionText.For(Words(state), ScriptWorld.Condition(text), CEventScope.Start(ScriptWorld.Ger));
+	}
+
+	[Theory]
+	[InlineData("check_variable = { which = v value = 4 }", "(§G*§W)The variable v is more than §Y4.00§W\n")]
+	[InlineData("check_variable = { which = v value = w }", "(§G*§W)The variable v is more than §Y3.00§W\n")]
+	[InlineData("check_variable = { which = v min = 7 max = 9.5 }", "(§R*§W)§Yv§W is from §Y7§W to §Y9.5§W.\n")]
+	[InlineData("NOT = { check_variable = { which = v min = 7 max = 9.5 } }", "(§G*§W)§Yv§W is not from §Y7§W to §Y9.5§W.\n")]
+	[InlineData("check_variable = { which = v max = w }", "(§R*§W)§Yv§W is at most §Y3§W.\n")]
+	[InlineData("lost_unit = \"Bismarck\"", "(§R*§W)§YBismarck§W was lost.\n")]
+	public void An_enhanced_games_conditions_are_worded_by_the_mod(string text, string says)
+	{
+		CGameState state = ScriptWorld.State();
+		state.Country(ScriptWorld.Ger)!.Variables["v"] = CFixedPoint.FromInt(5);
+		state.Country(ScriptWorld.Ger)!.Variables["w"] = CFixedPoint.FromInt(3);
+		Assert.Equal(says, CConditionText.For(Words(state), ScriptWorld.Condition(text, enhanced: true), CEventScope.Start(ScriptWorld.Ger)));
+	}
+
+	[Fact]
+	public void A_decision_with_a_target_calls_FROM_by_its_name()
+	{
+		CGameState state = ScriptWorld.State();
+		CTrigger allow = ScriptWorld.Condition("FROM = { check_variable = { which = v value = 4 } }", enhanced: true);
+		CEventScope scope = CEventScope.Start(ScriptWorld.Ger, fromCountry: ScriptWorld.Pol);
+		CScriptWords plain = Words(state);
+		var named = new CScriptWords(plain.Localise, state, ScriptWorld.Ger) { Target = ScriptWorld.Pol };
+		Assert.Equal("(§R*§W)TRIGGER_FROM the variable v is more than §Y4.00§W\n", CConditionText.For(plain, allow, scope));
+		Assert.Equal("(§R*§W)" + plain.Country(ScriptWorld.Pol) + " the variable v is more than §Y4.00§W\n", CConditionText.For(named, allow, scope));
 	}
 
 	private static string Effects(string text)

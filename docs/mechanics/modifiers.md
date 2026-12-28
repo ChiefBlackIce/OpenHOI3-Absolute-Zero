@@ -406,6 +406,36 @@ France's manpower only with `population_crisis` (`manpower.md`, section 6).
 
 What the player sees of them is the Strategic Effects window, `strategiceffects.md`.
 
+### 5.1 Values that go with a variable - ours, an enhanced game's
+
+In place of a ladder of entries, each for a range of one variable, an enhanced game's entry may say what its values go by
+[mod: `common/triggered_modifiers.txt`]:
+
+    research_labs = {
+        potential = { ... }
+        trigger = { ... }
+        scale_by = research_lab_count
+        research_efficiency = { 1 = 0.02  10 = 0.20  50 = 0.65 }
+        ic = 0.05
+    }
+
+- **`scale_by`** names a variable of the country's. One never set is 0.
+- **A kind given a block of points** has at each figure of the variable the value written, and **between two points the value
+  on the straight line between them**, cut to the thousandth. At 5 labs the entry above gives 0.10.
+- **0 is worth nothing** unless the block gives it a value; below the least point and above the greatest the value is that
+  point's. A point may be below 0.
+- **A kind given a number** stands beside, as in any entry.
+- **Whether the country has it stays the affair of `potential` and `trigger`**, asked once a day (section 5). What it is worth
+  is read from the variable each time the country's modifier is made, so a decision that changes the variable is felt at once
+  where the taking makes the modifier again, and an event's by the next day. A value that comes to 0 is left out.
+- **Nothing of it is kept**: the save holds the variable and no more.
+- The Strategic Effects window and the messages show the values the country has of it now - in `TRIGMODLOST` those at the
+  variable's figure at the time the modifier goes.
+
+Reported as the file is read: points with no `scale_by`, a `scale_by` nothing goes with, a point that is not two numbers,
+a figure given twice, and a kind given twice of which one goes with the variable - the first stands. In any other game
+`scale_by` and a kind's block are unknown and dropped, as the original drops them.
+
 ## 6. Strategic resources
 
 `common/strategic_resources.txt` gives each resource a modifier, and a province's history

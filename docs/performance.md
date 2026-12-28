@@ -2223,3 +2223,11 @@ through the rest.
 
 In a save, the 3,979 Soviet leaders not in service, once changed, are 0.9 MB more of 26.7 plain and 0.04 of 2.2 packed; every
 country's together 3.2 and 0.2. The time to write or parse it did not differ beyond the spread of the runs.
+
+### 42.2 The conditions, decisions and modifiers of its own
+
+`triggers.md`, section 9; `events.md`, sections 8.1 and 9.1; `modifiers.md`, section 5.1: the build before them beside the
+build with them, in games that use none, measured as above. The base game: 1,582, 1,788 and 1,215 ms a day before, 1,219, 1,453
+and 1,207 with them. BlackICE, four runs of each strictly in turn on a machine a third to a half busy with other programs:
+4,870, 5,900, 4,668 and 5,363 before, 5,999, 5,809, 4,643 and 4,743 with them. The hash is the same in every run of a game, and
+so is what is allocated a day. Within the spread of the runs, which is wide here.
