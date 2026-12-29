@@ -1559,6 +1559,14 @@ starts; as Italy, over two turns of a month, to 1936.3.8: 66 of 66, 2 of 2, 35 o
 event fired once for each of 78 countries by February and twice for 77 by March; the AI's countries had taken the decision
 against 49 and 51 others; and both events of each list had fired alike, 3 units lost and 7 provinces taken by one country.
 
+**With a seed for each event of a list and what is not told yet in the save** (`events.md`, section 8.1): the base game with a mod
+whose lists hold two or three events, each rolling `random = { chance = 50 ... }`. `replayload` as Italy, saves on 1936.1.20, 2.5 and
+2.12: 42 of 42 days the same across 2 loads, 2 of 2 crossings, 23 of 23 and 7 of 7 from the later starts; the month's three events hit
+44, 32 and 33 countries, where one seed gave all three the same. The save of 2.5 with an `openhoi_hour_events` of one ship lost and one
+province taken put in by hand, played on by `headless ... load=`: both events of each list fired by the next midnight, and none of them on
+the build before, which does not read the key. A BlackICE save of July 1944, `profile ... 3 warm=1 hash`: the hash and the record's
+digest the same as the build before's.
+
 `OpenHOI3.SaveCheck replayclear <save folder> [delete]` lists the recordings beside a folder of saves that no save
 leads to, which the client deletes at its main menu, with what each holds and what stays - and deletes them only
 with `delete` (`docs/replay.md`, section 10.1). On 2026-11-30, over the player's three BlackICE folders without
