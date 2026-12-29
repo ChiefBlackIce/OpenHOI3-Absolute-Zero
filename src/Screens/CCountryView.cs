@@ -339,6 +339,14 @@ public abstract partial class CCountryView : Control
 				_topColour.Visible = false;
 			}
 			int closing = ++_closings;
+			if (seconds <= 0f)
+			{
+				// It takes no time to go, as where nothing of the interface moves (section 14.2): nothing waits for it.
+				drawn.Visible = false;
+				Visible = false;
+				Toggled?.Invoke();
+				return;
+			}
 			GetTree().CreateTimer(seconds + 0.05).Timeout += () =>
 			{
 				if (IsInstanceValid(this) && !_open && closing == _closings)
