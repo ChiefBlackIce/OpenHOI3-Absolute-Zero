@@ -1068,6 +1068,10 @@ In the order built; [`enhanced-features.md`](enhanced-features.md) has the same 
 - ✅ **The choice `battle_sound_stops`**, on the user's word: the sound of a battle stops as its window is closed, where
   the original plays the one begun to its end (`mechanics/sound.md`, section 8). A choice, nothing of the original's being
   wrong: its own sounds are over in seconds, and BlackICE's run to 48. Heard only.
+- ✅ **The choice `quick_mission_dates`**, on the user's word: the dates of the orders windows move by 5, 10 or 100 with Alt,
+  Ctrl or Shift held and take the mouse wheel, and in the air window moving one clears "continuous", where the original
+  switches the arrows off while it is ticked (`mechanics/fleetsandair.md`, section 4). A choice, nothing of the original's
+  being wrong. It changes how a date is chosen and nothing an order does with it.
 - ✅ **A volume for each sound effect**, asked for by a player: set on a page of the mod's windows by `OpenHOI3.Sounds` and
   kept with the player's settings (`mechanics/sound.md`, section 9; `mechanics/modwindows.md`, section 6.12).
 

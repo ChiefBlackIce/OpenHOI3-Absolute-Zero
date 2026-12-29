@@ -41,6 +41,7 @@ public static class CChoices
 		(EChoice.OutlinerHierarchy, "outliner_hierarchy"),
 		(EChoice.FrontSectors, "front_sectors"),
 		(EChoice.BattleSoundStops, "battle_sound_stops"),
+		(EChoice.QuickMissionDates, "quick_mission_dates"),
 	};
 
 	/// <summary>

@@ -29,6 +29,7 @@ ones for testing and have no section of their own.
 - In enhanced games, a mod's page can set the volume of each sound effect.
 - In enhanced games, a mod can stop a battle's sound when its window is closed.
 - In enhanced games, events and decisions can ask for a minister's type.
+- In enhanced games, a mission's dates take the mouse wheel and bigger steps.
 
 ### Fixed
 
