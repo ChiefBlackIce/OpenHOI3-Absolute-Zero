@@ -1820,7 +1820,7 @@ theme is. No window's file says anything of it. Under such a look
 **What the engine moves outside the language goes by the same switch** (`CInterfaceMotion.Animations`): the main menu's scene - its smoke, its
 fires, its lightning with the thunder, its slow push, its grain -, its entrance and the wait for the title music's beat; the lobby's arrival and its way back; the way to a loading screen, a slideshow's
 fades (one picture simply follows another), a game's opening and the wait before its first event; the sway (`interface_sway` keeps what the player
-chose); the camera sent to a province, a map mode's fade and the map's layers' as the camera rises, and the film grain over the map; an older window motion
+chose); the blur of the map behind a country screen; the camera sent to a province, a map mode's fade and the map's layers' as the camera rises, and the film grain over the map; an older window motion
 (`frontendlook.md`, section 8); the ring of a selected counter and a selected plan, which stand lit; an animated cursor, on its first picture.
 **What has a choice of its own keeps it**: the unit counters' travel, the camera's lean, the battles on the map. The map under the player's
 own hand - the wheel, the keys, a drag - is as it was, and so is the progress of a load.

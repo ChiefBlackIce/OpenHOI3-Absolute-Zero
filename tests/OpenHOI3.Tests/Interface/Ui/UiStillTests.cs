@@ -50,6 +50,16 @@ public class UiStillTests
 	}
 
 	[Fact]
+	public void One_begun_after_the_frames_clock_was_read_is_over_in_that_frame_too()
+	{
+		// A card raised in the middle of a frame: its beginning is a moment later than the time the frame goes by.
+		(CUiAnimationPlay.Spec? spec, CUiLook look) = Read("kind = reveal from = strip as = @motion.come");
+		CUiAnimFrame frame = CUiAnimationPlay.Sample(spec!, -0.004, Place, look);
+		Assert.Equal((1.0, true), (frame.Reveal, frame.Ended));
+		Assert.Equal(1, CUiMotion.Share(look.Motion("follow"), -0.004));
+	}
+
+	[Fact]
 	public void What_ends_elsewhere_than_it_rests_ends_there()
 	{
 		(CUiAnimationPlay.Spec? spec, CUiLook look) = Read("stay = yes together = { fade = { from = 1 to = 0 time = 1 } rise = { from = 0 to = 300 time = 1 } }");

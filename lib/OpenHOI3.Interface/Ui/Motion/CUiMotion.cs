@@ -25,7 +25,8 @@ public static class CUiMotion
 		}
 		if (motion.Time <= 0)
 		{
-			return seconds >= motion.Delay ? 1 : 0;
+			// One with no delay either is over whenever it is asked: it may have begun a moment after the frame's clock was read.
+			return motion.Delay <= 0 || seconds >= motion.Delay ? 1 : 0;
 		}
 		return CUiEase.Apply(motion.Ease, (seconds - motion.Delay) / motion.Time);
 	}

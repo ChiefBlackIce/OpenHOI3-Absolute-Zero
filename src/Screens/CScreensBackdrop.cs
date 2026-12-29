@@ -100,6 +100,10 @@ void fragment() {
 			Visible = true;
 		}
 		SetProcess(true);
+		if (!Gui.CInterfaceMotion.Animations)
+		{
+			_Process(Mathf.Max(InTime, OutTime));           // there, or gone, at once
+		}
 	}
 
 	private float _t;

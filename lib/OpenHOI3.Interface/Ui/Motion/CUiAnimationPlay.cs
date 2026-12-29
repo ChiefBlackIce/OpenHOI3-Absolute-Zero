@@ -138,6 +138,10 @@ public static class CUiAnimationPlay
 		CUiAnimFrame? over = null)
 	{
 		CUiAnimFrame frame = over ?? new CUiAnimFrame();
+		if (seconds < 0 && Length(spec, children) <= 0)
+		{
+			seconds = 0;                                    // it takes no time, so it is over, begun a moment after the frame's clock was read or not
+		}
 		frame = Apply(spec, seconds, place, look, leaving, child, children, frame);
 		return frame with { Ended = seconds >= Length(spec, children) - 1e-9 };
 	}
