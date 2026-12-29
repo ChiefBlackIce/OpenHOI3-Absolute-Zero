@@ -235,8 +235,8 @@ public static class COrderOfBattleReader
 
 	/// <summary>
 	/// A unit just read and every unit under it, each put where <c>load_oob_openhoi</c>'s relocate blocks say: not a fleet,
-	/// what is aboard anything - which is not under it here - an aeroplane that carries, or a unit the file gives a way, which
-	/// is on its way ashore. An air unit is based where it stands.
+	/// what is aboard anything - land is not under its carrier here, a carrier's air group is under its fleet - an aeroplane
+	/// that carries, or a unit the file gives a way, which is on its way ashore. An air unit is based where it stands.
 	/// </summary>
 	private static void Relocate(CGameState state, CUnit unit, COobPlaces places, CReading reading)
 	{
@@ -254,7 +254,10 @@ public static class COrderOfBattleReader
 		}
 		foreach (CUnit under in unit.Children)
 		{
-			Relocate(state, under, places, reading);
+			if (under.CarriedBy is null)
+			{
+				Relocate(state, under, places, reading);
+			}
 		}
 	}
 

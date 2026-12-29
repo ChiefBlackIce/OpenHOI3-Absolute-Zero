@@ -768,7 +768,13 @@ public class OrderOfBattleTests : IDisposable
 				name = "Transports" location = 3 base = 3 wing = { type = deck_wing historical_model = 0 }
 				division = { name = "Aboard" location = 3 regiment = { type = foot_brigade historical_model = 0 } }
 			}
-			navy = { name = "Fleet" location = 3 base = 3 ship = { type = flat_top historical_model = 0 } }
+			navy = {
+				name = "Fleet" location = 3 base = 3
+				ship = {
+					type = flat_top historical_model = 0
+					air = { name = "On deck" location = 3 wing = { type = deck_wing historical_model = 0 } }
+				}
+			}
 			division = { name = "Landing" location = 3 path = { 5 } regiment = { type = foot_brigade historical_model = 0 } }
 			""");
 		var context = new OpenHOI3.Content.Script.CScriptContext(new OpenHOI3.Content.Script.CScriptNames { ProvinceCount = 10 });
@@ -784,10 +790,11 @@ public class OrderOfBattleTests : IDisposable
 		Assert.Equal(5, stands["Elsewhere"]);
 		Assert.Equal(4, stands["Planes"]);
 		Assert.Equal(4, a.AllUnits().Single(unit => unit.Name == "Planes").Base);
-		foreach (string stays in new[] { "Transports", "Aboard", "Fleet", "Landing" })
+		foreach (string stays in new[] { "Transports", "Aboard", "Fleet", "On deck", "Landing" })
 		{
 			Assert.Equal(3, stands[stays]);
 		}
+		Assert.Equal(3, a.AllUnits().Single(unit => unit.Name == "On deck").Base);
 		// What the effect's text counts by: the same units, and the same ones left where they are.
 		COrderOfBattleSummary summary = COrderOfBattleReader.Summarise(Directories, "moved.txt");
 		Assert.Equal(summary.Units, summary.Stands.Sum(stand => stand.Units));

@@ -230,7 +230,12 @@ depot itself, nor for a capital with industry, which is one too, nor for land ta
 | `openhoi_on_province_sieged` | an enemy holds land that touches it, and no land beside it is its holder's or a friend's |
 
 - **Each fires on the first day and every seven days after** [exe] - days 1, 8, 15 - in the day's pass, right after every
-  province's own day. All provinces are counted before the first event runs.
+  province's own day. All provinces are counted before the first event runs, and one that an event of the same pass
+  hands over fires none: its new holder's count begins the next day.
+- **What has to happen every time goes in the event's `immediate`**, not in an option. An event opens for a person only
+  while that same event is not open already (section 4), whatever the province: of two provinces sieged on one day he
+  gets one window, and a window left unanswered keeps the weeks after it from opening. `immediate` runs at every firing,
+  for a person as for the AI; an option is for what may be missed.
 - **They are written in `common/openhoi_on_actions.txt`** [mod], a file of ours in the form of the original's, which the
   original never opens. The events are `province_event`s in the mod's own event files. The first whose trigger holds
   fires, and the weights are not read, as above.
@@ -244,9 +249,9 @@ depot itself, nor for a capital with industry, which is one too, nor for land ta
 - **Sieged, closely**: the sea is not asked, so a port can be sieged, and `port`, `is_blockaded` and `is_capital`
   tell those apart; an island with no land beside it cannot be. An impassable border is neither a way out nor an
   enemy's. A strait to friendly land is a way out, and one to an enemy alone makes no siege. A friend is who
-  `CCountryLists.IsFriend` says, military access counted; a neutral's land and nobody's are no way out. Rebels are an
-  enemy, and land they hold counts for neither. **It is asked province by province**: in a pocket of two or more, each
-  still touches friendly land and none is sieged.
+  `CCountryLists.IsFriend` says, the holder's military access through the other's land counted and not the other's
+  through his; a neutral's land and nobody's are no way out. Rebels are an enemy, and land they hold counts for neither.
+  **It is asked province by province**: in a pocket of two or more, each still touches friendly land and none is sieged.
 - **Whether anybody stands there is not asked**: `units_in_province` or `country_units_in_province` does.
 - **A new holder starts both counts again**, and land that changed hands since the last hour's end is counted from the
   next day. They are saved (`savegame.md`, section 33) and a load leaves them as they were, where `out_of_supply_days`
@@ -265,9 +270,11 @@ depot itself, nor for a capital with industry, which is one too, nor for land ta
     		openhoi_days_sieged = 22
     		has_building = land_fort
     	}
+    	immediate = {
+    		land_fort = -1
+    	}
     	option = {
     		name = "..."
-    		land_fort = -1
     	}
     }
 

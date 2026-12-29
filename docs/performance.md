@@ -2239,3 +2239,7 @@ runs of each in turn, BlackICE, December 1942: 3,573, 3,361 and 3,598 ms a day b
 game the same by the hash at every midnight, no mod naming events yet. The step itself is 0.64 to 0.79 ms a day; the rest is
 the spread of the runs. Measured again over the main branch it landed on, from 15 December 1942: 5,073 to 5,131 ms
 a day before, 5,128 to 5,186 with it.
+
+With military access asked of the holder and the check for a province handed over in the same pass, three days of the same
+date, three runs of each in turn on a machine busy with other programs: the step 0.65 to 1.27 ms a day before, 0.87 to 1.32
+after, the hash the same in all six.

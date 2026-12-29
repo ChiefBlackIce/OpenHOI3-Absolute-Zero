@@ -58,6 +58,11 @@ public static class CCutOffProvinces
 		}
 		foreach ((CProvince province, string onAction) in due)
 		{
+			// An event before it in this pass handed it over: its new holder's count begins tomorrow.
+			if (province.ControllerChanged)
+			{
+				continue;
+			}
 			// The draw is made only where the mod names events, so that a mod without the file plays as it did.
 			if (state.OnActions.TryGetValue(onAction, out IReadOnlyList<int>? ids) && ids.Count > 0)
 			{
@@ -83,8 +88,8 @@ public static class CCutOffProvinces
 
 	/// <summary>
 	/// Whether a province is sieged: an enemy holds land that touches it, and no land beside it - over a strait too - is
-	/// its holder's or a friend's, military access counted. Nobody's land and a neutral's are no way out; the sea is not
-	/// asked, so a port can be sieged and an island with no land beside it cannot.
+	/// its holder's or a friend's, the holder's military access through it counted. Nobody's land and a neutral's are no
+	/// way out; the sea is not asked, so a port can be sieged and an island with no land beside it cannot.
 	/// </summary>
 	public static bool IsSieged(CGameState state, CProvince province)
 	{
@@ -92,6 +97,7 @@ public static class CCutOffProvinces
 		{
 			return false;
 		}
+		CCountry? garrison = state.Country(holder);
 		bool enemy = false;
 		foreach (CProvinceEdge edge in province.Edges)
 		{
@@ -108,7 +114,7 @@ public static class CCutOffProvinces
 			{
 				enemy |= edge.Kind != EProvinceEdgeKind.Crossing;
 			}
-			else if (state.Country(other) is { } neighbour && CCountryLists.IsFriend(state, neighbour, holder, withAccess: true))
+			else if (garrison is not null && CCountryLists.IsFriend(state, garrison, other, withAccess: true))
 			{
 				return false;
 			}

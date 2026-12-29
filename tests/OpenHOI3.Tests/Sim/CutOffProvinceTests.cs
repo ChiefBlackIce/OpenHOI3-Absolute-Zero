@@ -175,6 +175,71 @@ public class CutOffProvinceTests
 	}
 
 	[Fact]
+	public void Access_through_a_neutrals_land_is_a_way_out_and_its_access_through_ours_is_none()
+	{
+		CGameState ours = State();
+		ours.Province(4).Controller = Eng;
+		CGameState.Status(ours.Country(Sov)!, ours.Country(Eng)!).HasMilitaryAccess = true;
+		Assert.False(CCutOffProvinces.IsSieged(ours, ours.Province(Moskva)));
+
+		CGameState theirs = State();
+		theirs.Province(4).Controller = Eng;
+		CGameState.Status(theirs.Country(Eng)!, theirs.Country(Sov)!).HasMilitaryAccess = true;
+		Assert.True(CCutOffProvinces.IsSieged(theirs, theirs.Province(Moskva)));
+	}
+
+	[Fact]
+	public void A_province_an_event_of_the_same_day_hands_over_fires_none_for_its_new_holder()
+	{
+		const int omsk = 5;
+		CEvent Made(int id, string trigger)
+		{
+			var made = new CEvent(isProvinceEvent: true, "events/test.txt", id) { Id = id };
+			made.Trigger.Children.AddRange(ScriptWorld.Condition(trigger).Children);
+			made.Options.Add(new CEventOption { Name = "OK" });
+			return made;
+		}
+		foreach (bool handsOver in new[] { false, true })
+		{
+			CGameState state = State();
+			CEvent first = Made(1, $"province_id = {Moskva}");
+			if (handsOver)
+			{
+				first.Immediate.Effects.AddRange(ScriptWorld.Effects($"{omsk} = {{ change_controller = GER }}"));
+			}
+			state.Events = new[] { first, Made(2, $"province_id = {omsk}") };
+			state.OnActions = new Dictionary<string, IReadOnlyList<int>> { [CCutOffProvinces.OnSieged] = new[] { 1, 2 } };
+			var fired = new List<int>();
+			state.EventFired += (shown, _) => fired.Add(shown.Id);
+
+			Days(state, 1);
+
+			Assert.Equal(handsOver ? Ger : Sov, state.Province(omsk).Controller);
+			Assert.Equal(handsOver ? new[] { 1 } : new[] { 1, 2 }, fired);
+		}
+	}
+
+	[Fact]
+	public void A_persons_immediate_runs_for_every_province_and_week_though_one_window_opens()
+	{
+		const int omsk = 5;
+		CGameState state = State();
+		state.Played.Add(Sov);
+		var siege = new CEvent(isProvinceEvent: true, "events/test.txt", 1) { Id = 1 };
+		siege.Trigger.Children.AddRange(ScriptWorld.Condition($"or = {{ province_id = {Moskva} province_id = {omsk} }}").Children);
+		siege.Options.Add(new CEventOption { Name = "OK" });
+		siege.Immediate.Effects.AddRange(ScriptWorld.Effects("industry = -1"));
+		state.Events = new[] { siege };
+		state.OnActions = new Dictionary<string, IReadOnlyList<int>> { [CCutOffProvinces.OnSieged] = new[] { 1 } };
+
+		Days(state, 8);
+
+		Assert.Equal(Moskva, Assert.Single(state.OpenEvents).Scope.Province);
+		Assert.Equal(CFixedPoint.FromInt(3), state.Province(Moskva).BuildingLevel(Industry));
+		Assert.Equal(CFixedPoint.FromInt(3), state.Province(omsk).BuildingLevel(Industry));
+	}
+
+	[Fact]
 	public void A_new_holder_begins_the_counts_again()
 	{
 		CGameState state = State();
