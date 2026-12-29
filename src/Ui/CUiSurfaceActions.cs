@@ -42,6 +42,9 @@ public partial class CUiSurface
 					break;
 				case "value":
 					break;                                  // what `act` hands the page
+				case "widen":
+					Widen(step.Value.Text, from?.Window ?? "");
+					break;
 				case "deck":
 					if (step.Value.Text == "close")
 					{

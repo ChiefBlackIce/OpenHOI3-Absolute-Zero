@@ -468,6 +468,51 @@ public partial class CGuiListBox : CGuiObject, Ui.IUiScrolled
 	}
 
 	/// <summary>
+	/// The first row a list of a declared window's shows any of, and how far past its head the list is scrolled: what it is brought
+	/// back to in another width, or with other rows beside one another (<see cref="StandAt"/>).
+	/// </summary>
+	public (int Row, float Past) Standing
+	{
+		get
+		{
+			if (!InPart)
+			{
+				return Glides && Pitch > 0f ? (_first, Math.Max(0f, _aim - _first / _across * Pitch)) : (_first, 0f);
+			}
+			for (int index = 0; index < _entries.Count; index++)
+			{
+				Control entry = _entries[index];
+				if (entry.GetParent() != _content && entry.Position.Y + entry.Size.Y > _scrollTarget)
+				{
+					return (index, Math.Max(0f, _scrollTarget - entry.Position.Y));
+				}
+			}
+			return (0, 0f);
+		}
+	}
+
+	/// <summary>The list at once at a row, so far past its head, as far as it goes.</summary>
+	public void StandAt(int row, float past)
+	{
+		if (InPart)
+		{
+			if (row < _entries.Count)
+			{
+				ScrollToOffset(_entries[row].Position.Y + past, eased: false);
+			}
+			return;
+		}
+		if (!Glides || _byHeights)
+		{
+			ShowFrom(row);
+			return;
+		}
+		_kept = -1;
+		_aim = _offset = Math.Clamp(row / _across * Pitch + past, 0f, GlideMost);
+		Glide();
+	}
+
+	/// <summary>
 	/// The row that was first in view when the list was emptied by <see cref="ClearKeepingPlace"/> or
 	/// <see cref="Detach"/>, until the frame is over: such a list, filled anew, comes back where it was scrolled to and
 	/// not at its top. -1 for none. See <c>docs/mechanics/interface.md</c>, section 2.

@@ -64,6 +64,12 @@ public sealed class CUiLayoutBuilder
 	/// <summary>Whether a scroll kept the strip of its rail free as it was last laid out; not where not given.</summary>
 	public Func<CUiTreeNode, bool>? Stripped { get; init; }
 
+	/// <summary>The panel that is wide, or on its way there (section 10.4); null for none.</summary>
+	public CUiWide? Wide { get; init; }
+
+	/// <summary>The panel's box and what keeps its place, while the page is still laid out under it.</summary>
+	private (CUiBox Panel, CUiBox Place, CUiBox Holder)? _lifted;
+
 	/// <summary>Each node's box, by the node's id.</summary>
 	public Dictionary<int, CUiBox> Boxes { get; } = new();
 
@@ -170,15 +176,72 @@ public sealed class CUiLayoutBuilder
 		{
 			Leaf(box, node, props, style, writes);
 		}
+		bool covered = Wide is { Covers: true } && Wide.IsOnTheWay(node);
+		if (Wide is not null && node == Wide.Panel || covered)
+		{
+			Spread(box, node);
+		}
 		foreach (CUiTreeNode child in node.Laid())
 		{
-			if (child.IsPlacedNow(_conditions)
-				&& Shown?.Invoke(child) != false)
+			if (covered && child != Wide!.Panel && !Wide.IsOnTheWay(child) || !child.IsPlacedNow(_conditions) || Shown?.Invoke(child) == false)
 			{
-				box.Children.Add(Make(child, box.Snap, box));
+				continue;
 			}
+			CUiBox made = Make(child, box.Snap, box);
+			if (Wide is { Covers: false } && child == Wide.Panel)
+			{
+				var place = new CUiBox
+				{
+					Width = CUiLength.Units(Wide.Kept.W), Height = CUiLength.Units(Wide.Kept.H), Col = made.Col, Span = made.Span,
+					At = made.At, From = made.From, Left = made.Left, Top = made.Top, Self = made.Self,
+				};
+				_lifted = (made, place, box);
+				made = place;
+			}
+			box.Children.Add(made);
 		}
 		return box;
+	}
+
+	/// <summary>A wide panel, or what holds it once it covers the page, as large as its room; the area keeps its own size and its pad.</summary>
+	private void Spread(CUiBox box, CUiTreeNode node)
+	{
+		if (node != Wide!.Panel)
+		{
+			box.Kind = EUiBoxKind.Stack;
+			box.Align = box.Valign = EUiAlign.Start;
+		}
+		if (node == Wide.Area)
+		{
+			return;
+		}
+		if (node != Wide.Panel)
+		{
+			box.Pad = CUiEdges.None;
+		}
+		box.Margin = CUiEdges.None;
+		box.Width = box.Height = CUiLength.Fill;
+		box.LeastWidth = box.LeastHeight = 0;
+		box.MostWidth = box.MostHeight = double.PositiveInfinity;
+		box.Self = null;
+	}
+
+	/// <summary>
+	/// Once the window is laid out: the panel on its way laid out in its room, over all of the page - the last of the window's
+	/// boxes, so that it is drawn and pressed before what is under it.
+	/// </summary>
+	public void PlaceWide(CUiBox root, CUiLayoutOptions options)
+	{
+		if (_lifted is not var (panel, place, holder))
+		{
+			return;
+		}
+		holder.Children.Remove(place);
+		CUiBox area = Boxes[Wide!.Area.Id];
+		CUiRect room = area.Exact.Inside(area.Pad);
+		CUiLayout.Run(panel, options, room.W, room.H, room.X, room.Y);
+		root.Children.Add(panel);
+		_lifted = null;
 	}
 
 	private static EUiBoxKind KindOf(CUiTreeNode node, CUiProps props)

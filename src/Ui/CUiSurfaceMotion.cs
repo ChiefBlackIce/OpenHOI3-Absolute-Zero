@@ -90,6 +90,7 @@ public partial class CUiSurface
 		_deck?.Changed();
 		if (!_window.Visible)
 		{
+			NarrowAtOnce();                                 // it opens as it is declared the next time
 			_stood = false;
 			_shift = Vector2.Zero;
 		}

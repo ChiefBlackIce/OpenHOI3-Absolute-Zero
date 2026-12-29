@@ -476,7 +476,7 @@ public sealed class CUiCrossCheck
 	private void CheckNode(CUiNode node, List<string>? faults, HashSet<string> ownStates, CUiNode? inBuffer)
 	{
 		CUiProps props = node.Props;
-		foreach (string key in new[] { "style", "rail" })
+		foreach (string key in new[] { "style", "rail", "wide_style" })
 		{
 			if (props.Get(key) is { Form: EUiValueForm.Text } named && FindStyleAnywhere(named.Text) is null)
 			{
@@ -520,6 +520,14 @@ public sealed class CUiCrossCheck
 		foreach (CUiValue animate in props.Every("animate"))
 		{
 			CheckAnimation(animate, node.File);
+		}
+		if (props.Get("widens") is { Form: not EUiValueForm.Bool } widens)
+		{
+			CheckAnimation(widens, node.File);
+			if (props.Text("name").Length == 0 && !props.Has("name"))
+			{
+				Report(node.File, widens.Line, "a panel that `widens` needs a `name`, which the action `widen` says");
+			}
 		}
 		foreach (CUiValue when in props.Every("when"))
 		{

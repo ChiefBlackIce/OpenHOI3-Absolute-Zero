@@ -94,6 +94,14 @@ public static class CUiSharedKeys
 		CUiKeys.Word("seen_from", "both", "near", "far") with { Default = "both", Doc = "in a marker of two `views`: the one it is seen in, gone in the other", Capability = "marker_views" },
 	};
 
+	/// <summary>A panel made as large as the room it stands in (section 10.4): what a container, and a <c>use</c> of a template of one, says of it.</summary>
+	public static IReadOnlyList<CUiKey> WideKeys { get; } = new[]
+	{
+		CUiKeys.Either(CUiKeys.Bool("widens"), CUiWindowKind.Animation("widens")) with
+			{ Doc = "the action `widen` of its name makes it as large as the `wide_area` it stands in, and back: by a `grow`, or at once with `yes`", Capability = "widens" },
+		CUiKeys.Name("wide_style") with { Doc = "the plate laid under it from the press until it is back in its place, over what it covers", Capability = "widens" },
+	};
+
 	/// <summary>Every container's (section 10.1), with <c>each</c> and its <c>key</c> (13.3) and <c>walk</c> (16).</summary>
 	public static IReadOnlyList<CUiKey> ContainerKeys { get; } = new[]
 	{
@@ -111,7 +119,8 @@ public static class CUiSharedKeys
 		CUiKeys.Text("each") with { Doc = "a list in the page's data, `\"data.focuses\"`: what it holds is made once for every entry, `item`" },
 		CUiKeys.Text("key") with { Doc = "what tells one entry of an `each` from another, `\"item.key\"`; its place where not given" },
 		CUiKeys.Integer("samples", 0, 64) with { Default = "2", Doc = "how many entries the check makes of an `each`" },
-	};
+		CUiKeys.Bool("wide_area") with { Doc = "the room a panel in it that `widens` is made as large as; the window's own where none says it is", Capability = "widens" },
+	}.Concat(WideKeys).ToList();
 
 	/// <summary>A text's (section 9.4), and how it shows a change (14.1).</summary>
 	/// <summary>Words that are no key of the localisation though the mod has one of that name: a country's tag.</summary>

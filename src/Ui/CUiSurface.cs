@@ -366,7 +366,7 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 			return false;                                   // what it was told is kept until it is seen (_Notification)
 		}
 		if (_painter is { Alive: > 0 } swelling && !_grown && !_rebuild && !_factChanged && !_follow && !_repaint && _told.Count == 0
-			&& _active.Count == 0 && _motion is null && _deck is null && _scrolls.Count == 0 && _views.Count == 0)
+			&& _active.Count == 0 && (_way is null || _layout?.Wide is { Covers: true }) && _motion is null && _deck is null && _scrolls.Count == 0 && _views.Count == 0)
 		{
 			swelling.Swell(now);                            // at rest but for a light that swells: one figure set, nothing made
 			return true;
@@ -396,15 +396,16 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 			_rebuild = false;
 			_told.Clear();
 			Build(now);
+			_factChanged = false;                           // laid out by the facts as they are
 		}
 		bool layout = _factChanged;
 		_factChanged = false;
 		bool aimed = false;
 		foreach (CUiSeat seat in _told)
 		{
-			if (!IsInstanceValid(seat.Control))
+			if (!IsInstanceValid(seat.Control) || IsHidden(seat))
 			{
-				continue;
+				continue;                                   // under a wide panel: looked at as it is seen again
 			}
 			if (_watched.TryGetValue(seat.Name, out bool pointer) && ReadOf(seat, pointer) is var read && read != seat.Read)
 			{
@@ -503,6 +504,7 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 			}
 			_changedFacts.Clear();
 		}
+		bool widening = StepWide(now);
 		bool gliding = Glide(now) | GlideViews(now);
 		foreach (int node in _active.ToList())
 		{
@@ -542,7 +544,7 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 		PoseGroups();
 		bool moving = EaseInDeck(now) | Advance(now) | (_motion is not null && !_leaving);
 		_painter?.Swell(now);
-		return _active.Count > 0 || moving || gliding || _painter is { Alive: > 0 };
+		return _active.Count > 0 || moving || widening || gliding || _painter is { Alive: > 0 };
 	}
 
 	/// <summary>What stands in a node painted again: a node's own fade is in every colour under it. False where nothing does.</summary>
@@ -989,8 +991,10 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 		CUiLook look = Look;
 		double scale = PixelScale();
 		var sheet = new CUiStyleSheet(look, _sources, _client.StyleChains);
+		CUiWide? wide = TakeWide(now);
 		_layout = new CUiLayoutBuilder(sheet, _conditions)
 		{
+			Wide = wide,
 			Pictures = _client.Pictures,
 			Words = WordsFor,
 			Declared = DeclaredRect,
@@ -1018,6 +1022,7 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 		_laidFor = (screen.W, screen.H, scale);
 		bool sized = Under || FillsScreen || _givenHeight is not null || CUiWindowPlace.SizesHeight(_declared.Props.Get("place")?.Block);
 		CUiRect placed = CUiWindowPlace.Lay(_root, options, screen, sized, () => PlaceOf(screen));
+		_layout.PlaceWide(_root, options);
 		foreach ((int id, CUiComputedStyle style) in _layout.Styles)
 		{
 			CUiNodeLife? life = _life.GetValueOrDefault(id);
@@ -1063,6 +1068,8 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 		{
 			Pictures = this,
 			Views = _declared.IsMarker && _declared.Props.Has("views"),
+			Growing = GrowingTo,
+			Under = PlateUnder,
 			Sources = _sources,
 			Conditions = _conditions,
 			Slices = node => SeatOf(node)?.Control is CGuiIcon { Slices: { Count: > 0 } slices } pie
@@ -1102,6 +1109,7 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 		}
 		PlaceWindow(placed);
 		PlaceElements();
+		LayWide();
 		LetGoViews();
 		LetGoLeans();
 		PoseViews();
@@ -1146,6 +1154,7 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 			_painter.FlagOf = FlagOf;
 			_painter.PaneOf = node => _life.TryGetValue(node, out CUiNodeLife? life) ? life.Lean : null;
 			_painter.SwayOf = SwayOf;
+			_painter.PlateOf = node => _tree.Nodes[node] is var panel && _panes.TryGetValue(KeyOf(panel), out CUiWidePane? pane) ? pane.Face : null;
 			_painter.ScenePose = ScenePose;
 			_painter.EffectOf = effect => effect.Kind is not ("flak" or "tracers" or "horizon_flashes") ? null
 				: LifeOf(effect.Node).Effect is { } going && going.Kind == effect.Kind ? going : LifeOf(effect.Node).Effect = new Effects.CUiLightsPlayer(effect);

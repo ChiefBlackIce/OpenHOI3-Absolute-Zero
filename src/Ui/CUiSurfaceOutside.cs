@@ -6,6 +6,7 @@ using OpenHOI3.Content.Ui;
 using OpenHOI3.Content.Ui.Values;
 using OpenHOI3.Gui;
 using OpenHOI3.Interface.Ui.Bindings;
+using OpenHOI3.Interface.Ui.Layout;
 using OpenHOI3.Interface.Ui.Styles;
 using OpenHOI3.Interface.Ui.Tree;
 
@@ -123,6 +124,7 @@ public partial class CUiSurface
 		_sliders.Clear();
 		_views.Clear();
 		_groups.Clear();
+		_wides.Clear();
 		_raisers.Clear();
 		_walks.Clear();
 		_walked = null;
@@ -150,6 +152,10 @@ public partial class CUiSurface
 			if (node.Kind.Name == "group" && node.Props.Text("effect") is "lean" or "sway" or "with_scene")
 			{
 				_groups.Add(node);
+			}
+			if (CUiWide.Widens(node))
+			{
+				_wides.Add(node);
 			}
 			FindRaiser(node);
 			FindWorded(node);

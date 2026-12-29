@@ -10,7 +10,7 @@ namespace OpenHOI3.Content.Ui.Kinds;
 public static class CUiUseKind
 {
 	public static readonly CUiKind Kind = new("use", EUiKindFamily.Part, new CUiSchema("use",
-		CUiSharedKeys.Of("use", false, CUiSharedKeys.NodeKeys, CUiSharedKeys.ChildKeys).Keys)
+		CUiSharedKeys.Of("use", false, CUiSharedKeys.NodeKeys, CUiSharedKeys.ChildKeys, CUiSharedKeys.WideKeys).Keys)
 	{
 		Open = true,
 		Each = CUiKeys.Nodes("block"),

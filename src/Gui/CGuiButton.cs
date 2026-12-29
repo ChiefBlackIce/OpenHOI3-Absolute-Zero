@@ -899,6 +899,11 @@ public partial class CGuiButton : CGuiObject
 			return;
 		}
 		GetViewport().SetInputAsHandled();
+		// An Escape that shuts a page puts a panel of it that was made wide back first (uilanguage.md, section 10.4).
+		if (_shortcut.Key == Interface.Input.EShortcutKey.Escape && Surface?.NarrowFirst(this) == true)
+		{
+			return;
+		}
 		// Ticked or cleared before it is told, as by a click: who listens reads the tick. A held key does it once.
 		if (IsCheckbox)
 		{

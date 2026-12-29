@@ -28,7 +28,7 @@ namespace OpenHOI3.Interface.Ui.Motion;
 public static class CUiAnimationPlay
 {
 	private static readonly HashSet<string> Kinds = new(StringComparer.OrdinalIgnoreCase)
-		{ "fade", "slide", "drop", "rise", "scale", "turn", "lean", "reveal", "sweep", "stagger", "pulse", "flash", "shade", "shut", "sequence", "together" };
+		{ "fade", "slide", "drop", "rise", "scale", "turn", "lean", "reveal", "sweep", "stagger", "pulse", "flash", "shade", "shut", "sequence", "together", "grow" };
 
 	/// <summary>An animation as read: its kind, motion, keys, parts, what plays after it, and its loops (-1 forever).</summary>
 	public sealed record Spec(string Kind, CUiMotionSpec Motion, CUiProps Props, IReadOnlyList<Spec> Parts, Spec? Then, int Loop);

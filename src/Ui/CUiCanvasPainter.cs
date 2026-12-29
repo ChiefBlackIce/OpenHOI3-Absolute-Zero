@@ -46,6 +46,9 @@ public sealed class CUiCanvasPainter
 	/// <summary>The plane a <c>lean</c> group's node stands on.</summary>
 	public Func<int, CUiLeanPane?> PaneOf { get; set; } = _ => null;
 
+	/// <summary>What a panel that <c>widens</c> is drawn on: a control of the surface's over the elements of what the panel covers (section 10.4).</summary>
+	public Func<int, Control?> PlateOf { get; set; } = _ => null;
+
 	/// <summary>How far a <c>sway</c> group's node is moved now.</summary>
 	public Func<int, Vector2> SwayOf { get; set; } = _ => Vector2.Zero;
 
@@ -286,6 +289,10 @@ public sealed class CUiCanvasPainter
 			holds = pane.Face.GetCanvasItem();
 			pane.ShownBy(rid);
 		}
+		else if (item.Effect is { Effect: "wide" } wide && PlateOf(wide.Node) is { } plate)
+		{
+			holds = plate.GetCanvasItem();
+		}
 		Apply(item, rid);
 		for (int i = 0; i < item.Children.Count; i++)
 		{
@@ -333,7 +340,7 @@ public sealed class CUiCanvasPainter
 				_withScene.Add(rid);
 				RenderingServer.CanvasItemSetTransform(rid, ScenePose());
 			}
-			else if (item.Effect is { Lean: null, Effect: var effect } && effect.Length > 0 && effect != "view")
+			else if (item.Effect is { Lean: null, Effect: var effect } && effect.Length > 0 && effect is not ("view" or "wide"))
 			{
 				_client.NotBuilt("group " + effect, $"a group's {effect} is not drawn: its children are drawn as they are, at its opacity");
 			}

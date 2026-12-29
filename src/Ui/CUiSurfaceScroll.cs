@@ -190,6 +190,10 @@ public partial class CUiSurface
 			{
 				return (LeanOf(at, box, first).Content, Vector2.Zero);
 			}
+			if (CUiWide.Widens(at))
+			{
+				return (WideOf(at, first).Content, Vector2.Zero);
+			}
 			if (at.IsElement && at.Kind.Name == "window" && at.Children.Count > 0 && SeatOf(at)?.Control is Gui.CGuiWindow inside)
 			{
 				return (inside, corner);

@@ -139,18 +139,32 @@ internal sealed class CUiCheckRun
 			&& other.Builder.Boxes.TryGetValue(found.Id, out CUiBox? box) ? box.Rect : null;
 	}
 
-	/// <summary>One window under one look: built, laid out where it stands, and checked.</summary>
+	/// <summary>One window under one look, and once more with each panel of it that <c>widens</c> made wide (<c>uilanguage.md</c>, section 10.4).</summary>
 	private void Open(CUiWindow window, CUiCheckContext context, CUiLook look)
 	{
 		CUiCheckLaid made = Lay(window, context, look);
+		Check(window, context, look, made, "");
+		foreach (string panel in made.Tree.Nodes.Where(node => CUiWide.Widens(node) && made.Builder.Boxes.ContainsKey(node.Id)).Select(node => node.Name).Distinct().ToList())
+		{
+			Check(window, context, look, Lay(window, context, look, panel), panel);
+		}
+	}
+
+	/// <summary>A window laid out, checked.</summary>
+	/// <param name="wide">The panel of it that is wide; empty for none.</param>
+	private void Check(CUiWindow window, CUiCheckContext context, CUiLook look, CUiCheckLaid made, string wide)
+	{
 		(CUiTree tree, CUiBox root, CUiLayoutBuilder builder, CUiConditionSet conditions, CGuiWindowType? type) =
 			(made.Tree, made.Root, made.Builder, made.Conditions, made.Type);
 		CUiCheckShape shape = context.Shape;
 		var laid = new CUiLaidWindow(tree, root, builder.Styles, shape.PixelScale);
-		_faces?.Write($"{context.Theme}/{context.Density}/{shape.CanvasWidth:0}x{shape.CanvasHeight:0}/{context.Language}", tree, root, builder.Styles, look, conditions, _inputs.Pictures);
+		if (wide.Length == 0)
+		{
+			_faces?.Write($"{context.Theme}/{context.Density}/{shape.CanvasWidth:0}x{shape.CanvasHeight:0}/{context.Language}", tree, root, builder.Styles, look, conditions, _inputs.Pictures);
+		}
 		CUiHits hits = CUiHits.Build(tree, root, builder.Styles, look, grip: window.Props.Text("grip"));
 		var findings = new List<CUiFinding>();
-		if (type is not null)
+		if (type is not null && wide.Length == 0)
 		{
 			findings.AddRange(CUiCheck.Elements(laid, type.Children.Select(child => child.Name).Where(name => name.Length > 0)
 				.Concat(Set.PutIn.Where(put => put.StartsWith(window.Window + "/", StringComparison.OrdinalIgnoreCase))
@@ -176,7 +190,7 @@ internal sealed class CUiCheckRun
 		}
 		foreach (CUiFinding finding in findings)
 		{
-			_report.Add(Kind(finding.Kind), window.Name, finding.File, finding.Line, finding.Message, finding.IsNote, context);
+			_report.Add(Kind(finding.Kind), window.Name, finding.File, finding.Line, wide.Length == 0 ? finding.Message : $"{finding.Message}, with {wide} made wide", finding.IsNote, context);
 		}
 
 		// Every node in a state at once, as a pointer or a choice has the whole of a row lit.
@@ -196,12 +210,16 @@ internal sealed class CUiCheckRun
 	}
 
 	/// <summary>One window under one look, built and laid out where it stands.</summary>
-	private CUiCheckLaid Lay(CUiWindow window, CUiCheckContext context, CUiLook look)
+	private CUiCheckLaid Lay(CUiWindow window, CUiCheckContext context, CUiLook look, string wide = "")
 	{
 		CUiCheckShape shape = context.Shape;
 		var screen = new CUiRect(0, 0, shape.CanvasWidth, shape.CanvasHeight);
 		CLocalisation? words = _inputs.Words.GetValueOrDefault(context.Language);
 		var conditions = new CUiConditionSet(look, shape.CanvasWidth);
+		if (wide.Length > 0)
+		{
+			conditions.Facts["wide"] = wide;
+		}
 		void Problem(string message) => _report.Add("report", window.Name, "", 0, message, false, context);
 
 		CGuiWindowType? type = _inputs.Gui is null ? null : CUiElementCheck.TypeOf(_inputs.Gui, window);
@@ -215,6 +233,7 @@ internal sealed class CUiCheckRun
 		CUiLayoutBuilder? builder = null;
 		builder = new CUiLayoutBuilder(new CUiStyleSheet(look), conditions)
 		{
+			Wide = CUiWide.Find(tree.Nodes.Where(CUiWide.Widens), wide) is { } panel ? new CUiWide(panel) { Covers = true } : null,
 			Pictures = _inputs.Pictures,
 			Anchors = anchors,
 			Words = node =>

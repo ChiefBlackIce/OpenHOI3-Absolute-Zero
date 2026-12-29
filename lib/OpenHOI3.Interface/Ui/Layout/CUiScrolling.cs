@@ -69,6 +69,9 @@ public sealed class CUiScrolling
 		}
 	}
 
+	/// <summary>Put so far down at once, as far as there is room.</summary>
+	public void Stand(double down) => At = Aim = Math.Clamp(down, 0, Room);
+
 	/// <summary>So many seconds later.</summary>
 	public void Step(double seconds)
 	{

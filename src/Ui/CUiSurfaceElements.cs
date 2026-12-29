@@ -189,6 +189,10 @@ public partial class CUiSurface
 	/// <summary>Whether the variant on screen has a node: it and everything it stands in.</summary>
 	private bool IsThere(CUiTreeNode node)
 	{
+		if (_layout.Wide?.Hides(node) == true)
+		{
+			return false;                                   // under a panel made wide
+		}
 		for (CUiTreeNode? at = node; at is not null; at = at.Parent)
 		{
 			if (!at.IsPlacedNow(_conditions))

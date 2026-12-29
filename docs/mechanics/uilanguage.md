@@ -982,6 +982,36 @@ would stand at a value the screen marks on the bar (`CGuiScrollbar.Mark`: lend-l
 by the parts as they are drawn. The track, its fill and the thumb are lit with the pointer anywhere on the bar, an end key by itself; all
 of it is `disabled` while its screen has it locked or greyed, and so is the element, for whatever asks its state (a padlock beside it).
 
+### 10.4 A panel made as large as the page
+
+A part of a page that shows a few rows of many can be made as large as the page and put back, by one key in its head:
+
+    stack = { width = fill height = fill wide_area = yes
+        ...
+        column = { name = "dip_nations" widens = panel_widens wide_style = wide_ground style = section
+            key = { style = key_widen press = { widen = "dip_nations" } tooltip = "OPENHOI_WIDEN" }
+            list = { name = "country_listbox" scroll = glide rail = rail when = { fact = { wide = dip_nations } across = 3 } }
+        }
+    }
+
+| written on | | |
+| --- | --- | --- |
+| a container, or a `use` of a template of one | `widens` | it can be made wide: an animation of the kind `grow` (section 14), written out or by its name, or `yes` for one that is there at once. It needs a `name` |
+| | `wide_style` | the plate laid under it from the press until it is back in its place, over what it covers: a part whose own ground is seen through needs one |
+| a container round it | `wide_area` | the room it takes, less that container's pad. Where nothing round it says so, the window's own |
+| a `press` | `widen = "<name>"` | makes that panel wide, or puts it back where it is; `widen = none` puts back whichever is |
+| a `when`, a binding | the fact `wide` | the name of the panel that is wide, from the press until it is sent back; `none` while none is. **What stands in the panel is laid out for the room by it**: more columns, a list's `across`, parts beside one another. The rows of its lists hear it as any fact, and are laid out again by their new width |
+
+- **One at a time in a window**: another one's press puts the first back at once.
+- **Escape puts it back and does nothing else**, before the button of the page that has that key shuts the page: the next one does. What stands over the page - a dialog, a
+  search box being typed in - has it first, as ever. A page that is shut opens with every panel in its place.
+- **What the player had is kept both ways**: the tab, the filter, the choice and the sorting, which are its screen's and not asked; a list's place by the row at its top, in however many columns; and back in its place a list
+  or a `scroll` stands to the unit where it stood, unless it was scrolled in the wide panel, and then at the row it was scrolled to.
+- **What it costs** [engine]. As it is pressed the window is laid out once, the panel in all of its room and the page under it as it stood, its place kept free (`CUiWide`, `CUiLayoutBuilder.PlaceWide`). On its way the panel is moved by one
+  position and cut by one size a frame (`CUiWidePane`), its plate alone drawn again: nothing is laid out, and nothing in it is taken out of the renderer's tree. Arrived, **the rest of the area is not laid out, not drawn and not looked at**:
+  what its screen writes there meanwhile is taken as it is seen again. Sent back, the window is laid out once and the plate closes on its place.
+- **It is not for** a part that holds the panel's neighbours too, nor for one inside a `view` or a `lean` group; a window with a surface of its own (11.2) in a panel is a part of it as any other.
+
 ## 11. A declared window and the original's names
 
     window = {
@@ -1578,6 +1608,7 @@ globals. Here a fact belongs to **the screen it is published under** and dies wi
 - a screen's code publishes what it already knows (`CCountryView.ChosenCountry` becomes the fact `chosen_country` of
   the diplomacy and the intelligence screens) - a line in the screen, and a row in the reference;
 - a controller publishes its own (`ui.SetFact("market", key)`);
+- the engine publishes one of its own: `wide`, the panel that is made as large as the page (10.4);
 - an action publishes one (`press = { set = { tab = goals } }`), which is all a set of tabs needs: three keys set a
   fact, three blocks have `when = { fact = { tab = goals } }`.
 
@@ -1598,6 +1629,7 @@ A `key`'s `press`, and any node's `on_press`, is one of the registry's actions [
 | `close = yes` | shuts the window, as its own close does: by its screen, where that says how (`CGuiWindow.CloseAsked`: the order of battle, the lists of better types, the filter of traits, whose files have no such key), else by its own way out |
 | `sound = @sound.x` | plays it |
 | `deck = front`, `back`, `out`, `in`, `close` | puts the window at the front of its deck or at its back, takes it out to stand beside it, puts it in again, or asks whether the whole deck is to close (11.8) |
+| `widen = "<panel>"`, `widen = none` | makes a panel of the window as large as the page, or puts it back (10.4) |
 
 Several may stand in one `press = { ... }` block and run in the order written. One that would read the game
 (`press`, `open_screen`, `toggle_screen`, `toggle_page`, `act`) is kept while the interface is held and done as it is
@@ -1638,6 +1670,7 @@ The kinds [engine], each with `time`, `ease` and `delay`, or `as = @motion.<name
 | `flash` | a colour laid over and let go; on a node's own, over its words |
 | `shade` | darkened, by how much `from` and `to` |
 | `shut` | closed onto a line across it - squeezed about the level of `about`, a node's name or a state (the option `chosen`) - the line, `width` high in `colour` with a `glow` of `light` round it, drawn as high however far the window is squeezed. With `to_point`, a share of its time, it is shut in the rest of it and in that last share the line draws together to a point in its middle, as the picture of a tube switched off |
+| `grow` | a panel's own (`widens`, 10.4): from its place to the room it takes, and back |
 | `sequence`, `together` | others, one after another or at once |
 
 **A figure or a text that changes** has a fourth kind of its own, 14.1.

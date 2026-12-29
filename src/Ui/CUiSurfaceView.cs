@@ -55,7 +55,7 @@ public partial class CUiSurface
 		}
 	}
 
-	private bool IsKept(Node holder) => _kept.Values.Any(pane => pane.Hold?.Content == holder) || _keptLeans.Values.Any(pane => pane.Content == holder);
+	private bool IsKept(Node holder) => _panes.Values.Any(pane => pane.Content == holder) || _kept.Values.Any(pane => pane.Hold?.Content == holder) || _keptLeans.Values.Any(pane => pane.Content == holder);
 
 	/// <summary>Whatever view the window no longer has, its elements placed elsewhere by now, let go.</summary>
 	private void LetGoViews()

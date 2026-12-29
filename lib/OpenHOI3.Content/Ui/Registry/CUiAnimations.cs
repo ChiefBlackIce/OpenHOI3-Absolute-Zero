@@ -80,6 +80,8 @@ public static class CUiAnimations
 			CUiKeys.Number("from", 0, 1), CUiKeys.Number("to", 0, 1), OfLayer,
 		})) { Doc = "a node's opacity, or a layer's, between two and back each `time`, looping; run by the renderer, nothing drawn again" },
 		new CUiVariant("flash", new CUiSchema("flash", new[] { CUiKeys.Colour("colour") })) { Doc = "a colour laid over and let go" },
+		new CUiVariant("grow", new CUiSchema("grow", System.Array.Empty<CUiKey>()))
+			{ Capability = "widens", Doc = "a panel's own way from its place to the room it takes as it is made wide (`widens`), and back" },
 		new CUiVariant("sequence", new CUiSchema("sequence", System.Array.Empty<CUiKey>()))
 			{ Doc = "others, one after another" },
 		new CUiVariant("together", new CUiSchema("together", System.Array.Empty<CUiKey>()))

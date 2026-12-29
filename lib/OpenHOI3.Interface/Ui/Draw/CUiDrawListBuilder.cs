@@ -113,6 +113,15 @@ public sealed class CUiDrawListBuilder
 	/// <summary>Whether a node laid out is not to be seen: an element its screen hides whose place is kept (<c>keeps_room</c>).</summary>
 	public Func<CUiTreeNode, bool>? Unseen { get; init; }
 
+	/// <summary>How large a panel that <c>widens</c> is drawn on its way (section 10.4), from the corner it is laid out at; null for one that is not on it.</summary>
+	public Func<int, (double W, double H)?>? Growing { get; set; }
+
+	/// <summary>The plate under such a panel while it is off its place; null while it is in it.</summary>
+	public Func<int, CUiComputedStyle?>? Under { get; set; }
+
+	/// <summary>How far past a panel at rest what stands in it may still be drawn: anywhere.</summary>
+	private const double Uncut = 4000;
+
 	public CUiDrawList Build()
 	{
 		var list = new CUiDrawList();
@@ -187,6 +196,13 @@ public sealed class CUiDrawListBuilder
 		bool moving = Moving?.Invoke(id) == true && !style.MovingSnapped;
 		CUiAnimFrame? play = Motion?.Invoke(id);
 		CUiRect rect = moving ? box.Exact : box.Rect;
+		bool widens = CUiWide.Widens(node);
+		bool growing = false;
+		if (widens && Growing?.Invoke(id) is { } size)
+		{
+			rect = rect with { W = size.W, H = size.H };
+			growing = true;
+		}
 		double alpha = inherited * style.Opacity * (box == _root ? Fade : 1) * (play?.Opacity ?? 1);
 		CUiChangeFrame? change = Changes?.Invoke(id);
 		double turn = CUiBindingEval.Turn(node, node.EffectiveProps(Conditions), Sources, _look) + (play?.Turn ?? 0);
@@ -218,6 +234,18 @@ public sealed class CUiDrawListBuilder
 			before.Add(new CUiDrawGroup(id, true, effect) { Opacity = alpha, Lean = CUiLean.Of(node, box.Rect, _look) });
 			passed = 1;
 		}
+		// A panel that can be made wide stands on a plate of the surface's own, which goes before the elements of the page under it.
+		if (widens)
+		{
+			before.Add(new CUiDrawGroup(id, true, "wide"));
+			if (Under?.Invoke(id) is { } plate)
+			{
+				foreach (CUiComputedLayer layer in plate.Layers)
+				{
+					Layer(before, id, layer, rect, plate.Shape, passed * layer.Alpha);
+				}
+			}
+		}
 		double sweep = node.Kind.Name == "rule" && node.Props.Get("sweep")?.IsTrue == true ? Sweep?.Invoke(id) ?? 1 : 1;
 		if (node.Kind.Name == "rule")
 		{
@@ -230,7 +258,7 @@ public sealed class CUiDrawListBuilder
 		// A scrollbar's style is its track's, drawn by the bar itself between its keys and as thick as it says (section 10.3).
 		foreach (CUiComputedLayer layer in node.Kind.Name == "scrollbar" ? Array.Empty<CUiComputedLayer>() : style.Layers)
 		{
-			CUiRect at = layer.Snap == EUiSnap.None ? box.Exact : rect;
+			CUiRect at = layer.Snap == EUiSnap.None && !growing ? box.Exact : rect;
 			CUiComputedLayer shown = change?.Flash is { } flash && change.FlashOf.Equals(layer.Name, StringComparison.OrdinalIgnoreCase)
 				? layer with { Colour = CUiRgba.Mix(layer.Colour, flash, change.FlashStrength) } : layer;
 			if (play is not null && play.SweepOf.Length > 0 && play.SweepOf.Equals(layer.Name, StringComparison.OrdinalIgnoreCase))
@@ -267,6 +295,10 @@ public sealed class CUiDrawListBuilder
 		{
 			before.Add(new CUiDrawClip(id, false, rect));
 		}
+		if (widens)
+		{
+			before.Add(new CUiDrawClip(id, true, growing ? rect : rect.Inflate(Uncut)));
+		}
 		if ((box.ClipX || box.ClipY) && box != _root)
 		{
 			bool shape = node.Props.Get("clip")?.Text == "shape" && !style.Shape.IsRectangle;
@@ -286,6 +318,11 @@ public sealed class CUiDrawListBuilder
 				after.Add(new CUiDrawTransform(id, false));
 			}
 			after.Add(new CUiDrawClip(id, false, rect));
+		}
+		if (widens)
+		{
+			after.Add(new CUiDrawClip(id, false, rect));
+			after.Add(new CUiDrawGroup(id, false, "wide"));
 		}
 		if (effect.Length > 0)
 		{

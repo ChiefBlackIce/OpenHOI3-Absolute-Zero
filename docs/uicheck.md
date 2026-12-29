@@ -80,6 +80,9 @@ canvas. **A unit in pixels** - the stretch times the scale - is what layout roun
 (`least_text`, 11 where a theme gives none) and the least hit (`least_hit`, 16) are judged in - the least hit at the
 interface scale, since who asks for half the interface asks for half its keys.
 
+**A window with a panel that `widens`** (`uilanguage.md`, section 10.4) is opened once more for each of them with that panel made
+wide, and what is found there ends *with `<panel>` made wide*.
+
 **Where a window stands**: its `place` (`uilanguage.md`, section 11.3) measured on the canvas; where it gives none, where
 its `.gui` declaration puts it - its position from its orientation's point on the canvas, for a window at the top level of
 the files; at the corner, for one inside another. **The anchors** are `screen` and `host`, and stand-ins for what only a

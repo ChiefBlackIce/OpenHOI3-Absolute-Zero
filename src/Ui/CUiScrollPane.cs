@@ -59,6 +59,14 @@ public sealed class CUiScrollPane : IUiScrolled
 		_wanted();
 	}
 
+	/// <summary>Put so far down at once, as far as there is room.</summary>
+	public void StandAt(double down)
+	{
+		Place.Stand(down);
+		Dirty = true;
+		_wanted();
+	}
+
 	/// <summary>It stands elsewhere, or its room is another: its rail follows.</summary>
 	public void Moved()
 	{
