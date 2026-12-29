@@ -99,6 +99,10 @@ public sealed class CShadeGodotWriter
 		{
 			Line($"global uniform float {CShadeGodotShader.WokenForUniform};");
 		}
+		if (Uses("time"))
+		{
+			Line($"global uniform vec2 {CShadeGodotShader.ClockUniform};");
+		}
 		WriteInstance();
 		Line("varying vec4 ui_fade;");
 		WriteHelpers(readsPicture);
@@ -516,7 +520,7 @@ public sealed class CShadeGodotWriter
 				return name.Name switch
 				{
 					"uv" or "at" or "edge" or "base" or "screen_uv" => "ui_" + name.Name,
-					"time" => "TIME",
+					"time" => $"(TIME * {CShadeGodotShader.ClockUniform}.x + {CShadeGodotShader.ClockUniform}.y)",
 					"flash" => CShadeGodotShader.FlashUniform,
 					"lit_for" => CShadeGodotShader.LitForUniform,
 					"woken_for" => CShadeGodotShader.WokenForUniform,

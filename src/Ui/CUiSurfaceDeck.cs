@@ -177,7 +177,8 @@ public partial class CUiSurface
 		CUiWindowPlace.Unkept(_declared.Props.Get("place")?.Block, Look, _anchors, Host, (Placed.W, Placed.H));
 
 	private CUiMotionSpec Moves =>
-		(_declared.Props.Get("deck")?.Block?.Get("move") ?? _declared.Props.Get("move")) is { } written ? Look.MotionOf(written) : CUiMotionSpec.Instant with { Approach = 9 };
+		(_declared.Props.Get("deck")?.Block?.Get("move") ?? _declared.Props.Get("move")) is { } written ? Look.MotionOf(written)
+			: Look.Still ? CUiMotionSpec.Instant : CUiMotionSpec.Instant with { Approach = 9 };
 
 	private CUiAnimationPlay.Spec? DeckAnimation(string key) =>
 		CUiAnimationPlay.Read(_declared.Props.Get("deck")?.Block?.Get(key), Look);

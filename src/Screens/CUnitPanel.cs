@@ -255,7 +255,7 @@ public partial class CUnitPanel : Control
 		_slide?.Kill();
 		_slide = null;
 		// A mod's motion for the panel: it slides to its new place while it is up, rather than jumping (frontendlook.md, s. 8).
-		if (_window is { HasMotion: true } && _window.IsVisibleInTree() && Math.Abs(_window.Position.X - x) > 0.5f)
+		if (CInterfaceMotion.Animations && _window is { HasMotion: true } && _window.IsVisibleInTree() && Math.Abs(_window.Position.X - x) > 0.5f)
 		{
 			_slide = CWindowMotion.Unheld(CreateTween());
 			_slide.TweenProperty(_window, "position:x", x, SlideSeconds).SetTrans(Tween.TransitionType.Cubic)

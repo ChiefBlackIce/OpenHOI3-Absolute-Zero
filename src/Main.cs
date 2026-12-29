@@ -418,6 +418,7 @@ public partial class Main : Control
 		// (docs/mechanics/cursors.md); every screen's files are given them.
 		_cursors = new Gui.CGameCursors(directories, ownSettings.GameCursors);
 		// And how the interface and the camera move, by the same file (gameoptions.md, section 3).
+		Gui.CInterfaceMotion.SetAnimations(ownSettings.InterfaceAnimations);
 		Gui.CInterfaceMotion.Set(ownSettings.InterfaceSway, ownSettings.CameraLean, ownSettings.UnitMotion, ownSettings.BattleEffects, ownSettings.AlliedBattles);
 		AddChild(_cursors);
 		_surfaces = new Map.CMapSurfaceKeeper(this);
@@ -757,12 +758,13 @@ public partial class Main : Control
 		GD.Print(await screen.Work("", Content.Memory.CMemoryReturn.GiveBack));
 		// A mod's title music: the loading's part faded out with the screen, and the drop with the menu's entrance
 		// (frontendlook.md, sections 3 and 5).
-		if (_look.TitleMusic is { } title && _music.IntroPlaying)
+		if (_look.TitleMusic is { } title && _music.IntroPlaying && Gui.CInterfaceMotion.Animations)
 		{
 			await System.Threading.Tasks.Task.WhenAll(_music.EndIntro(), screen.FadeToBlack(title.FadeOut));
 		}
 		// From the drop to the hit the screen stays black, the track's own lead-in heard, and the entrance comes on the hit.
-		if (_music.Drop() && _look.TitleMusic is { } cue && cue.Hit > cue.Drop)
+		// Where nothing of the interface moves there is no entrance to wait for.
+		if (_music.Drop() && _look.TitleMusic is { } cue && cue.Hit > cue.Drop && Gui.CInterfaceMotion.Animations)
 		{
 			ulong until = Time.GetTicksMsec() + (ulong)((cue.Hit - cue.Drop + 1f) * 1000f);
 			while ((_music.TitlePosition ?? cue.Hit) < cue.Hit && Time.GetTicksMsec() < until)

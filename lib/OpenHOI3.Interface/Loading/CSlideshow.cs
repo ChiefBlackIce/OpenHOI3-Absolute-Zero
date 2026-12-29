@@ -62,11 +62,11 @@ public sealed class CSlideshow
 	}
 
 	/// <summary>A slideshow in the order of another, begun at the picture after the one it stopped on.</summary>
-	private CSlideshow(CSlideshow before)
+	private CSlideshow(CSlideshow before, float? fade)
 	{
 		_order = before._order;
 		_hold = before._hold;
-		_fade = before._fade;
+		_fade = Math.Clamp(fade ?? before._fade, 0f, _hold);
 		_step = _order.Length == 0 ? 0 : (before._step + 1) % _order.Length;
 	}
 
@@ -74,7 +74,8 @@ public sealed class CSlideshow
 	/// The next loading screen's slideshow where the mod has it carry on (<c>carry_on</c>): the same order from the picture
 	/// after the one shown now, or coming in, so that each is seen once before any is seen again.
 	/// </summary>
-	public CSlideshow CarriedOn() => new(this);
+	/// <param name="fade">How long its pictures take to come in, where it is another than the last one's: the player may have said meanwhile that none does.</param>
+	public CSlideshow CarriedOn(float? fade = null) => new(this, fade);
 
 	/// <summary>
 	/// An order, taken as a round, with no two pictures of one group beside each other: each picture that follows one of its

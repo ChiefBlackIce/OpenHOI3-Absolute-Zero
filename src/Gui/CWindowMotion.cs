@@ -126,7 +126,7 @@ public sealed class CWindowMotion
 	public void Change()
 	{
 		// Only over what was on screen in the window the frame before: not as it, or the screen holding it, comes up.
-		if (_look.Change is { } change && _window.IsVisibleInTree() && !_moving && Engine.GetProcessFrames() > _seenFrame + 1)
+		if (CInterfaceMotion.Animations && _look.Change is { } change && _window.IsVisibleInTree() && !_moving && Engine.GetProcessFrames() > _seenFrame + 1)
 		{
 			GoOut(change);
 		}
@@ -144,7 +144,7 @@ public sealed class CWindowMotion
 			return;
 		}
 		_shown = _window.Visible;
-		if (_window.MotionHeld)
+		if (_window.MotionHeld || !CInterfaceMotion.Animations)
 		{
 			Stop();
 			return;

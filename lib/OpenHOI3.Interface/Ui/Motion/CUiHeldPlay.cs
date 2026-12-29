@@ -35,5 +35,8 @@ public sealed class CUiHeldPlay
 
 	/// <summary>What it does to the node now, over what else does something to it; that alone where it rests at its beginning.</summary>
 	public CUiAnimFrame? Over(CUiAnimFrame? other, double now, CUiRect place, CUiLook look) =>
-		Clock.At(now) is > 0 and var at ? CUiAnimationPlay.Sample(Spec, at, place, look, over: other) : other;
+		IsPosed(now) ? CUiAnimationPlay.Sample(Spec, Clock.At(now), place, look, over: other) : other;
+
+	/// <summary>Whether it does something to the node now: under way, or at its end - one that takes no time, as soon as it is out.</summary>
+	public bool IsPosed(double now) => Clock.At(now) > 0 || (Clock.Out && Clock.Length <= 0);
 }

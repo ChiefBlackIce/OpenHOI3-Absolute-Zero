@@ -47,7 +47,7 @@ public sealed class CUiValueChange
 
 	public CUiValueChange(CUiProps? change, CUiLook look)
 	{
-		_change = change;
+		_change = look.Still ? null : change;               // what is written stands at once (section 14.2)
 		_look = look;
 		Calm = change?.Get("calm") is { } calm ? look.NumberOf(calm) : DefaultCalm;
 		Number = change?.Get("number") is { } number ? (int)look.NumberOf(number) : 1;

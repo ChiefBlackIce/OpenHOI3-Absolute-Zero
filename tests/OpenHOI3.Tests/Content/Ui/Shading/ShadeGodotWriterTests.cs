@@ -174,13 +174,14 @@ vec4 surface() {
 		Assert.Equal(
 			new[]
 			{
-				"float s_a = TIME + ui_flash + ui_node3.w + ui_node4.x + ui_node4.y + ui_node4.z + ui_node3.z + ui_node3.y;",
+				"float s_a = (TIME * ui_clock.x + ui_clock.y) + ui_flash + ui_node3.w + ui_node4.x + ui_node4.y + ui_node4.z + ui_node3.z + ui_node3.y;",
 				"float s_b = ui_fn_hash1(s_a) + ui_fn_hash2(ui_uv) + ui_fn_noise(ui_at);",
 				"vec4 s_c = ui_fn_read(ui_picture, ui_node1, ui_uv) + ui_fn_read_blurred(ui_picture, ui_node1, ui_uv, 2.0) + vec4((vec2(1.0) / vec2(textureSize(ui_picture, 0)) / ui_node1.zw), 0.0, 0.0) + ui_node2;",
 				"return s_c + texture(ui_screen, ui_screen_uv) + ui_fn_screen_blurred(ui_screen_uv, 3.0) + vec4(s_b);",
 			},
 			Body(shader).Skip(1).Take(4));
 		Assert.Contains("global uniform float ui_flash;\n", shader.Code);
+		Assert.Contains("global uniform vec2 ui_clock;\n", shader.Code);
 		Assert.Contains("uniform sampler2D ui_screen : hint_screen_texture, filter_linear_mipmap;\n", shader.Code);
 		Assert.Contains("uniform sampler2D ui_picture : hint_default_white, filter_linear_mipmap, repeat_disable;\n", shader.Code);
 		Assert.Contains("\tvec2 ui_screen_uv = SCREEN_UV;\n", shader.Code);

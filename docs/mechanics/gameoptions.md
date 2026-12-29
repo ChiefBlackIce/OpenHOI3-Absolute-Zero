@@ -345,12 +345,47 @@ in-game menu's picture among them, are no longer what either window shows there.
 `master_volume`, `sound_fx_volume` and `music_volume` - **as they move, before Apply**; Back puts them back. All three are
 greyed where `master_volume` is below nought, which only a file edited by hand can make it [exe].
 
+**Each sound by itself, ours**, an enhanced game's: a part of the tab under the three (`CSoundVolumesRow`, `CSoundVolumesView`), the volumes
+of `sound.md`, section 9, which a page of a mod's windows may set too.
+
+- **A mod's interface files declare it**: the window `openhoi_sound_options`, made as a part of `menu_settings_AUDIO`, with the list
+  `openhoi_sounds_list` and the key `openhoi_sounds_reset_all`; and the two rows the engine fills the list with, `openhoi_sound_group_entry` and
+  `openhoi_sound_entry`, each with `name`, `volume_slider`, `volume_value` and `reset`, the first with `open`, the second with `try`.
+- **And the groups**, in `interface/openhoi/sounds.txt`: `sound_group = { title = <key> sounds = { ... } }`, in their order, of the frontmost
+  layer that has any. `others = yes` takes in every sound no group names; `hidden = yes` leaves its sounds out - those the game never plays.
+  A sound the game has not is passed over, and a group with none is not shown. With no groups the part is not there.
+- **A group's row opens to its sounds'**, all shut at first. Its slider stands at their average, rounded, and moved gives each of them its
+  figure. A sound's words are `OPENHOI_WIN_SOUND_` and its name in capitals, or its name where there is no such text.
+- **Heard as a slider moves**, one that is playing too. `try` plays a sound and stops it while it plays; where nothing is heard - its volume, the
+  effects' or the master at nought - the window is told `silent = yes`. A sound tried is stopped as the options are shut.
+- **Leaving without Apply puts them back**, by whatever way; until then they are kept shortly after each change, as from the page.
+
 ### Controls
 
 `scrollspeed_slider` and `zoomspeed_slider`: 0 to 100 [mod: settings.gui], into `scroll_speed` and `zoom_speed` **at
 Apply**, held there to **at least 5 and 1** [exe]. `legacy_camera_checkbox` into `use_legacy_camera` at Apply - and
 **never set from the settings**: it starts unticked as its file leaves it, so Apply without ticking it turns the legacy
 camera off, and the file then says so [exe].
+
+### Accessibility
+
+**A fifth tab, ours**, in any game whose mod declares it - asked for by the user: "We need an accessibility tab to the settings, and move
+all the appropriate options there. We also need an option there to disable all UI animations. Oh and battle effects."
+
+- **A mod's interface files declare two windows** (`CAccessibilityTab`): `openhoi_accessibility_tab`, with the tab's key
+  `openhoi_settings_tab_accessibility`, and `openhoi_accessibility_options`, shown in the place of the other tabs' windows. The engine
+  makes both as parts of the options' window, the main menu's and the game's. With either missing there are the original's four tabs.
+- **Any row of the engine's own may stand in it**: the interface's scale, the density, the cursors' box, *Legacy map*'s row of the enhanced ones
+  and the rows of how things move, each by the element names it has elsewhere. The engine looks for a row there first and then in the
+  window it is described with above and in section 5; so nothing is there twice, and a mod without the tab has every row where it was. A
+  row's fact (section 5) is told to the tab too.
+- **Whether the interface moves**, the box `openhoi_interface_animations_checkbox`: `interface_animations` in `openhoi_settings.txt`, yes
+  until chosen; what it stops is `uilanguage.md`, section 14.2. **In force as it is pressed**, no restart; leaving without Apply puts it
+  back. The tab is told `animations`, `yes` or `no`, and the sway's slider is off where nothing moves.
+
+BlackICE has there the interface's scale, its density, the map in the original's colours, the cursors, and then the motions: the interface's, the
+sway, the camera's lean, the units' travel, the battles on the map and the allies'. The gamma stays on its Video tab: it is set once, to
+the monitor, not to the eye.
 
 ## 4. What looks wrong and is built so
 

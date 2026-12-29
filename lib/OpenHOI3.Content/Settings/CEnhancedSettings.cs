@@ -75,6 +75,10 @@ namespace OpenHOI3.Content.Settings;
 /// Whether the battles of the player's allies show on the map too, where a mod asks: their markers (combatview.md, section 8)
 /// and their effects (mapbattles.md).
 /// </param>
+/// <param name="InterfaceAnimations">
+/// Whether anything of a mod's interface moves by itself (uilanguage.md, section 14.2): off, a window, a page, a figure and a
+/// picture are where they go at once, and nothing drifts, flickers or swells.
+/// </param>
 /// <param name="SoundVolumes">
 /// How loud the player has set single sound effects, 0 to 99 by the sound's name in <c>interface/sound.sfx</c>, without
 /// case; one at its full volume is not among them, and null where none is set. Set from a page of a mod's windows and
@@ -92,7 +96,7 @@ public sealed record CEnhancedSettings(int PreMonthDays = 0, int TimedMinutes = 
 	bool WikiExplanations = false, CWindowPlace? WikiWindow = null, bool? CompressSaves = null,
 	string WeatherDisplay = CEnhancedSettings.DefaultWeatherDisplay, EEventWindowPlace MessagePopup = EEventWindowPlace.AsFiled, bool LegacyMap = false, float InterfaceSway = 1f,
 	bool CameraLean = true, string UiTheme = "", string UiDensity = "", bool UnitMotion = true,
-	bool BattleEffects = true, bool AlliedBattles = true,
+	bool BattleEffects = true, bool AlliedBattles = true, bool InterfaceAnimations = true,
 	IReadOnlyDictionary<string, int>? SoundVolumes = null, IReadOnlyDictionary<int, string>? ObserverChoices = null)
 {
 	/// <summary>A sound effect's volume where the player has set none: as loud as the game plays it.</summary>

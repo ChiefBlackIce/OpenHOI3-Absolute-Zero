@@ -38,7 +38,7 @@ public sealed class CUiNodeLife
 		}
 		foreach (CUiHeldPlay held in Held ?? Array.Empty<CUiHeldPlay>())
 		{
-			if (held.Clock.At(now) > 0)
+			if (held.IsPosed(now))
 			{
 				return true;
 			}

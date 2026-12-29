@@ -729,6 +729,8 @@ slide on that axis.
 
 ### 8.5 The game's sounds the mod's way
 
+*(The same file's `sound_group`s, how the options list the sounds, are in `gameoptions.md`, section 3, Audio.)*
+
 A mod's `interface/openhoi/sounds.txt` (`CSoundLookReader`; enhanced game alone, frontmost layer's entry for a sound)
 holds `sound = { name = "<sound.sfx name>" pitch = 0.6 once = yes }` blocks:
 

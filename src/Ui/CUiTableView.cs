@@ -312,14 +312,14 @@ public partial class CUiTableView : Control, IUiMoving, IUiTips
 		}
 	}
 
-	private static bool Glide(CUiScrollPane pane, double now)
+	private bool Glide(CUiScrollPane pane, double now)
 	{
 		if (pane.Place.Arrived && !pane.Dirty)
 		{
 			pane.Since = null;
 			return false;
 		}
-		pane.Place.Step(now - (pane.Since ?? now - 1.0 / 60));
+		pane.Place.Step(Look.Still ? double.PositiveInfinity : now - (pane.Since ?? now - 1.0 / 60));
 		bool arrived = pane.Place.Arrived;
 		pane.Since = arrived ? null : now;
 		pane.Dirty = false;

@@ -33,7 +33,7 @@ public partial class CMapView
 	/// </summary>
 	private void FadeModeFrom()
 	{
-		if (!FadesModes || !NewLook || !IsInsideTree())
+		if (!FadesModes || !Gui.CInterfaceMotion.Animations || !NewLook || !IsInsideTree())
 		{
 			return;
 		}
@@ -169,7 +169,7 @@ public partial class CMapView
 	/// </summary>
 	private bool GlideTo(Vector2 to, float? height)
 	{
-		if (!Glides || !NewLook || !IsVisibleInTree() || CameraSettings?.Invoke().Legacy == true)
+		if (!Glides || !Gui.CInterfaceMotion.Animations || !NewLook || !IsVisibleInTree() || CameraSettings?.Invoke().Legacy == true)
 		{
 			return false;
 		}

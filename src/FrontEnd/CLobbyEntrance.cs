@@ -121,6 +121,10 @@ public partial class CLobbyEntrance : Control
 		Visible = _back is null;
 		SetProcess(true);
 		Step(CUiAnimator.Now);
+		if (!Gui.CInterfaceMotion.Animations)
+		{
+			Finish();                                       // there at once, or back
+		}
 	}
 
 	private void FindGroups(CLobbyLook look, IReadOnlyList<Node> holders)

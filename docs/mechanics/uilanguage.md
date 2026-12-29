@@ -514,7 +514,7 @@ token is merged key by key, so compact may change `body`'s size and keep its typ
 **Theme and density are two instances of one mechanism, an axis** [engine] (`CUiAxes`, 21.1): a name; a set of
 named *contexts*, each a block of token overrides (and, for a theme, a parent); a default; a place in the order of
 resolution; a key in the player's settings; and a `when` condition of its name. The engine resolves "one context for
-each axis" and nothing in it knows that there are two. A third axis - larger text, less motion (section 14), a
+each axis" and nothing in it knows that there are two. A third axis - larger text, a
 palette for colour-blind players - is a registry entry with those six things and no new machinery.
 
 *For the mod, not a rule of the engine*: the published guidance on density is to keep sizes on a step of 4 units and
@@ -1674,9 +1674,7 @@ at given times, by its definition in the CSS easing specification where that has
 *For the mod*: a published scale of durations and curves (Material's sixteen durations from 50 to 1000 ms and its
 handful of curves) is a tested place to start `motion` tokens from, in place of figures chosen one at a time.
 
-**Less motion** is a player's wish some have: every time nought, flashes kept, nothing sliding. It is an axis of the
-same kind as larger text (section 8.3) and is listed with it as later (section 24): `motion` tokens overridden by a
-context, no new machinery. *Also later, by section 21*: a switch of density moving each node from its old rectangle
+**Less motion** is a player's wish some have: section 14.2. *Also later, by section 21*: a switch of density moving each node from its old rectangle
 to its new one where section 18 cross-fades - cheap, because every rectangle is kept.
 
 **The original's `window_motion`** (`frontendlook.md`, section 8) is not applied to a declared window; one given both
@@ -1796,6 +1794,39 @@ the direction, the restart rule and `calm` are the engine's, shared by every kin
 **Tested** (`tests/.../Interface/Ui`): the number and the direction of the screens' real forms of figure, with
 escapes, separators, signs, `k` and `M`, written as fixtures in the files' syntax; each kind's output at given times;
 the restart and `calm`; a `count` ending on the screen's text to the character.
+
+### 14.2 Nothing moves
+
+Asked for by the user: "We also need an option there to disable all UI animations." The player's `interface_animations = no` in
+`openhoi_settings.txt`, set by a box a mod declares (`gameoptions.md`, section 3, *Accessibility*), in force as it is pressed.
+**One switch every declared motion asks**: the look (`CUiLook.Still`), resolved so for every window, its grounds with it, as another
+theme is. No window's file says anything of it. Under such a look
+
+- **a time and a delay are nought** - `motion_pace` is nought, a `motion` token and an `approach` no motion - so a state's `transition`,
+  a deck's cards, a window's `move`, a marker's two views are where they go at once;
+- **an animation is at its end as it begins** (`CUiAnimationPlay.Stilled`): `enter` and `leave`, a node's `animate`, a `stagger`'s children
+  and `each_row`'s rows with no wait between them. A window with a `leave` takes no time to go, so whoever waits for it goes on in the same
+  frame. **Its sound is still heard, and what stays at its end stays there.** `wakes = yes` wakes nothing: `woken_for` is long past;
+- **a loop without end is not played; a `pulse`** - which says something: an offer about to lapse, a battle going badly - **stands as bright
+  as it ever gets**, and so does the block after a meter's last;
+- **a `change` is none**: words and figures stand as they are written, a flash, a cursor and what ticks after typed words with them;
+- **the pointer moves nothing**: a `hover` or `held` state's `lift`, `shift`, `scale` and `raise` are passed over; its colours, its lines and
+  its light are had, at once. Any other state's are kept: where a chosen key stands is no motion;
+- **a `scroll`, a list and a `view` go where the wheel sends them at once**; a drag was always so;
+- **the materials' clock stands**: `time` is the renderer's own through a global uniform (`ui_clock`: how fast it goes, and what it stands at),
+  40 seconds in, the same for all; `flash` is nought and `lit_for` long past, since the front end's scene stands too;
+- **an `effect` of guns is not drawn**: it has no moment to stand at.
+
+**What the engine moves outside the language goes by the same switch** (`CInterfaceMotion.Animations`): the main menu's scene - its smoke, its
+fires, its lightning with the thunder, its slow push, its grain -, its entrance and the wait for the title music's beat; the lobby's arrival and its way back; the way to a loading screen, a slideshow's
+fades (one picture simply follows another), a game's opening and the wait before its first event; the sway (`interface_sway` keeps what the player
+chose); the camera sent to a province, a map mode's fade and the map's layers' as the camera rises; an older window motion
+(`frontendlook.md`, section 8); the ring of a selected counter and a selected plan, which stand lit; an animated cursor, on its first picture.
+**What has a choice of its own keeps it**: the unit counters' travel, the camera's lean, the battles on the map. The map under the player's
+own hand - the wheel, the keys, a drag - is as it was, and so is the progress of a load.
+
+Switched with windows up (`CUiSurface.TurnStill`): what was playing is at its end; switched on again, what swells swells and a loop begins.
+*Tested*: `UiStillTests`.
 
 ## 15. Effects, materials and groups
 
@@ -2013,7 +2044,7 @@ with the version that has it:
 | `uv` | `vec2` | where the pixel is in the node's rectangle, nought to one |
 | `at`, `size` | `vec2` | the same in units of the canvas; the node's size in units |
 | `pixel` | `float` | how many units one pixel of the screen is, here: for a line one pixel wide at any scale |
-| `time` | `float` | seconds by the clock on the wall, unheld - never the game's clock or its speed |
+| `time` | `float` | seconds by the clock on the wall, unheld - never the game's clock or its speed; it stands where nothing is to move (14.2) |
 | `seed` | `float` | a number of this node's own, nought to one, the same every frame: so two rows do not shimmer alike |
 | `hover`, `held`, `chosen`, `checked`, `disabled`, `urgent`, `focus`, `open` | `float` | the node's states (9.3), each nought to one **as eased by the style's transition** |
 | `changed` | `float` | one as the node's value changes (14.1), falling to nought over its `change`'s time; negative for `down` |
@@ -2703,8 +2734,9 @@ game's feature and no departure from the original, so it has no entry in `docs/c
     rounding's grid were then decided otherwise than first written: items 33 and 34.)
 26. **`approach`** is the frame-rate-independent easing the first draft called a spring; `spring` is kept for a real
     one, not built (9.3). The standard set of eases whole, with `cubic_bezier` and `steps` (section 14).
-27. **Tokens may name tokens; theme and density are two instances of one axis mechanism** (section 8). Less motion is
-    listed beside larger text as a later axis (with item 5).
+27. **Tokens may name tokens; theme and density are two instances of one axis mechanism** (section 8). ~~Less motion is
+    listed beside larger text as a later axis (with item 5).~~ Built as a switch of the look itself, not an axis: it changes no token
+    and goes with every theme and density (14.2).
 28. **Defined by reference**: colour mixing by CSS's `color-mix(in srgb)`, expressions by `calc()`, a shadow by CSS's
     box shadow, a gradient's angle by CSS's convention, a picture's `fit` by `object-fit` (sections 7 and 9).
 29. **Added**: a patch's `add` (12.2); `figures = tabular` (9.4, 14.1); a `step` on a text's shrink (9.4); a `blend`

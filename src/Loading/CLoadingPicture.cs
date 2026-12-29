@@ -46,6 +46,9 @@ public partial class CLoadingPicture : Control
 
 	private Content.Frontend.CLoadingSlideshowLook? _slideshowLook;
 
+	/// <summary>How long a picture takes to come in: no time where nothing of the interface moves, one picture then simply following the other.</summary>
+	private static float Fade(Content.Frontend.CLoadingSlideshowLook look) => CInterfaceMotion.Animations ? look.Fade : 0f;
+
 	/// <summary>The mod's slideshow (<c>docs/mechanics/frontendlook.md</c>, section 2); null where none is shown.</summary>
 	private CSlideshow? _slideshow;
 	private string[] _slides = Array.Empty<string>();
@@ -197,8 +200,8 @@ public partial class CLoadingPicture : Control
 			{
 				// Its groups' names are reported once, by the program's first loading screen.
 				_slideshow = look.CarryOn && _lastShow is { } last && last.Slides.SequenceEqual(_slides)
-					? last.Show.CarriedOn()
-					: new CSlideshow(_slides.Length, look.Hold, look.Fade, look.Shuffled, Random.Shared.Next, _lastSlide,
+					? last.Show.CarriedOn(Fade(look))
+					: new CSlideshow(_slides.Length, look.Hold, Fade(look), look.Shuffled, Random.Shared.Next, _lastSlide,
 						look.Groups.Count == 0 ? null : look.GroupsOf(_slides, _lastShow is null ? CDiagnostics.Problem : null));
 				_lastShow = (_slides, _slideshow);
 				// The first picture at once, the screen being up from the first frame; the rest decoded ahead on threads.

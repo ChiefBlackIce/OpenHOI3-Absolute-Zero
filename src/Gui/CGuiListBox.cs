@@ -491,7 +491,7 @@ public partial class CGuiListBox : CGuiObject, Ui.IUiScrolled
 		{
 			// A list made again within the frame is held where it was until it is full; it is kept in its length now.
 			_aim = Math.Clamp(_aim, 0f, GlideMost);
-			_offset = Math.Abs(_aim - _offset) < 0.5f ? _aim : _offset + (_aim - _offset) * Math.Min(1f, (float)delta * 14f);
+			_offset = Math.Abs(_aim - _offset) < 0.5f || !CInterfaceMotion.Animations ? _aim : _offset + (_aim - _offset) * Math.Min(1f, (float)delta * 14f);
 			Glide();
 			if (_offset != _aim || _owes)
 			{
@@ -502,7 +502,7 @@ public partial class CGuiListBox : CGuiObject, Ui.IUiScrolled
 		if (_scrolledEntries is not null && !Mathf.IsEqualApprox(ScrolledOffset, _scrollTarget))
 		{
 			float step = (_scrollTarget - ScrolledOffset) * Math.Min(1f, (float)delta * 14f);
-			ScrolledOffset = Math.Abs(_scrollTarget - ScrolledOffset) < 0.5f ? _scrollTarget : ScrolledOffset + step;
+			ScrolledOffset = Math.Abs(_scrollTarget - ScrolledOffset) < 0.5f || !CInterfaceMotion.Animations ? _scrollTarget : ScrolledOffset + step;
 			_scrolledEntries.Position = new Vector2(0f, -ScrolledOffset);
 			CullScrolled();
 			Glided?.Invoke();

@@ -138,7 +138,7 @@ public partial class CGuiOverlappingBox : CGuiObject, Ui.IUiScrolled
 	public override void _Process(double delta)
 	{
 		_offset = Mathf.Lerp(_offset, _aim, 1f - Mathf.Exp(-14f * (float)delta));
-		if (Math.Abs(_offset - _aim) < 0.5f)
+		if (Math.Abs(_offset - _aim) < 0.5f || !CInterfaceMotion.Animations)
 		{
 			_offset = _aim;
 			SetProcess(false);

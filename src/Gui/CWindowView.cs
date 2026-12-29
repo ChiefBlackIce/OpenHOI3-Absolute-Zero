@@ -97,7 +97,7 @@ public sealed partial class CWindowView : Control
 		_tween = null;
 		_leftDown = _leftDragging = _dragging = false;
 		CWindowMoveLook? move = shown ? _look.In : _look.Out;
-		if (quietly || move is null || !IsVisibleInTree() && !shown || GetParent() is CanvasItem { } parent && !parent.IsVisibleInTree())
+		if (quietly || !CInterfaceMotion.Animations || move is null || !IsVisibleInTree() && !shown || GetParent() is CanvasItem { } parent && !parent.IsVisibleInTree())
 		{
 			Step(1f, null, shown);
 			Visible = shown;

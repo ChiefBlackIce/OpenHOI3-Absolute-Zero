@@ -588,6 +588,8 @@ public sealed class CUiDrawListBuilder
 				}
 				return;
 			}
+			case "effect" when _look.Still:
+				return;                                     // guns that never stand still (section 14.2)
 			case "effect":
 				// Its own keys over those of the named effect it uses.
 				CUiProps named = _look.Effect(props.Text("use"))?.Props ?? CUiProps.Empty;
@@ -726,7 +728,7 @@ public sealed class CUiDrawListBuilder
 				bool partial = props.Get("partial")?.IsTrue == true;
 				double share = value * count;
 				int whole = partial ? (int)Math.Floor(share + 1e-9) : (int)Math.Floor(share + 0.5);
-				Func<int, double>? heat = props.Get("hot") is not null ? Heat?.Invoke(id, whole, Figure(props.Get("cool"), 0.5)) : null;
+				Func<int, double>? heat = props.Get("hot") is not null && !_look.Still ? Heat?.Invoke(id, whole, Figure(props.Get("cool"), 0.5)) : null;
 				CUiRgba hot = props.Get("hot") is { } glowing ? Colour(glowing).TimesAlpha(alpha) : lit;
 				CUiRgba? glow = props.Get("glow") is { } lightOf ? Colour(lightOf) : null;
 				for (int i = 0; i < count; i++)
@@ -747,7 +749,7 @@ public sealed class CUiDrawListBuilder
 					if (i == whole && props.Get("next") is { } next)
 					{
 						// Swelling by the renderer's group: nothing is drawn again for it.
-						into.Add(new CUiDrawGroup(id, true, "pulse") { Pulse = NextPulse });
+						into.Add(new CUiDrawGroup(id, true, "pulse") { Pulse = _look.Still ? NextPulse.Stilled : NextPulse });
 						into.Add(new CUiDrawPolygon(id, outline, Colour(next).TimesAlpha(alpha)));
 						into.Add(new CUiDrawGroup(id, false, "pulse"));
 					}

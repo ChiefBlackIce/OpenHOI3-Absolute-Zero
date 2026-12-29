@@ -26,6 +26,12 @@ public sealed class CShadeGodotShader
 	/// <summary>The global uniform of how long ago an animation last woke the materials, added with them.</summary>
 	public const string WokenForUniform = "ui_woken_for";
 
+	/// <summary>
+	/// The global uniform of the clock a material reads as <c>time</c>, added with them: how fast it goes, and what it stands at
+	/// where it does not go at all (<c>docs/mechanics/uilanguage.md</c>, section 14.2).
+	/// </summary>
+	public const string ClockUniform = "ui_clock";
+
 	/// <summary>The prefix of the per-instance uniforms, numbered from nought.</summary>
 	public const string InstancePrefix = "ui_node";
 

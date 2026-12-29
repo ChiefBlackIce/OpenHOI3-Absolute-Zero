@@ -70,6 +70,25 @@ public static class CUiShadeCompiler
 		RenderingServer.GlobalShaderParameterAdd(CShadeGodotShader.FlashUniform, RenderingServer.GlobalShaderParameterType.Float, 0f);
 		RenderingServer.GlobalShaderParameterAdd(CShadeGodotShader.LitForUniform, RenderingServer.GlobalShaderParameterType.Float, NoScene);
 		RenderingServer.GlobalShaderParameterAdd(CShadeGodotShader.WokenForUniform, RenderingServer.GlobalShaderParameterType.Float, NoScene);
+		RenderingServer.GlobalShaderParameterAdd(CShadeGodotShader.ClockUniform, RenderingServer.GlobalShaderParameterType.Vec2, Clock);
+	}
+
+	/// <summary>
+	/// The clock every material reads as <c>time</c>: the renderer's own as it goes, or - where nothing is to move
+	/// (<c>docs/mechanics/uilanguage.md</c>, section 14.2) - standing at one moment, the same for all.
+	/// </summary>
+	private static Vector2 Clock => Gui.CInterfaceMotion.Animations ? new Vector2(1f, 0f) : new Vector2(0f, StandsAt);
+
+	/// <summary>The moment it stands at, in seconds: one at which what comes and goes with the time is there to be seen. Ours.</summary>
+	private const float StandsAt = 40f;
+
+	/// <summary>The player has said whether anything moves: the materials' clock goes, or stands, from this frame on.</summary>
+	public static void TellClock()
+	{
+		if (_flashAdded)
+		{
+			RenderingServer.GlobalShaderParameterSet(CShadeGodotShader.ClockUniform, Clock);
+		}
 	}
 
 	/// <summary>How long the scene has been lit where there is none: past anything a shader does as it comes on.</summary>
@@ -95,7 +114,7 @@ public static class CUiShadeCompiler
 	/// </summary>
 	public static void Wake()
 	{
-		if (!_flashAdded)
+		if (!_flashAdded || !Gui.CInterfaceMotion.Animations)
 		{
 			return;
 		}
@@ -109,7 +128,7 @@ public static class CUiShadeCompiler
 	private static void TellWaking()
 	{
 		double since = CUiAnimator.Now - _wokenAt;
-		if (since > WakingTold)
+		if (since > WakingTold || !Gui.CInterfaceMotion.Animations)
 		{
 			RenderingServer.FramePreDraw -= TellWaking;
 			_wokenAt = -1;

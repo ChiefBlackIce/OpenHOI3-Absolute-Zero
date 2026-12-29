@@ -310,7 +310,14 @@ public sealed class CUiCanvasPainter
 			RenderingServer.CanvasItemSetTransform(rid, item.Transform is { } transform ? Transform(transform) : Transform2D.Identity);
 			if (item.Effect?.Pulse is { } pulse)
 			{
-				_pulses[rid] = pulse;
+				if (pulse.Moves)
+				{
+					_pulses[rid] = pulse;
+				}
+				else
+				{
+					_pulses.Remove(rid);                    // it stands lit: nothing to do each frame
+				}
 				RenderingServer.CanvasItemSetModulate(rid, new Color(1f, 1f, 1f, (float)pulse.At(CUiAnimator.Now)));
 				return;
 			}

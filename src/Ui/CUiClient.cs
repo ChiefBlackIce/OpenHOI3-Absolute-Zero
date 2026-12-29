@@ -48,7 +48,7 @@ public sealed class CUiClient
 		Faces = new CUiTypefaces(context.Fonts, directories);
 		Measure = new CUiGodotMeasure(Faces);
 		Pictures = new CUiGodotPictures(context.Sprites, context.Textures, sprite => Set.Masks.Contains(sprite));
-		Look = CUiLook.Resolve(set, _chosen, _canvasWidth);
+		Look = CUiLook.Resolve(set, _chosen, _canvasWidth, still: Still);
 		Materials = new CUiMaterialBank(() => Set, () => Look, directories, Pictures);
 	}
 
@@ -93,6 +93,7 @@ public sealed class CUiClient
 		{
 			Choose(own.UiTheme, own.UiDensity);
 		}
+		TakeMotion();
 	}
 
 	/// <summary>Whether the inspector and the watch on the files are this client's: the game's own, not the loading screen's.</summary>
@@ -459,10 +460,22 @@ public sealed class CUiClient
 		Restyle();
 	}
 
+	/// <summary>Whether the player wants nothing to move (section 14.2).</summary>
+	private static bool Still => !CInterfaceMotion.Animations;
+
+	/// <summary>The player has said whether anything moves: every surface taken under the look so, where that is another than now.</summary>
+	public void TakeMotion()
+	{
+		if (Look.Still != Still)
+		{
+			Restyle();
+		}
+	}
+
 	private void Restyle()
 	{
 		var clock = System.Diagnostics.Stopwatch.StartNew();
-		Look = CUiLook.Resolve(Set, _chosen, _canvasWidth, nation: _nation);
+		Look = CUiLook.Resolve(Set, _chosen, _canvasWidth, nation: _nation, still: Still);
 		Materials.TakeLook();
 		ForgetLook();
 		int seen = 0;
@@ -491,7 +504,7 @@ public sealed class CUiClient
 		_notBuilt.Clear();
 		Materials.Forget();
 		Pictures.Forget();
-		Look = CUiLook.Resolve(Set, _chosen, _canvasWidth, nation: _nation);
+		Look = CUiLook.Resolve(Set, _chosen, _canvasWidth, nation: _nation, still: Still);
 		ForgetLook();
 		int kept = 0;
 		foreach (CUiSurface surface in _surfaces.ToList())

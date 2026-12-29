@@ -276,6 +276,13 @@ public sealed partial class CGameOptionsWindow : Control
 	private CGuiWindow? _video;
 	private CGuiWindow? _audio;
 	private CGuiWindow? _controls;
+
+	/// <summary>The fifth tab, ours, where a mod declares it (<see cref="CAccessibilityTab"/>).</summary>
+	private CGuiWindow? _accessibility;
+
+	/// <summary>The volumes of single sounds on the Audio tab, where a mod declares them (<see cref="CSoundVolumesRow"/>).</summary>
+	private CSoundVolumesView? _soundVolumes;
+
 	private (float Master, float Effect, float Music) _savedVolumes;
 	private CConfirmDialog? _dialog;
 
@@ -342,9 +349,14 @@ public sealed partial class CGameOptionsWindow : Control
 		_video = _window.FindWindow("menu_settings_VIDEO");
 		_audio = _window.FindWindow("menu_settings_AUDIO");
 		_controls = _window.FindWindow("menu_settings_CONTROLS");
-		// The interface's sway and the camera's lean stand on the Controls tab, or on the Video tab where a mod's declaration of
-		// that one has a place for their window (gameoptions.md, section 3).
-		if ((_video?.PutsIn(CMotionRow.WindowName) == true ? _video : _controls) is { } motion)
+		CGuiButton? accessibilityTab = AddAccessibilityTab(_window);
+		// The interface's sway and the camera's lean stand on the Accessibility tab, where a mod has them there; on the Controls
+		// tab, or on the Video tab where a mod's declaration of that one has a place for their window (gameoptions.md, section 3).
+		if (_accessibility?.TryFindElement(CMotionRow.SwaySlider) is not null || _accessibility?.TryFindElement(CMotionRow.LeanBox) is not null)
+		{
+			BindMotionRows(_accessibility);
+		}
+		else if ((_video?.PutsIn(CMotionRow.WindowName) == true ? _video : _controls) is { } motion)
 		{
 			AddMotionRows(motion);
 		}
@@ -360,6 +372,11 @@ public sealed partial class CGameOptionsWindow : Control
 			CGuiButton? button = _window.FindButton(tabs[i]);
 			_tabButtons.Add((button, shows));
 			Bind(button, () => ShowTab(shows));
+		}
+		if (accessibilityTab is not null)
+		{
+			_tabButtons.Add((accessibilityTab, _accessibility));
+			Bind(accessibilityTab, () => ShowTab(_accessibility));
 		}
 		_current = _video;
 
@@ -410,9 +427,53 @@ public sealed partial class CGameOptionsWindow : Control
 					volume.Moved += _ => _setSettings(WithVolumes(_settings(), Volumes()));
 				}
 			}
+			_soundVolumes = EnhancedPath is null ? null : CSoundVolumesView.Make(_context, _audio);
 		}
 		_window.Visible = false;
 	}
+
+	/// <summary>
+	/// The fifth tab and its key (<see cref="CAccessibilityTab"/>), where a mod's interface files declare both; the box for the
+	/// interface's motion, in force as it is pressed, so that the player sees what it does; leaving without Apply puts it back.
+	/// Answers the key.
+	/// </summary>
+	private CGuiButton? AddAccessibilityTab(CGuiWindow options)
+	{
+		if (_context.Types.FindWindow(CAccessibilityTab.WindowName) is null || _context.Types.FindWindow(CAccessibilityTab.TabWindowName) is null
+			|| CGuiWindow.Create(_context, CAccessibilityTab.TabWindowName) is not { } key || CGuiWindow.Create(_context, CAccessibilityTab.WindowName) is not { } tab)
+		{
+			return null;
+		}
+		options.AddChild(key);
+		options.AddChild(tab);
+		_accessibility = tab;
+		_animationsBox = tab.TryFindButton(CAccessibilityTab.AnimationsBox);
+		if (_animationsBox is { } box)
+		{
+			Bind(box, () => TakeAnimations(box.Checked));
+		}
+		return key.FindButton(CAccessibilityTab.TabButton);
+	}
+
+	/// <summary>The box for whether the interface moves, and what the file held at the last opening.</summary>
+	private CGuiButton? _animationsBox;
+
+	private bool _storedAnimations = CInterfaceMotion.Animations;
+
+	/// <summary>Whether the interface moves, in force now: everything drawn taken under the look so, the sway's row off where nothing does.</summary>
+	private void TakeAnimations(bool moves)
+	{
+		CInterfaceMotion.SetAnimations(moves);
+		_context.UiLanguage?.TakeMotion();
+		_accessibility?.Publish(CAccessibilityTab.AnimationsFact, moves ? "yes" : "no");
+		if (_swaySlider is not null)
+		{
+			_swaySlider.Locked = !moves;
+		}
+	}
+
+	/// <summary>An element of a row of ours: on the Accessibility tab where the mod has it there, else in the row's own window.</summary>
+	private CGuiObject? Row(CGuiWindow? own, string name) => _accessibility?.TryFindElement(name) ?? own?.TryFindElement(name);
 
 	/// <summary>
 	/// The rows of ours on the Video tab: the window <c>openhoi_video_options</c>, which a mod's interface files declare,
@@ -427,10 +488,12 @@ public sealed partial class CGameOptionsWindow : Control
 		CGuiButton? box = video.TryFindButton(CUiScaleRow.CountersBox);
 		CGuiWindow? row = _context.Types.FindWindow(CUiScaleRow.WindowName) is null ? null
 			: CGuiWindow.Create(_context, CUiScaleRow.WindowName);
+		_cursorsBox = Row(row, CCursorsRow.BoxName) as CGuiButton;
+		_uiScaleSlider = _accessibility?.TryFindScrollbar(CUiScaleRow.SliderName) ?? row?.TryFindScrollbar(CUiScaleRow.SliderName);
+		_uiScaleValue = Row(row, CUiScaleRow.ValueName) as CGuiTextBox;
 		if (row is not null)
 		{
 			video.AddChild(row);
-			_cursorsBox = row.TryFindButton(CCursorsRow.BoxName);
 			// The display: its arrows step round the displays, wrapping.
 			_adapterValue = row.TryFindElement(CAdapterRow.ValueName) as CGuiTextBox;
 			if (_adapterValue is not null)
@@ -438,15 +501,13 @@ public sealed partial class CGameOptionsWindow : Control
 				Bind(row.TryFindButton(CAdapterRow.DecreaseName), () => Step(() => _adapter = CAdapterRow.Step(_adapter, -1, Adapters())));
 				Bind(row.TryFindButton(CAdapterRow.IncreaseName), () => Step(() => _adapter = CAdapterRow.Step(_adapter, 1, Adapters())));
 			}
-			_uiScaleSlider = row.TryFindScrollbar(CUiScaleRow.SliderName);
-			_uiScaleValue = row.TryFindElement(CUiScaleRow.ValueName) as CGuiTextBox;
 		}
-		if (row is null || _uiScaleSlider is null)
+		if (_uiScaleSlider is null)
 		{
 			// No scale declared: its heading and figure, where a file gives them, go, and the box stays.
 			foreach (string name in new[] { CUiScaleRow.LabelName, CUiScaleRow.ValueName })
 			{
-				if (row?.TryFindElement(name) is { } element)
+				if (Row(row, name) is { } element)
 				{
 					element.Visible = false;
 				}
@@ -492,31 +553,31 @@ public sealed partial class CGameOptionsWindow : Control
 		{
 			return;
 		}
-		CGuiWindow row = CGuiWindow.Create(_context, CInterfaceLookRow.WindowName);
-		video.AddChild(row);
+		CGuiWindow own = CGuiWindow.Create(_context, CInterfaceLookRow.WindowName);
+		video.AddChild(own);
 		_themes = CInterfaceLookRow.Themes(language.Set);
 		_densities = CInterfaceLookRow.Densities(language.Set);
-		_themeValue = Row(_themes, CInterfaceLookRow.ThemeLabel, CInterfaceLookRow.ThemeValue, CInterfaceLookRow.ThemePrevious,
+		_themeValue = Choice(_themes, CInterfaceLookRow.ThemeLabel, CInterfaceLookRow.ThemeValue, CInterfaceLookRow.ThemePrevious,
 			CInterfaceLookRow.ThemeNext, by => _theme = CInterfaceLookRow.Step(_themes, _theme, by));
-		_densityValue = Row(_densities, CInterfaceLookRow.DensityLabel, CInterfaceLookRow.DensityValue, CInterfaceLookRow.DensityPrevious,
+		_densityValue = Choice(_densities, CInterfaceLookRow.DensityLabel, CInterfaceLookRow.DensityValue, CInterfaceLookRow.DensityPrevious,
 			CInterfaceLookRow.DensityNext, by => _density = CInterfaceLookRow.Step(_densities, _density, by));
 
-		CGuiTextBox? Row(IReadOnlyList<string> names, string label, string value, string previous, string next, Action<int> step)
+		CGuiTextBox? Choice(IReadOnlyList<string> names, string label, string value, string previous, string next, Action<int> step)
 		{
 			if (names.Count < 2)
 			{
 				foreach (string name in new[] { label, value, previous, next })
 				{
-					if (row.TryFindElement(name) is { } element)
+					if (Row(own, name) is { } element)
 					{
 						element.Visible = false;
 					}
 				}
 				return null;
 			}
-			Bind(row.TryFindButton(previous), () => Step(() => { step(-1); language.Choose(_theme, _density); }));
-			Bind(row.TryFindButton(next), () => Step(() => { step(1); language.Choose(_theme, _density); }));
-			return row.TryFindElement(value) as CGuiTextBox;
+			Bind(Row(own, previous) as CGuiButton, () => Step(() => { step(-1); language.Choose(_theme, _density); }));
+			Bind(Row(own, next) as CGuiButton, () => Step(() => { step(1); language.Choose(_theme, _density); }));
+			return Row(own, value) as CGuiTextBox;
 		}
 	}
 
@@ -541,6 +602,11 @@ public sealed partial class CGameOptionsWindow : Control
 		}
 		CGuiWindow row = CGuiWindow.Create(_context, CMotionRow.WindowName);
 		tab.AddChild(row);
+		BindMotionRows(row);
+	}
+
+	private void BindMotionRows(CGuiWindow row)
+	{
 		_leanBox = row.TryFindButton(CMotionRow.LeanBox);
 		_unitsBox = row.TryFindButton(CMotionRow.UnitsBox);
 		_battlesBox = row.TryFindButton(CMotionRow.BattlesBox);
@@ -587,7 +653,7 @@ public sealed partial class CGameOptionsWindow : Control
 	/// <summary>The sway as the slider stands, and as the file held it at the last opening: what leaving without Apply puts back.</summary>
 	private float _sway = 1f;
 
-	private float _storedSway = 1f;
+	private float _storedSway = CInterfaceMotion.ChosenSway;
 
 	private bool _storedLean = true;
 
@@ -615,6 +681,12 @@ public sealed partial class CGameOptionsWindow : Control
 	{
 		// By a mod's way out of it, where it declares one, with the tab it shows: the tabs are put away as it opens again.
 		_window?.HideGoing();
+		_soundVolumes?.PutBack();
+		// Whether the interface moves goes with the window where it was not applied, as a scale does.
+		if (_animationsBox is not null)
+		{
+			TakeAnimations(_storedAnimations);
+		}
 		// A scale tried and not applied goes with the window, by whatever way it is left - Back, Escape, the menu shut.
 		if (_scaleBefore is { } before && IsInsideTree())
 		{
@@ -632,7 +704,7 @@ public sealed partial class CGameOptionsWindow : Control
 
 	private void HideTabs()
 	{
-		foreach (CGuiWindow? tab in new[] { _game, _video, _audio, _controls })
+		foreach (CGuiWindow? tab in new[] { _game, _video, _audio, _controls, _accessibility })
 		{
 			if (tab is not null)
 			{
@@ -685,11 +757,17 @@ public sealed partial class CGameOptionsWindow : Control
 			_density = _storedDensity = language.ChosenDensity;
 		}
 		// The interface's sway and the camera's lean: the file's, or - none read - as they are in force.
-		_storedSway = own?.InterfaceSway ?? CInterfaceMotion.Sway;
+		_storedSway = own?.InterfaceSway ?? CInterfaceMotion.ChosenSway;
 		_storedLean = own?.CameraLean ?? CInterfaceMotion.Lean;
 		_storedUnits = own?.UnitMotion ?? CInterfaceMotion.Units;
 		_storedBattles = own?.BattleEffects ?? CInterfaceMotion.Battles;
 		_storedAllies = own?.AlliedBattles ?? CInterfaceMotion.Allies;
+		_storedAnimations = own?.InterfaceAnimations ?? CInterfaceMotion.Animations;
+		if (_animationsBox is not null)
+		{
+			_animationsBox.Checked = _storedAnimations;
+			TakeAnimations(_storedAnimations);
+		}
 		_sway = _storedSway;
 		if (_swaySlider is not null)
 		{
@@ -761,6 +839,7 @@ public sealed partial class CGameOptionsWindow : Control
 			SetSlider(_audio, "musicvolume_slider", settings.MusicVolume, off);
 		}
 		_savedVolumes = (settings.MasterVolume, settings.SoundFxVolume, settings.MusicVolume);
+		_soundVolumes?.Remember();
 		if (_enhancedRows && EnhancedPath is { } enhancedPath)
 		{
 			// Made again from their file at each opening, as every control but the autosave frequency's is.
@@ -803,16 +882,17 @@ public sealed partial class CGameOptionsWindow : Control
 			{
 				// A row that came after a mod's file was written stands only where the file declares it, untold.
 				bool optional = Array.IndexOf(CEnhancedOptions.OptionalRows, row) >= 0;
-				Func<string, CGuiButton?> find = optional ? _enhancedWindow.TryFindButton : _enhancedWindow.FindButton;
-				Bind(find(CEnhancedOptionRows.DecreaseName(row)), () => StepEnhanced(stepped, -1));
-				Bind(find(CEnhancedOptionRows.IncreaseName(row)), () => StepEnhanced(stepped, 1));
+				CGuiButton? Find(string name) => Row(null, name) as CGuiButton
+					?? (optional ? _enhancedWindow.TryFindButton(name) : _enhancedWindow.FindButton(name));
+				Bind(Find(CEnhancedOptionRows.DecreaseName(row)), () => StepEnhanced(stepped, -1));
+				Bind(Find(CEnhancedOptionRows.IncreaseName(row)), () => StepEnhanced(stepped, 1));
 				continue;
 			}
 			// Settings an enhanced game alone has: nothing of them is shown in another.
 			foreach (string name in new[] { CEnhancedOptionRows.LabelName(row), CEnhancedOptionRows.ValueName(row),
 				CEnhancedOptionRows.DecreaseName(row), CEnhancedOptionRows.IncreaseName(row) })
 			{
-				if (_enhancedWindow.TryFindElement(name) is { } element)
+				if (Row(_enhancedWindow, name) is { } element)
 				{
 					element.Visible = false;
 				}
@@ -888,10 +968,11 @@ public sealed partial class CGameOptionsWindow : Control
 			foreach (string row in CEnhancedOptions.Rows)
 			{
 				_enhancedWindow.Publish(row, CEnhancedOptionsText.Fact(row, _enhanced));
+				_accessibility?.Publish(row, CEnhancedOptionsText.Fact(row, _enhanced));
 				string valueName = CEnhancedOptionRows.ValueName(row);
 				// A mod's declaration may draw a row of two values as a box to tick, with no words for its value.
 				CGuiTextBox? value = _enhancedWindow.IsDeclared || Array.IndexOf(CEnhancedOptions.OptionalRows, row) >= 0
-					? _enhancedWindow.TryFindElement(valueName) as CGuiTextBox : _enhancedWindow.FindTextBox(valueName);
+					? Row(_enhancedWindow, valueName) as CGuiTextBox : _enhancedWindow.FindTextBox(valueName);
 				if (value is not null)
 				{
 					value.Text = CEnhancedOptionsText.Value(row, _enhanced, _context.Localisation.Localise);
@@ -973,6 +1054,7 @@ public sealed partial class CGameOptionsWindow : Control
 		}
 		_setSettings(stored);
 		_savedVolumes = (stored.MasterVolume, stored.SoundFxVolume, stored.MusicVolume);
+		_soundVolumes?.Remember();
 		GammaPreviewed?.Invoke(CGameOptions.Brightness(stored.Gamma));
 		Applied?.Invoke(stored);
 		// The window's mode, at once and with no restart. It is kept only where it is a choice: another than the one
@@ -1008,8 +1090,9 @@ public sealed partial class CGameOptionsWindow : Control
 		bool units = _unitsBox?.Checked ?? _storedUnits;
 		bool battles = _battlesBox?.Checked ?? _storedBattles;
 		bool allies = _alliesBox?.Checked ?? _storedAllies;
+		bool animations = _animationsBox?.Checked ?? _storedAnimations;
 		bool keepMotion = OwnSettingsPath.Length > 0 && (!Mathf.IsEqualApprox(sway, _storedSway) || lean != _storedLean
-			|| units != _storedUnits || battles != _storedBattles || allies != _storedAllies);
+			|| units != _storedUnits || battles != _storedBattles || allies != _storedAllies || animations != _storedAnimations);
 		CInterfaceMotion.Set(sway, lean, units, battles, allies);
 		// Compressed saves, kept where the box says otherwise than the file: the next save goes by the file.
 		bool compress = _compressBox?.Checked ?? _storedCompress;
@@ -1038,7 +1121,7 @@ public sealed partial class CGameOptionsWindow : Control
 				enhanced = enhanced with { UiScale = scale };
 				_storedScale = scale;
 			}
-			enhanced = enhanced with { GameCursors = cursors, InterfaceSway = sway, CameraLean = lean, UnitMotion = units, BattleEffects = battles, AlliedBattles = allies };
+			enhanced = enhanced with { GameCursors = cursors, InterfaceSway = sway, CameraLean = lean, UnitMotion = units, BattleEffects = battles, AlliedBattles = allies, InterfaceAnimations = animations };
 			if (keepLook)
 			{
 				enhanced = enhanced with { UiTheme = _theme, UiDensity = _density };
@@ -1049,6 +1132,7 @@ public sealed partial class CGameOptionsWindow : Control
 			_storedUnits = units;
 			_storedBattles = battles;
 			_storedAllies = allies;
+			_storedAnimations = animations;
 			// Compressed saves only where the player changed the box: a key not chosen is not written, since one file may
 			// be an enhanced mod's and a faithful game's alike, and the faithful game's saves stay the original's by it.
 			if (keepCompress)
@@ -1080,7 +1164,8 @@ public sealed partial class CGameOptionsWindow : Control
 				_storedUnits = units;
 				_storedBattles = battles;
 				_storedAllies = allies;
-				kept = kept with { InterfaceSway = sway, CameraLean = lean, UnitMotion = units, BattleEffects = battles, AlliedBattles = allies };
+				_storedAnimations = animations;
+				kept = kept with { InterfaceSway = sway, CameraLean = lean, UnitMotion = units, BattleEffects = battles, AlliedBattles = allies, InterfaceAnimations = animations };
 			}
 			if (keepCursors)
 			{

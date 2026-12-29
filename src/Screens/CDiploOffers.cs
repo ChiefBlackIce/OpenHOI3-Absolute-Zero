@@ -191,7 +191,7 @@ public sealed partial class CDiploOffers : Control
 			}
 			else if (icon.Button is { } button)
 			{
-				button.Modulate = new Color(1f, 1f, 1f, blinks ? COfferAskText.BlinkAlpha(_clock) : 1f);
+				button.Modulate = new Color(1f, 1f, 1f, blinks && CInterfaceMotion.Animations ? COfferAskText.BlinkAlpha(_clock) : 1f);
 			}
 		}
 	}

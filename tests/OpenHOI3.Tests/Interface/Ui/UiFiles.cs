@@ -29,7 +29,7 @@ internal sealed class UiFiles
 
 	public CUiSet Set { get; }
 
-	public CUiLook Look(string? theme = null, string? density = null, double canvasWidth = 1920)
+	public CUiLook Look(string? theme = null, string? density = null, double canvasWidth = 1920, bool still = false)
 	{
 		var chosen = new Dictionary<string, string>();
 		if (theme is not null)
@@ -40,7 +40,7 @@ internal sealed class UiFiles
 		{
 			chosen["density"] = density;
 		}
-		return CUiLook.Resolve(Set, chosen, canvasWidth, Problems.Add);
+		return CUiLook.Resolve(Set, chosen, canvasWidth, Problems.Add, still: still);
 	}
 
 	/// <summary>The one report that contains a text, failing where there is none or several.</summary>

@@ -33,8 +33,30 @@ public static class CUiAnimationPlay
 	/// <summary>An animation as read: its kind, motion, keys, parts, what plays after it, and its loops (-1 forever).</summary>
 	public sealed record Spec(string Kind, CUiMotionSpec Motion, CUiProps Props, IReadOnlyList<Spec> Parts, Spec? Then, int Loop);
 
-	/// <summary>An animation's value - a block, or the name of a top-level <c>animation</c> - read; null for none.</summary>
-	public static Spec? Read(CUiValue? value, CUiLook look, string implied = "")
+	/// <summary>
+	/// An animation's value - a block, or the name of a top-level <c>animation</c> - read; null for none, and under a look that is
+	/// <see cref="CUiLook.Still"/> for a loop without end.
+	/// </summary>
+	public static Spec? Read(CUiValue? value, CUiLook look, string implied = "") =>
+		Written(value, look, implied) is { } spec ? look.Still ? Stilled(spec) : spec : null;
+
+	/// <summary>
+	/// An animation for who wants nothing to move (section 14.2): at its end as it begins, with no time and no delay, a window's
+	/// children all at once; null for a loop without end, which leaves its node as it is declared. A light that swells is kept and
+	/// stands lit (<see cref="CUiPulse.Of"/>), since what it says is to be seen; so is what an animation is besides a motion - a
+	/// sound, that what it ended at stays.
+	/// </summary>
+	public static Spec? Stilled(Spec spec)
+	{
+		if (spec.Loop < 0 && spec.Kind != "pulse")
+		{
+			return null;
+		}
+		return new Spec(spec.Kind == "stagger" ? "together" : spec.Kind, spec.Motion with { Time = 0, Delay = 0, Approach = null, Spring = false }, spec.Props,
+			spec.Parts.Select(Stilled).OfType<Spec>().ToList(), spec.Then is null ? null : Stilled(spec.Then), 0);
+	}
+
+	private static Spec? Written(CUiValue? value, CUiLook look, string implied)
 	{
 		if (value is null)
 		{
@@ -43,7 +65,7 @@ public static class CUiAnimationPlay
 		if (value.Block is null)
 		{
 			return value.Text.Length > 0 && look.Animation(value.Text) is { } named
-				? Read(new CUiValue { Form = EUiValueForm.Block, Block = named.Props }, look) : null;
+				? Written(new CUiValue { Form = EUiValueForm.Block, Block = named.Props }, look, "") : null;
 		}
 		CUiProps props = value.Block;
 		if (props.Text("use") is { Length: > 0 } use && look.Animation(use) is { } used)
@@ -52,7 +74,7 @@ public static class CUiAnimationPlay
 			props = new CUiProps(merged);
 		}
 		var parts = props.All.Where(prop => Kinds.Contains(prop.Key) && prop.Value.Block is not null)
-			.Select(prop => Read(prop.Value, look, prop.Key)!).ToList();
+			.Select(prop => Written(prop.Value, look, prop.Key)!).ToList();
 		string kind = props.Text("kind", implied);
 		if (kind.Length == 0)
 		{
@@ -69,11 +91,11 @@ public static class CUiAnimationPlay
 		{
 			loop = -1;                                      // a pulse loops
 		}
-		if (kind == "stagger" && Read(props.Get("each"), look) is { } each)
+		if (kind == "stagger" && Written(props.Get("each"), look, "") is { } each)
 		{
 			parts = new List<Spec> { each };
 		}
-		Spec? then = props.Get("then") is { } after ? Read(after, look) : null;
+		Spec? then = props.Get("then") is { } after ? Written(after, look, "") : null;
 		return new Spec(kind, spec, props, parts, then, loop);
 	}
 

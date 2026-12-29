@@ -843,6 +843,8 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 	/// </summary>
 	private void GoOnPlaying(List<(CUiTreeNode Node, CUiNodeLife? Life)> played)
 	{
+		bool turned = _still != Look.Still;
+		_still = Look.Still;
 		foreach (CUiTreeNode node in _animated)
 		{
 			int at = played.FindIndex(was => was.Node.Kind == node.Kind && was.Node.Name == node.Name && was.Node.Window == node.Window && was.Node.Line == node.Line
@@ -859,6 +861,10 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 			}
 			CUiNodeLife life = LifeOf(node.Id);
 			(life.There, life.Play, life.Pulses, life.Effect) = (was.There, was.Play, was.Pulses, was.Effect);
+			if (turned)
+			{
+				TurnStill(node, life);
+			}
 			Hold(node, life);
 			foreach (CUiHeldPlay held in life.Held ?? Array.Empty<CUiHeldPlay>())
 			{
@@ -870,6 +876,37 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 			if (life.Play is not null || life.Pulses is not null)
 			{
 				_active.Add(node.Id);
+			}
+		}
+	}
+
+	/// <summary>Whether nothing moved under the look its nodes' lives were taken under (section 14.2).</summary>
+	private bool _still;
+
+	/// <summary>
+	/// The player has said that nothing moves, or that it does again, with the window up: what a node was playing is at its end,
+	/// what swells stands lit or swells again, and a loop without end is let go or begun.
+	/// </summary>
+	private void TurnStill(CUiTreeNode node, CUiNodeLife life)
+	{
+		if (Look.Still && life.Play is { } play)
+		{
+			life.Play = CUiAnimationPlay.Stilled(play.Spec) is { } ended ? (ended, play.Since) : null;
+		}
+		foreach (CUiValue animation in node.Props.Every("animate"))
+		{
+			if (CUiAnimationPlay.Read(animation, Look) is not { } spec)
+			{
+				continue;
+			}
+			IReadOnlyList<CUiPulse> pulses = CUiPulse.Of(spec, _now, Look);
+			if (life.Pulses is { } swelling && pulses.Count > 0 && pulses.Select(pulse => pulse.Layer).SequenceEqual(swelling.Select(pulse => pulse.Layer)))
+			{
+				life.Pulses = pulses;
+			}
+			if (life.There && spec.Loop < 0 && spec.Kind != "pulse" && spec.Props.Text("on", "shown") == "shown")
+			{
+				life.Play = (spec, _now);
 			}
 		}
 	}

@@ -48,7 +48,7 @@ public partial class CBattlePlanSigns : Node2D
 		QueueRedraw();
 	}
 
-	private float Alpha(bool selected) => selected ? 0.5f * ((float)Math.Sin(_time) + 1f) : 1f;
+	private float Alpha(bool selected) => selected && Gui.CInterfaceMotion.Animations ? 0.5f * ((float)Math.Sin(_time) + 1f) : 1f;
 
 	public override void _Draw()
 	{

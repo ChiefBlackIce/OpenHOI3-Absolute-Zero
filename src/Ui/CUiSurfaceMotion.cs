@@ -37,7 +37,7 @@ public partial class CUiSurface
 	private CUiValue? Own(string key) => (_tree is null ? _declared.Props : _tree.Root.EffectiveProps(_conditions)).Get(key) ?? _declared.Props.Get(key);
 
 	/// <summary>How much later its <c>enter</c> begins for the rows over it in its list (<c>each_row</c>, section 14).</summary>
-	private double RowDelay => !_leaving && _eachRow > 0 ? _eachRow * Math.Min(_row, 12) : 0;
+	private double RowDelay => !_leaving && _eachRow > 0 && !Look.Still ? _eachRow * Math.Min(_row, 12) : 0;
 
 	private double _eachRow;
 	private int _row;
@@ -173,6 +173,10 @@ public partial class CUiSurface
 		double length = CUiAnimationPlay.Length(leave);
 		if (double.IsInfinity(length) || length <= 0)
 		{
+			if (Look.Still)
+			{
+				Sound(leave);                               // gone at once, and heard to go
+			}
 			return 0f;
 		}
 		_leaving = true;

@@ -183,13 +183,18 @@ public sealed class CUiStyleSheet
 		foreach (string state in order.Where(state => !state.Equals("disabled", StringComparison.OrdinalIgnoreCase))
 			.Append("disabled").Where(states.Contains))
 		{
+			bool pointed = Look.Still && Pointed.Contains(state);
 			foreach ((CUiProps props, string from) in blocks.GetValueOrDefault(state) ?? new List<(CUiProps, string)>())
 			{
-				merge.Block(props, from);
+				merge.Block(pointed ? new CUiProps(props.All.Where(prop => !Moving.Contains(prop.Key)).ToList()) : props, from);
 			}
 		}
 		return Typed(styleName ?? "", merge);
 	}
+
+	/// <summary>The pointer's own states, and what a state does that moves the node: under a look where nothing moves the one leaves the other out (section 14.2).</summary>
+	private static readonly HashSet<string> Pointed = new(StringComparer.OrdinalIgnoreCase) { "hover", "held" },
+		Moving = new(StringComparer.OrdinalIgnoreCase) { "lift", "shift", "scale", "raise" };
 
 	// ---- merging ---------------------------------------------------------------------------------------------------
 

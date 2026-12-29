@@ -144,7 +144,7 @@ public partial class CMapSurface
 		return texture;
 	}
 
-	private static float Pulse(double time, bool selected) => selected ? 0.25f * ((float)Math.Sin(time) + 1f) + 0.5f : 1f;
+	private static float Pulse(double time, bool selected) => selected && Gui.CInterfaceMotion.Animations ? 0.25f * ((float)Math.Sin(time) + 1f) + 0.5f : 1f;
 
 	/// <summary>
 	/// What is to be seen now; a thing no longer in it goes, and one whose shape has changed is made again. Answers whether

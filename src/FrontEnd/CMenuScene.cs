@@ -47,6 +47,12 @@ public partial class CMenuScene : Control
 	private ulong _startedAt;
 	private bool _started;
 	private double _leftAt = -1d;
+
+	/// <summary>Whether it moved in the last frame.</summary>
+	private bool _moved = true;
+
+	/// <summary>The moment its layers stand at where nothing moves, in seconds. Ours.</summary>
+	private const float StandsAt = 40f;
 	private float _leaving;
 
 	/// <summary>The scene shown now; null where none is.</summary>
@@ -254,7 +260,14 @@ public partial class CMenuScene : Control
 		Cover();
 		double now = Seconds;
 		float flash = 0f;
-		if (_lightning is not null && _started)
+		bool moves = Gui.CInterfaceMotion.Animations;
+		if (moves && !_moved && _started && _lightning is not null)
+		{
+			_lightning.Thunders(now);                       // those of strikes nobody saw
+			_lightning.Strike(now, full: true);
+		}
+		_moved = moves;
+		if (moves && _lightning is not null && _started)
 		{
 			_lightning.Advance(now);
 			flash = _lightning.Flash(now);
@@ -269,7 +282,9 @@ public partial class CMenuScene : Control
 			}
 		}
 		// The clock runs from the scene's making, so that the smoke moves under the loading screen's last fade too.
-		float clock = (float)(Time.GetTicksMsec() / 1000d % 3600d);
+		// Where nothing moves (uilanguage.md, section 14.2) it is one picture: no strike and so no thunder, the smoke and the fires
+		// standing, not crept in on, and out of the black at once.
+		float clock = moves ? (float)(Time.GetTicksMsec() / 1000d % 3600d) : StandsAt;
 		foreach (CMenuSceneLayer layer in _layers)
 		{
 			layer.Set(clock, flash);
@@ -281,8 +296,8 @@ public partial class CMenuScene : Control
 		}
 		CurrentFlash = flash;
 		// Nought until its first strike, and counted from it: what a material reads as `lit_for`.
-		Ui.Materials.CUiShadeCompiler.SetLitFor((float)now);
-		float push = CMenuPush.Scale(_look.Push, _look.PushTime, Time.GetTicksMsec() / 1000d);
+		Ui.Materials.CUiShadeCompiler.SetLitFor(moves ? (float)now : null);
+		float push = !moves ? 1f : CMenuPush.Scale(_look.Push, _look.PushTime, Time.GetTicksMsec() / 1000d);
 		_stage.PivotOffset = _stage.Size / 2f;
 		_stage.Scale = new Vector2(push, push);
 		// Lifted by the look's rise, the foot left to the bar that covers it.
@@ -293,7 +308,11 @@ public partial class CMenuScene : Control
 		if (_overlay is not null)
 		{
 			float shown = _entering is null ? (_entrance is null || _started ? 1f : 0f) : Math.Max(_entering.Revealed(now), flash);
-			if (_leftAt >= 0d)
+			if (!moves)
+			{
+				shown = 1f;
+			}
+			else if (_leftAt >= 0d)
 			{
 				// Going: the strike's glare dying away into black, slowly and then to nothing.
 				float t = Math.Clamp((float)((now - _leftAt) / _leaving), 0f, 1f);

@@ -665,8 +665,8 @@ public partial class CUnitCounters : Node2D
 		StepMotion(delta);
 		if (_selected is not null)
 		{
-			// A selected counter's ring pulses by the clock's seconds, one figure for every counter.
-			CCounterKind.SetPulse(Time.GetTicksMsec() / 1000.0);
+			// A selected counter's ring pulses by the clock's seconds, one figure for every counter; lit, where nothing moves.
+			CCounterKind.SetPulse(Gui.CInterfaceMotion.Animations ? Time.GetTicksMsec() / 1000.0 : null);
 		}
 		StepCloseFade(delta);
 	}

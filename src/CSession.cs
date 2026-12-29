@@ -600,7 +600,7 @@ public partial class CSession : Node
 			_mapView.PlayFocus(OpeningBlur, 1f, 0f, OpeningSeconds * 0.8f, grey: 1f);
 			FadeHudIn(OpeningSeconds * 0.45f, OpeningSeconds * 0.35f);
 		}
-		FireOpeningEvent(OpensFromBlack ? OpeningSeconds : 0.5f);
+		FireOpeningEvent(OpensFromBlack ? OpeningSeconds : CInterfaceMotion.Animations ? 0.5f : 0f);
 		if (_carried is null || SwitchesAgain)
 		{
 			RunDeveloperArguments();
@@ -612,7 +612,7 @@ public partial class CSession : Node
 	/// again around the same game, and not in a run a script drives unless it asks with --animate. The loading screen
 	/// fades to black before it (Main.StartSession).
 	/// </summary>
-	public bool OpensFromBlack => _carried is null && _mapView.NewLook
+	public bool OpensFromBlack => _carried is null && _mapView.NewLook && CInterfaceMotion.Animations
 		&& (!IsScriptedRun() || UserArguments().Contains("--animate"));
 
 	/// <summary>

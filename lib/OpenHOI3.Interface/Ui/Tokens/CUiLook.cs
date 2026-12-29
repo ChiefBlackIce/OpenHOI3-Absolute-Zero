@@ -52,10 +52,11 @@ public sealed class CUiLook
 	/// the theme the one taken has for it stands in its place (<see cref="CUiTheme.ByNation"/>, section 8.2).
 	/// </summary>
 	/// <param name="nation">The tag of who plays; empty where nobody does, in the front end.</param>
+	/// <param name="still">Whether the player wants nothing to move (<see cref="Still"/>).</param>
 	public static CUiLook Resolve(CUiSet set, IReadOnlyDictionary<string, string>? chosen = null, double canvasWidth = 1920,
-		Action<string>? problem = null, string nation = "")
+		Action<string>? problem = null, string nation = "", bool still = false)
 	{
-		var look = new CUiLook(set, CUiAxisContexts.Of(set), problem ?? CDiagnostics.Problem);
+		var look = new CUiLook(set, CUiAxisContexts.Of(set), problem ?? CDiagnostics.Problem) { Still = still };
 		look._plain = look;
 		foreach (CUiAxisContexts axis in look.Axes)
 		{
@@ -99,6 +100,13 @@ public sealed class CUiLook
 	private Dictionary<string, CUiLook>? _grounds;
 	private bool? _hasGrounds;
 
+	/// <summary>
+	/// Whether nothing moves under it: the player's <c>interface_animations = no</c> (section 14.2). The one switch every declared
+	/// motion asks - a time is nought, an animation is at its end as it begins (<see cref="CUiAnimationPlay.Stilled"/>), one
+	/// without an end is not played, and a value stands as it is written.
+	/// </summary>
+	public bool Still { get; private init; }
+
 	/// <summary>The ground this look is of; empty for the theme's own.</summary>
 	public string Ground { get; private init; } = "";
 
@@ -135,7 +143,7 @@ public sealed class CUiLook
 			// A window may name one some other theme has: this one's plate there is as the rest of it.
 			return _grounds[ground] = this;
 		}
-		var look = new CUiLook(Set, Axes.ToList(), _problem) { Ground = ground, _plain = this };
+		var look = new CUiLook(Set, Axes.ToList(), _problem) { Ground = ground, _plain = this, Still = Still };
 		foreach ((string axis, string taken) in _chosen)
 		{
 			look._chosen[axis] = taken;
@@ -533,7 +541,7 @@ public sealed class CUiLook
 	private double? _pace;
 
 	/// <summary>How long every motion takes beside what is written of it: the theme's <c>number.motion_pace</c>, one where it gives none.</summary>
-	public double Pace => _pace ??= Has("number", "motion_pace") ? Math.Max(0, Number("motion_pace")) : 1;
+	public double Pace => _pace ??= Still ? 0 : Has("number", "motion_pace") ? Math.Max(0, Number("motion_pace")) : 1;
 
 	/// <summary>A time of a motion's or its delay as it is had: what is written, at the theme's <see cref="Pace"/>.</summary>
 	public double Seconds(CUiValue written) => NumberOf(written) * Pace;
@@ -541,6 +549,10 @@ public sealed class CUiLook
 	/// <summary>A motion as written: a token, or a block of a time, an ease and a delay, or an approach.</summary>
 	public CUiMotionSpec MotionOf(CUiValue value)
 	{
+		if (Still)
+		{
+			return CUiMotionSpec.Instant;
+		}
 		if (value.Form == EUiValueForm.Token && value.Token is { Group: "motion" } token)
 		{
 			return Motion(token.Name);

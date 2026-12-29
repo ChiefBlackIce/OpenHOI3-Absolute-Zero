@@ -127,7 +127,7 @@ public partial class CUiSurface
 			{
 				continue;
 			}
-			pane.Place.Step(now - (pane.Since ?? now - 1.0 / 60));
+			pane.Place.Step(Look.Still ? double.PositiveInfinity : now - (pane.Since ?? now - 1.0 / 60));
 			bool arrived = pane.Place.Arrived;
 			pane.Since = arrived ? null : now;
 			pane.Dirty = false;

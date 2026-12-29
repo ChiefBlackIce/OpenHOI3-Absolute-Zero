@@ -443,7 +443,7 @@ public partial class CMapView : Node2D
 	/// The seconds the names and the counters fade in and out over as the camera crosses the heights that show them: the
 	/// mod's map look's <c>layer_fade</c>, under the mod's look (the player's Legacy map off); else at once, as the original.
 	/// </summary>
-	private float LayerFade => NewLook ? _mapLook.LayerFade : 0f;
+	private float LayerFade => NewLook && Gui.CInterfaceMotion.Animations ? _mapLook.LayerFade : 0f;
 
 	/// <summary>How much of the country names shows, eased towards <see cref="NamesShown"/> over <see cref="LayerFade"/>.</summary>
 	private float _namesAlpha;

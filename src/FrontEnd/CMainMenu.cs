@@ -379,7 +379,7 @@ public partial class CMainMenu : Control
 		if (_look?.Entrance is { } entrance && _entering.Count > 0)
 		{
 			// A run a script drives presses at once: its elements are there from the start.
-			_entrance = new Interface.Frontend.CEntrance(CSession.IsScriptedRun() ? entrance with { Delay = 0f, Stagger = 0f, Time = 0f } : entrance);
+			_entrance = new Interface.Frontend.CEntrance(CSession.IsScriptedRun() || !CInterfaceMotion.Animations ? entrance with { Delay = 0f, Stagger = 0f, Time = 0f } : entrance);
 			_enteredAt = Time.GetTicksUsec();
 			SetProcess(true);
 		}

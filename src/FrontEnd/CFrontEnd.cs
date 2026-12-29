@@ -257,6 +257,10 @@ public partial class CFrontEnd : Node
 		{
 			_menu.Leaving(seconds);
 		}
+		if (!OpenHOI3.Gui.CInterfaceMotion.Animations)
+		{
+			return;                                         // nothing goes: what follows is there at once
+		}
 		ulong start = Time.GetTicksUsec();
 		while (IsInsideTree())
 		{

@@ -93,7 +93,11 @@ public partial class CGameCursors : Node
 			}
 			return;
 		}
-		if (image.IsAnimated)
+		if (image.IsAnimated && !CInterfaceMotion.Animations)
+		{
+			(_step, _inStep) = (0, 0);                      // its first picture, still
+		}
+		else if (image.IsAnimated)
 		{
 			_inStep += delta;
 			while (_inStep >= CCursorImage.Seconds(image.Steps[_step]))

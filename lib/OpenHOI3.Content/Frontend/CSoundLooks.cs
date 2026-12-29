@@ -10,10 +10,14 @@ public sealed class CSoundLooks
 
 	private readonly IReadOnlyDictionary<string, CSoundLook> _byName;
 
-	public CSoundLooks(IReadOnlyDictionary<string, CSoundLook> byName)
+	public CSoundLooks(IReadOnlyDictionary<string, CSoundLook> byName, IReadOnlyList<CSoundGroup>? groups = null)
 	{
 		_byName = byName;
+		Groups = groups ?? CSoundGroup.None;
 	}
+
+	/// <summary>The groups the options show the sounds in, in their order; none where no layer declares any.</summary>
+	public IReadOnlyList<CSoundGroup> Groups { get; }
 
 	public int Count => _byName.Count;
 
