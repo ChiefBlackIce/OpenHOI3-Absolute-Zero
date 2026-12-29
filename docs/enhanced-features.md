@@ -51,6 +51,7 @@ nothing.
 | **The Wiki**: the playthrough as an encyclopedia - wars, battles, commanders, units, countries, a newspaper, war videos, the player's own notes | The W button in the top right corner; Alt and a click on a unit, a province, a battle, a commander, a flag or a message; a button on the end-of-game screen. Only while the lobby's rule to collect statistics is on | Nothing for the Wiki itself. Optional: a button of the mod's own, `topbarbutton_openhoiwiki`; the end screen's window `openhoi_endscreen_wiki`; articles in `script/openhoi/wiki/`. What it exports goes to `openhoi_wiki/` in the player's folder | [`wiki.md`](mechanics/wiki.md); [`video.md`](mechanics/video.md) |
 | **The Wiki's fog of war**: other countries' pages as they were a year back | A rule of the lobby | A row in `openhoi_lobby_rules`; `OPENHOI_RULE_WIKI_...` | [`wiki.md`](mechanics/wiki.md), section 10 |
 | **Units dealt out again as units of one template** | Select three or more units in one province and press the reorganise button | The windows `openhoi_restructure_window`, `openhoi_restructure_entry` and `openhoi_restructure_template_entry`; `OPENHOI_RESTRUCTURE_...` | [`restructure.md`](mechanics/restructure.md) |
+| **The next division's name** in the division designer, and names of your own for a design's divisions, counted: `#. Sturm-Division`, with the number to start at; kept with the template | The box over the design's brigades, and its Edit button | The windows `openhoi_division_names` and `openhoi_division_names_edit`; `OPENHOI_DIVISION_NAMES_...` | [`builders.md`](mechanics/builders.md), section 14 |
 | **A search in the leader window**, and a tick that lists leaders already commanding a unit | The button under the leader window's close button | The windows `openhoi_leader_search_button`, `openhoi_leader_search` and `openhoi_leader_deployment`; `OPENHOI_LEADER_SEARCH_TIP` | [`leaders.md`](mechanics/leaders.md), section 12 |
 | **Event modifiers in the Strategic Effects window**, each with the day it ends, and long lists of values that scroll | The second tab of the window's heading | The windows `openhoi_modifier_tabs`, `openhoi_modifier_expiry`, `openhoi_modifier_effects` and `openhoi_modifier_effect_line`; `OPENHOI_MODIFIER_EXPIRES`, `OPENHOI_MODIFIER_PERMANENT` | [`strategiceffects.md`](mechanics/strategiceffects.md), sections 7 and 8 |
 | **A search in the Strategic Effects window**: both lists narrowed to the modifiers whose name or values hold what is typed | The box in the window's heading | The window `openhoi_modifier_search`; optional, `OPENHOI_MODIFIER_SEARCH_HINT` for what the empty box says | [`strategiceffects.md`](mechanics/strategiceffects.md), section 9 |
@@ -341,7 +342,7 @@ What a file meant for both engines may hold is in [`enhanced.md`](enhanced.md), 
 ## What an enhanced save holds
 
 A faithful game's save is the original's, key for key. An enhanced game's has keys of this engine's beside them
-([`savegame.md`](mechanics/savegame.md), sections 21 to 36).
+([`savegame.md`](mechanics/savegame.md), sections 21 to 37).
 
 | Key | What it holds |
 | --- | --- |
@@ -366,6 +367,7 @@ A faithful game's save is the original's, key for key. An enhanced game's has ke
 | `openhoi_traits_taken` | The traits an effect took from a leader |
 | `openhoi_inactive_leaders` | The leaders not in service whom an effect changed |
 | `openhoi_fixed_build_cost`, `openhoi_fixed_build_time` | The price a file fixed for a line of the build queue |
+| `openhoi_division_names`, `openhoi_name_scheme` | A player's own division names: each template's text and each text's count; and the text a line of the build queue is named by |
 | `openhoi_quiet_decisions` | The decisions a country has taken out of its alert |
 | `openhoi_sectors` | Each corps' stretch of the front, and the day a division was last given to another theatre (the choice `front_sectors`) |
 | `openhoi_reserve_rebase` | What an air reserve still owes for a change of base (the choice `air_reserve_rebase`) |

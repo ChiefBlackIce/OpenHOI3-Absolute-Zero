@@ -1574,3 +1574,26 @@ ordered for later, in the order they were opened, while the game has the fix `sa
 `answers` is the country whose player is asked, which a province event's scope does not name. `country`, `province`,
 `from` and `from_province` are left out where there is none, as is `rebels`, the number of the rebel faction a siege's
 event was fired with. An event whose number the files no longer have is reported and left out.
+
+## 37. An enhanced save's own division names
+
+*Ours*. The names a player gives the divisions of his designs (`builders.md`, section 14; `CSaveDivisionNames`), in a
+country's block after the key of section 24, for a country that has any:
+
+    openhoi_division_names=
+    {
+        template=
+        {
+            place=3
+            names="#. Sturm-Division"
+        }
+        counter=
+        {
+            names="#. Sturm-Division"
+            next=4
+        }
+    }
+
+`place` is the template's place in `saved_templates`, counted from nought; `next` the number the count goes on with. An entry
+for a place the country has no template at is reported and left out. A line of the build queue ordered with such a text has
+it after its `name`, `openhoi_name_scheme="#. Sturm-Division"`. A faithful game writes none of it.

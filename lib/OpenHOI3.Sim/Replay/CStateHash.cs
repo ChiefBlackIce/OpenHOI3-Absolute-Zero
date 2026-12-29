@@ -215,8 +215,28 @@ public static class CStateHash
 					{
 						h.Add(days.Raw);
 					}
+					if (construction.NameScheme.Length > 0)
+					{
+						h.Add(construction.NameScheme);
+					}
 				}
 			});
+			// The player's own division names (builders.md, section 14), again only where there are any.
+			if (country.DivisionNameCounters.Count > 0 || country.Templates.Any(template => template.NameScheme.Length > 0))
+			{
+				yield return Field(tag, "division names", h =>
+				{
+					foreach (CDivisionTemplate template in country.Templates)
+					{
+						h.Add(template.NameScheme);
+					}
+					foreach ((string scheme, int next) in country.DivisionNameCounters)
+					{
+						h.Add(scheme);
+						h.Add(next);
+					}
+				});
+			}
 			yield return Field(tag, "stockpile", h =>
 			{
 				if (state.Stockpile(country) is { } pool)

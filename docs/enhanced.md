@@ -1068,6 +1068,9 @@ In the order built; [`enhanced-features.md`](enhanced-features.md) has the same 
 - ✅ **The choice `battle_sound_stops`**, on the user's word: the sound of a battle stops as its window is closed, where
   the original plays the one begun to its end (`mechanics/sound.md`, section 8). A choice, nothing of the original's being
   wrong: its own sounds are over in seconds, and BlackICE's run to 48. Heard only.
+- ✅ **A player's own division names**, on the user's word: the next division's name shown in the designer, and a text
+  kept with the template by which the divisions ordered are counted, the first number set by hand (`mechanics/builders.md`, section 14;
+  `mechanics/savegame.md`, section 37). There where the mod declares the windows.
 - ✅ **The choice `quick_mission_dates`**, on the user's word: the dates of the orders windows move by 5, 10 or 100 with Alt,
   Ctrl or Shift held and take the mouse wheel, and in the air window moving one clears "continuous", where the original
   switches the arrows off while it is ticked (`mechanics/fleetsandair.md`, section 4). A choice, nothing of the original's

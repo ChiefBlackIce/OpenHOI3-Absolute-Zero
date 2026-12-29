@@ -41,6 +41,8 @@ public static class CSaveLoader
 		CSaveManpowerRecord.Key,
 		// And the decisions it has taken out of its alert (CSaveQuietDecisions).
 		CSaveQuietDecisions.Key,
+		// And the player's own division names (CSaveDivisionNames).
+		CSaveDivisionNames.Key,
 	};
 
 	private static readonly HashSet<string> ProvinceKeys = new(StringComparer.Ordinal)
@@ -761,6 +763,8 @@ public static class CSaveLoader
 				report.Unread("country", key);
 			}
 		}
+		// By the templates' places, so once the save's are read.
+		CSaveDivisionNames.Read(country, node);
 	}
 
 	/// <summary>

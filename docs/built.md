@@ -1343,6 +1343,7 @@ history: `git show 257ed568:CLAUDE.md`.
 - an event waiting for its player's answer kept through a save, a load and a multiplayer sync, on the user's word: the enhanced fix `saved_open_events` (`CSaveOpenEvents`; `events.md`, section 7; `savegame.md`, section 36), one of a country nobody plays any more answered by the AI;
 - a post in the government asked for its minister's type in an enhanced game, on the user's word: `minister_of_security = prince_of_terror` (`triggers.md`, section 9), which took a mechanic out of BlackICE's Lua that kept a variable for each.
 - the dates of the orders windows quicker to set in an enhanced game, on the user's word: the choice `quick_mission_dates` - 5, 10 or 100 at once with Alt, Ctrl or Shift, the mouse wheel over a date, and "continuous" cleared by moving one (`CDateWidget`, `CAirOrdersControls`; `fleetsandair.md`, section 4).
+- the next division's name in the designer and a player's own names for a design's divisions, in an enhanced game, on the user's word: a text kept with the template, a count for each text, its number set by hand (`CDivisionNames`, `CDivisionNaming`, `CSaveDivisionNames`; `builders.md`, section 14).
 
 ## The diary
 
