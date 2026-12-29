@@ -50,7 +50,7 @@ public partial class Main : Control
 	private CLocalisation.Language _language = CLocalisation.Language.English;
 
 	/// <summary>The switches that say what game to play, which start it without the front end.</summary>
-	private static readonly string[] GameSwitches = { "--country=", "--load=", "--replay=", "--join=" };
+	private static readonly string[] GameSwitches = { "--country=", "--load=", "--replay=", "--join=", "--observe=" };
 
 	/// <summary>
 	/// This machine's part in a game between several machines - a host's with <c>--host</c>, a client's with
@@ -775,7 +775,7 @@ public partial class Main : Control
 	/// Play pressed: the loading screen up, the front end put away, the game made on the screen's thread and played; the
 	/// front end freed.
 	/// </summary>
-	private async Task Play(CCountryTag chosen)
+	private async Task Play(CCountryTag? chosen)
 	{
 		if (_frontEnd is not { } frontEnd)
 		{
@@ -1460,7 +1460,12 @@ public partial class Main : Control
 				host.Length > "--host=".Length && int.TryParse(host["--host=".Length..], out int named) ? named
 					: SettingsPort);
 		}
-		var prepared = new FrontEnd.CPreparedGame(made.State, made.Map, made.Localisation, gui, made.AiScripts);
+		var prepared = new FrontEnd.CPreparedGame(made.State, made.Map, made.Localisation, gui, made.AiScripts,
+			Simulation: made.Simulation);
+		if (made.State.Observed && CSession.Argument("--observe=") is { } watched && CCountryTag.TryParse(watched.ToUpperInvariant(), out CCountryTag look))
+		{
+			_replayLook = look;
+		}
 		CReplayFile? file = made.ReplayFile;
 		// The game is the prepared one's from here: nothing else holds it while it may be loaded again to be recorded.
 		made = null!;

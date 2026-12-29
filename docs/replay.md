@@ -209,8 +209,8 @@ The tooltips say what the colours show.
 for good and the client says so, that hour being left part run. Tried with January 1936 run past its end
 with `--run --click=h800`.
 
-**Not built**, the second piece: any country to look through without control - `--observe=TAG` - in a game nobody played,
-its screens with it. Nor are a played country's screens greyed in a replay: their buttons press to no effect, and that
+**A game nobody plays is watched in the client** with `--observe=TAG` or from the lobby (`mechanics/observer.md`); such a game is not
+recorded. In a playback, neither are a played country's screens greyed in a replay: their buttons press to no effect, and that
 they do nothing is all that is shown of it.
 
 ## 8. A game somebody plays

@@ -299,6 +299,8 @@ public static class CSaveLoader
 		CCountryTag? player = played ?? (CCountryTag.TryParse(report.Player, out CCountryTag saved) ? saved : null);
 		if (player is { } who)
 		{
+			// A save of a game watched, loaded to be played.
+			Sim.Observer.CObserverGame.End(state);
 			state.Played.Add(who);
 			// The save's own player's record is the one at its top.
 			state.OtherAutomation.Remove(who);

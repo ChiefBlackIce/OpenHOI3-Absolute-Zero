@@ -1533,3 +1533,20 @@ section 8.1; `CSaveHourEvents`), in the order it happened, met in the same saves
     }
 
 `from` is left out where nobody held the province.
+
+## 35. An enhanced save's observer game
+
+*Ours*. A game watched and played by nobody (`observer.md`) is marked at the top of its save, with the country the AI
+plays in a person's place and the options its events are answered with, by event id (`CSaveObserver`):
+
+    openhoi_observer=
+    {
+    	standin="BOL"
+    	answers=
+    	{
+    		50163="Normal Soviets"
+    	}
+    }
+
+`standin` and `answers` are left out where there are none; the block itself marks the game. A load by a country chosen to
+play drops all of it.

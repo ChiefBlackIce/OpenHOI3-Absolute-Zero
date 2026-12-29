@@ -1567,6 +1567,18 @@ the countries' theatres has of the divisions it needs (`mechanics/sectors.md`, s
 line's positions beside an enemy where nobody stands; and at the end, by what the AI has each division for - the line, a garrison, held back -
 how far it stands from its corps' sector, or without the choice `front_sectors` from the middle of its corps. It changes nothing.
 
+**An observer game** (`mechanics/observer.md`), BlackICE from its checkout with the new `common/openhoi_headless.txt`. The
+taking of the set-up's decisions moved from the tool into the library: `headless <install> 1936.1.7 hash seed=7 "mod=BlackICE
+GitHub"` on main's build and on this one gave the same 6 of 6 midnights, and Their Finest Hour's `headless <install>
+1936.1.10 hash` 9 of 9. **The client**: `--observe=GER --seed=7 --hash --days=3` and `--observe=SOV` with the same gave the same
+hash each midnight, the country looked through moving nothing; it is not the tool's game of that seed, whose `seed=` is set
+only after the two days before the first hour. Saved on 4 January and loaded with `--load=`, the save's `openhoi_observer` came back
+the same and was written the same by the save of 7 January; the three midnights between are other than those of the game played
+straight on, as after every load (`reload`). **From the lobby**, by `--click`: two rows stepped to Hard and Start pressed, the save of the
+next day holds `50163="Hard Soviets"`, `50165="Hard Allies"` and `HARD_AI_SOV` where the untouched game's has `NORMAL_AI_SOV`, and the
+next observer game began with the same two; Reset, Back, a loaded save watched, and the button greyed in Saved Games with
+none chosen. `--observe=GER --date=1967.12.30 --days=4`: the dialog comes past the end date, titled *Victory!* for the Allies.
+
 ## `replaycheck`
 
 `OpenHOI3.SaveCheck replaycheck <install> [date]` runs two new games hour by hour side by side to the date (1 February

@@ -70,6 +70,7 @@ public static class CSaveWriter
 		CSaveStatistics.Write(writer, state);
 		CSavePlaythrough.Write(writer, state);
 		CSaveNotes.Write(writer, state);
+		CSaveObserver.Write(writer, state);
 		CSaveTop.WriteVictoryConditions(writer, state);
 		writer.Int("seed", unchecked((int)state.Seed));
 		// The draws whole: cut to 32 bits, a count past 2,147,483,647 came back negative and a load moved the generator on by

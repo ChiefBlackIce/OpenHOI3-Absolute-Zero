@@ -36,6 +36,12 @@ Four choices sit under all of it:
 
 ## Next up
 
+**Observer games** (`mechanics/observer.md`): the lobby's button, the set-up window, the save and the end are built - the first
+of four steps agreed. **Left**, in this order: the map and the screens without fog of war, in what is drawn alone (the AI
+reads the knowledge stored, `CProvinceIntel` among it); a bar and a plain click on a province to look through its
+controller, the cost of making the screens again measured first; and an observer game recorded as a replay. Decided:
+nobody takes a country over from a watched game, and it is a game of one machine.
+
 **The AI's commands kept together on the front**, the choice `front_sectors` (`mechanics/sectors.md`): built and measured
 with `SaveCheck cohesion` and `headless attaches=` (its section 10). BlackICE plays it. **Left**: the attack still picks
 single divisions (section 9); the theatre's own headquarters stands where the original puts it.
@@ -2101,7 +2107,7 @@ they are posted from outside the game, with the drains of the queue before each,
 header - played by whoever played it, looking on and taking no order: any unit selected, the province view and the top bar
 up, nothing pressable, and where nobody played each province and unit seen through its own country's eyes - the
 clock stopping where the recording ends (`replay.md`, sections 6 and 8); ten days played as Germany replayed hash for hash.
-Any country to look through in a game nobody played, `--observe=TAG`, is not built. **A
+Any country to look through in a game nobody played, `--observe=TAG`, is `mechanics/observer.md`. **A
 savegame of our own**, to start a run at 30 June 1937, would save more and serve a fix as well: the game and what of the
 AI's own the original's saves hold - theatres, plans, strategy lists - and not the Lua's state, which the original does not
 save either and Their Finest Hour's scripts do not keep (`replay.md`, section 7) - not begun.

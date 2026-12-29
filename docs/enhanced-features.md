@@ -92,6 +92,7 @@ A line is on where the mod's localisation has its text, unless its row says othe
 | --- | --- | --- | --- |
 | **The lobby's rules**: collect statistics, record a replay, let in machines whose other files differ, the Wiki's fog of war | The lobby | The window `openhoi_lobby_rules`; `OPENHOI_RULES_TITLE`, `OPENHOI_RULE_...` | [`statisticsrecord.md`](mechanics/statisticsrecord.md); [`replay.md`](replay.md), section 10; [`multiplayer.md`](multiplayer.md), section 15 |
 | **A replay of a whole game**: recorded beside its saves, played back through every save and load, watched through any country, taken over at any hour, given to somebody else as one file | Tick the lobby's rule to record. To watch, choose a save of the game in the lobby's Saved Games and press the button shown there | The windows `openhoi_lobby_replay`, `openhoi_replay_bar`, `openhoi_replay_saves`, `openhoi_replay_save_entry`, `openhoi_replay_countries` and `openhoi_replay_country_entry`; `OPENHOI_REPLAY_...`, `OPENHOI_WATCH_REPLAY` and `OPENHOI_WATCH_REPLAY_...`, `OPENHOI_EXPORT_REPLAY` and `OPENHOI_EXPORT_REPLAY_...`, `OPENHOI_IMPORT_REPLAY` and `OPENHOI_IMPORT_REPLAY_...` | [`replay.md`](replay.md), sections 10 to 18 |
+| **An observer game**: the AI runs every country and you watch, a new game or a save going on; the AI's difficulty events answered as you choose beforehand | The lobby's button Observer game; no country is chosen | The windows `openhoi_lobby_observer`, `openhoi_observer_setup` and `openhoi_observer_setup_entry`; `OPENHOI_OBSERVE`, `OPENHOI_OBSERVE_...` and `OPENHOI_OBSERVER_...`; in `common/openhoi_headless.txt`, `choices`, the events asked about, and `watch`, the country first looked through, beside its `player`, `decisions` and `answers` | [`observer.md`](mechanics/observer.md) |
 | **A button that opens the folder of saves** | The lobby's Saved Games tab | The window `openhoi_lobby_save_folder`; `OPENHOI_OPEN_SAVE_FOLDER`, `OPENHOI_OPEN_SAVE_FOLDER_TIP` | [`frontend.md`](mechanics/frontend.md) |
 | **The saves of an earlier version of the mod**, listed below the version's own and marked, where the mod says this version loads them | The lobby's Saved Games tab; the mark's tooltip names the version | `openhoi_save_compat = "<user_dir>"` in the `.mod` file, a line for each earlier version; the window `openhoi_lobby_save_compat` with its mark `save_compat`; `OPENHOI_SAVE_COMPAT_TIP` | [`frontend.md`](mechanics/frontend.md), section 3; [`mods.md`](mechanics/mods.md), section 1 |
 | **The settings of the earlier version of the mod played last**, taken over by the first start of a new one: the game options, this engine's own settings and the message settings | Nothing to do: it happens where the new version's player folder has no `settings.txt` yet | `openhoi_settings_from = "<user_dir>"` in the `.mod` file, a line for each earlier version | [`settings.md`](mechanics/settings.md), section 3; [`mods.md`](mechanics/mods.md), section 1 |
@@ -337,13 +338,14 @@ What a file meant for both engines may hold is in [`enhanced.md`](enhanced.md), 
 ## What an enhanced save holds
 
 A faithful game's save is the original's, key for key. An enhanced game's has keys of this engine's beside them
-([`savegame.md`](mechanics/savegame.md), sections 21 to 34).
+([`savegame.md`](mechanics/savegame.md), sections 21 to 35).
 
 | Key | What it holds |
 | --- | --- |
 | `openhoi_rules`, `openhoi_rules_form` | The game's rules in one line - the fixes gone without and the choices taken - and the form that line is written in |
 | `openhoi_engine` | The version of the engine that wrote the save |
 | `openhoi_replay` | The save's place in the recording kept beside it |
+| `openhoi_observer` | That the game is watched and played by nobody, the country standing in for a person and its events' answers |
 | `openhoi_wiki_intel` | Whether the Wiki's fog of war is on |
 | `openhoi_statistics` | The statistics record |
 | `openhoi_playthrough` | The playthrough record |

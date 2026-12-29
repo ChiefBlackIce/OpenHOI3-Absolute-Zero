@@ -215,7 +215,8 @@ public partial class CSession : Node
 		State.EngineVersion = Content.Launch.CEngineFile.VersionBeside(OS.GetExecutablePath());
 		// A session made again around a playback goes on with its simulation: a new one would enter the game again and
 		// lose what waits in its queue, and the playback would no longer be the game recorded.
-		_simulation = _carried?.Simulation ?? new CSimulation(State, arriving: Arriving);
+		// A game entered as it was made, as a new observer game is, is not entered again either.
+		_simulation = _carried?.Simulation ?? prepared.Simulation ?? new CSimulation(State, arriving: Arriving);
 		// From here on screens look at the game between its commands, and a look keeps nothing in it: who stands where and
 		// the supply network are made by a running command alone (docs/multiplayer.md, section 3).
 		State.ScreensLook = true;
@@ -244,6 +245,9 @@ public partial class CSession : Node
 		// gave it (docs/multiplayer.md, section 6).
 		Player = Net?.Country is { } given ? State.Country(given)
 			: LookThrough is { } look && State.Replay is { IsReplaying: true } && State.Country(look) is { } seen ? seen
+			// A game watched is looked at through the country chosen, at first the one the mod names (docs/mechanics/observer.md, section 3).
+			: State.Observed ? (LookThrough is { } watched ? State.Country(watched) : null)
+				?? Sim.Observer.CObserverGame.FirstLooked(State, Content.Headless.CHeadlessFile.Read(_directories).Watch)
 			: State.Played.Count > 0 ? State.Country(State.Played.First()) : null;
 		_enteredAs = _carried is { } carried ? carried.EnteredAs : Player?.Tag;
 		_mapCache = prepared.Cache;
@@ -364,7 +368,7 @@ public partial class CSession : Node
 	public bool SwitchesAgain { get; init; }
 
 	/// <summary>
-	/// In a playback: the country whose screens and knowledge are shown, where it is another than the one that played.
+	/// In a playback, and in a game watched: the country whose screens and knowledge are shown, where it is another than the one that played.
 	/// The game's played countries stay the recording's - who plays changes how the game goes - and only the looker-on's
 	/// country is this one (docs/replay.md, section 15).
 	/// </summary>
@@ -673,7 +677,7 @@ public partial class CSession : Node
 	/// </summary>
 	private void CheckTheGamesEnd()
 	{
-		if (_gui is null || _endGame is not null || !_simulation.TakesCommands || Player is null)
+		if (_gui is null || _endGame is not null || !(_simulation.TakesCommands || State.Observed) || Player is null)
 		{
 			return;
 		}
@@ -686,7 +690,8 @@ public partial class CSession : Node
 			ShowVictoryDialog();
 			_simulation.Pace.Stop();
 		}
-		if (Player.Tag.Value != "REB" && Sim.Countries.CCountryLists.OwnedCount(State, Player.Tag) < 1)
+		// A game watched goes on without the country looked through.
+		if (!State.Observed && Player.Tag.Value != "REB" && Sim.Countries.CCountryLists.OwnedCount(State, Player.Tag) < 1)
 		{
 			ShowEndGame();
 		}
@@ -720,7 +725,7 @@ public partial class CSession : Node
 		_simulation.Pace.Stop();
 		// The victory march where the player's faction won, the dies irae otherwise (docs/mechanics/music.md, section 4).
 		(int winner, _) = CEndGameText.Result(State);
-		Music?.PlayEnd(winner >= 0 && CEndGameText.Factions[winner] == Player.Faction);
+		Music?.PlayEnd(winner >= 0 && (State.Observed || CEndGameText.Factions[winner] == Player.Faction));
 		_mapView.Visible = false;
 		foreach (Node child in _hud.GetChildren())
 		{
@@ -4090,6 +4095,8 @@ public partial class CSession : Node
 	/// <c>--wiki-intel=on</c> or <c>off</c> turns an enhanced game's Wiki fog of war on or off, as the lobby's Wiki
 	/// behaviour or <c>wiki_intel</c> tick does, over a save's or a new game's on - <c>yes</c> and <c>no</c> too, another name left aside
 	/// (read by <c>Main</c> as the game is made; <c>docs/mechanics/wiki.md</c>, section 10),
+	/// <c>--observe=GER</c> starts a game nobody plays, or with <c>--load=</c> goes on with a save so, looked at through that
+	/// country first, the mod's set-up answering as its file says (<c>docs/mechanics/observer.md</c>, section 5),
 	/// <c>--hash</c> prints the game's hash each midnight,
 	/// <c>--memory-report</c> writes a memory report into the logs folder once what stands before it is done
 	/// (<c>docs/mechanics/logs.md</c>, section 7),
