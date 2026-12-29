@@ -478,7 +478,7 @@ what they did; `reload` takes them in its first game alone, whose save the secon
 the stand-in and the answers in its header** (`CReplayHeader`), and every playback of it, the client's too, loads
 its game with them: without them the country would be the AI's and the playback another game. **A headless save loaded in
 the client is played by whoever is chosen, with no stand-in**: the set-up already done stays done. An observer game's save is
-the exception and does hold its stand-in (`observer.md`, section 4).
+the exception and does hold its stand-in (`observer.md`, section 5).
 
 **BlackICE** is best played as **Bolivia**, a far minor. The first choice was `OMG`, its landless manager country:
 in `OMG`'s chair it takes `Black_ICE` on the first day, answers 48957 "Normal" and gets `NORMAL_PLAYER`

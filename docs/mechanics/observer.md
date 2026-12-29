@@ -6,7 +6,7 @@ nothing. It is the client's form of the savegame tool's headless game, set up by
 itself up by a person's decision is set up.
 
 The button and the window are the mod's to declare, in `interface/openhoi/`; a mod that declares neither has no observer
-game but the switch's (section 5).
+game but the switch's (section 6).
 
 ## 1. The lobby's button
 
@@ -61,11 +61,28 @@ chosen.
   game played. It is titled *Victory!* whoever has won, and the end screen words its result and picks its music as the winner's, a
   watcher having no side. **The country looked through losing its last province ends nothing.**
 
-**Not built**: the map without fog of war, which must be a matter of drawing alone - the AI reads what a country knows - a
-bar and a click on a province to look through another country, and a recording of an observer game: the lobby's rule to
-record is passed over.
+**Not built**: a bar and a click on a province to look through another country, and a recording of an observer game: the
+lobby's rule to record is passed over.
 
-## 4. Saved and loaded
+## 4. No fog of war
+
+A game watched hides nothing, whichever country is looked through. **It is a matter of what is shown alone** (`CShownIntel`):
+what each country knows of each province stays in the game as `intelligence.md` has it, because the AI picks its air targets,
+finds fleets and chooses its ways by it, and the original's `debug fow`, which raises what is known, would change the game.
+
+- **The map** is drawn unfogged, every unit with its type, name and figures, every building; the map modes and their
+  tooltips give every province's figures, a mod's own map modes among them.
+- **Every land battle has its marker**, coloured from the attacker's side where the country looked through has no part.
+- **The province view** and its tooltips show everything of a province.
+- **The espionage screen** shows other countries' true figures, as the original's `debug spy` does, and beyond it the whole of
+  their research and production, of which spies see a part.
+- **The Wiki** shows every page as of today, whatever the lobby's Wiki rule says (`wiki.md`, section 10).
+- **The intel map mode, the province view's intelligence figure and the line of a map tooltip that names it** still say what the
+  country looked through does know: that is what they are for.
+
+The debug menu has no fog of war switch in a game watched.
+
+## 5. Saved and loaded
 
 An enhanced game's save says that it was watched, with who stands in and the answers chosen:
 
@@ -78,7 +95,7 @@ decisions. A faithful game's save is the original's and holds none of it, so it 
 
 A game loaded goes another way than the one played on, as every load does (`savegame.md`, section 20).
 
-## 5. The switch
+## 6. The switch
 
 `--observe=TAG` starts an observer game without the lobby, looked at through that country, on the file's answers; with
 `--load=FILE` it goes on with that save so, and `--date=` and `--seed=` hold for a new one. A save that was watched goes on so without

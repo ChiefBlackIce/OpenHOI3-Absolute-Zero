@@ -2282,3 +2282,20 @@ the spread. The sectors' own step takes 241 ms of a worker's time a day against 
 and 2,669 ms a day before, 2,729, 2,597 and 2,688 with - no slower; an ordinary hour 93 to 95 ms before and 92 to 96 with, the
 garbage 992 MB a day and the hash the same. A run of each, side by side in the order, came out at 4,063 and 4,112 with something else
 on the machine, and is left out.
+
+## 47. What a watched game without fog costs in a frame
+
+A game watched draws every unit in view (`observer.md`, section 4). Exports of the build before and the build with, in turn, three runs of each:
+a BlackICE game on 1 July 1944 looked through Germany, near enough for the counters, the clock running, 25 seconds.
+
+| | with fog | without |
+| --- | --- | --- |
+| frames a second | 223, 232, 188 | 202, 199, 188 |
+| a frame, median | 3.9, 3.8, 4.6 ms | 4.3, 4.4, 4.6 ms |
+| a frame, 95th percentile | 8.1, 7.7, 10.1 ms | 9.6, 9.6, 10.3 ms |
+| counters made anew after an hour | about 1.0 ms | 2.1 to 2.6 ms |
+| draw calls | about 4,800 | about 5,700 |
+
+About half a millisecond a frame, for watched games alone. The third run with fog was slower in everything, its hours too, so something
+else was likely on the machine; without it the gap is 10 to 15 in a hundred frames. The game's own speed is within the spread: 152, 157
+and 131 hours in the time with fog, 147, 145 and 140 without. In a game played what is shown asks one flag more; that was not timed.

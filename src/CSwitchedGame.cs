@@ -62,7 +62,7 @@ public sealed record CSwitchedGame(CGameState State, CMap Map, CLocalisation Loc
 		}
 		CGameState state;
 		CSimulation? simulation = null;
-		// --observe=TAG: nobody plays, the game looked at through that country first (docs/mechanics/observer.md, section 5).
+		// --observe=TAG: nobody plays, the game looked at through that country first (docs/mechanics/observer.md, section 6).
 		bool observed = replayFrom is null && recordTo is null && CSession.Argument("--observe=") is not null;
 		Content.Headless.CHeadlessSetup? setup = observed ? Content.Headless.CHeadlessFile.Read(directories) : null;
 		// --load= a save of the original's: the game it holds, as far as the loader reads it (docs/mechanics/savegame.md),

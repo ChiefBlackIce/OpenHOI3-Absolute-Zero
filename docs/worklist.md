@@ -36,9 +36,8 @@ Four choices sit under all of it:
 
 ## Next up
 
-**Observer games** (`mechanics/observer.md`): the lobby's button, the set-up window, the save and the end are built - the first
-of four steps agreed. **Left**, in this order: the map and the screens without fog of war, in what is drawn alone (the AI
-reads the knowledge stored, `CProvinceIntel` among it); a bar and a plain click on a province to look through its
+**Observer games** (`mechanics/observer.md`): the lobby's button, the set-up window, the save and the end, and the map and
+the screens without fog of war are built - two of four steps agreed. **Left**, in this order: a bar and a plain click on a province to look through its
 controller, the cost of making the screens again measured first; and an observer game recorded as a replay. Decided:
 nobody takes a country over from a watched game, and it is a game of one machine.
 

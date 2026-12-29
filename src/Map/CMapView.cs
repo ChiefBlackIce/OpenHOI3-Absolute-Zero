@@ -1344,7 +1344,7 @@ public partial class CMapView : Node2D
 		{
 			return 1f;
 		}
-		return CProvinceIntel.Level(_state, _state.Provinces[id], player) >= KnownWellLevel ? 1f : 0f;
+		return CShownIntel.Level(_state, _state.Provinces[id], player) >= KnownWellLevel ? 1f : 0f;
 	}
 
 	private const int KnownWellLevel = 2;

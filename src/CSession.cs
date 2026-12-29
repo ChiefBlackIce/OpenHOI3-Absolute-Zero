@@ -1538,7 +1538,11 @@ public partial class CSession : Node
 		_debugMenu.AddSwitch("Province readout", false, on => _provinceLabel.Visible = on);
 		// The original's console command debug fow, here for the countries played alone (intelligence.md, section 3;
 		// compatibility.md, entry 21), as a command.
-		_debugMenu.AddSwitch("Fog of war (debug fow)", State.FogOfWar, on => _simulation.Post(new CFogOfWarCommand(on)));
+		if (!State.Observed)
+		{
+			// A game watched has none to turn off (observer.md, section 4).
+			_debugMenu.AddSwitch("Fog of war (debug fow)", State.FogOfWar, on => _simulation.Post(new CFogOfWarCommand(on)));
+		}
 		// The original's console command cpaint, an editor switch left in the release (mapmodes.md, section 7).
 		_debugMenu.AddSwitch("Continent painting (cpaint)", false, on => _mapView.ContinentPainting = on);
 		// The hierarchy of a theatre without its garrisons, whose lines cover the rest (mapunits.md, section 8).
@@ -4096,7 +4100,7 @@ public partial class CSession : Node
 	/// behaviour or <c>wiki_intel</c> tick does, over a save's or a new game's on - <c>yes</c> and <c>no</c> too, another name left aside
 	/// (read by <c>Main</c> as the game is made; <c>docs/mechanics/wiki.md</c>, section 10),
 	/// <c>--observe=GER</c> starts a game nobody plays, or with <c>--load=</c> goes on with a save so, looked at through that
-	/// country first, the mod's set-up answering as its file says (<c>docs/mechanics/observer.md</c>, section 5),
+	/// country first, the mod's set-up answering as its file says (<c>docs/mechanics/observer.md</c>, section 6),
 	/// <c>--hash</c> prints the game's hash each midnight,
 	/// <c>--memory-report</c> writes a memory report into the logs folder once what stands before it is done
 	/// (<c>docs/mechanics/logs.md</c>, section 7),

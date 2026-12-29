@@ -1579,6 +1579,12 @@ next day holds `50163="Hard Soviets"`, `50165="Hard Allies"` and `HARD_AI_SOV` w
 next observer game began with the same two; Reset, Back, a loaded save watched, and the button greyed in Saved Games with
 none chosen. `--observe=GER --date=1967.12.30 --days=4`: the dialog comes past the end date, titled *Victory!* for the Allies.
 
+**Without fog of war** (`observer.md`, section 4), in the client: `--observe=GER --seed=7 --hash --days=3` gives the three midnights it gave
+with the fog drawn, so nothing of it reaches the game. A BlackICE game nobody played, saved on 1 July 1944, looked at through Sweden, at
+peace, near Königsberg: every German and Soviet unit with its type and figures and three battles with their markers, where the
+same save played as Sweden shows none of them and "?" in the province view; and through Germany, the Soviet Union's stocks, its whole
+research queue and its production on the intelligence screen.
+
 ## `replaycheck`
 
 `OpenHOI3.SaveCheck replaycheck <install> [date]` runs two new games hour by hour side by side to the date (1 February
