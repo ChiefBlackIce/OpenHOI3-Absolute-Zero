@@ -2322,6 +2322,10 @@ materials of its elements - 361 or 838 of them, one to an element - are held by 
 standing still never came to, and under Direct3D 12 the smallest buffer takes a block of 64 KB. They are let go of as the interface goes
 (`CSession.ReleaseMaterials`), in 1 or 2 ms: 3,118 MB before and 3,113 after.
 
+**With BlackICE's declared interface**, an export, January 1936 loaded and standing still, three countries clicked in turn fifteen times: 127 to 163 ms, the
+first 322; the video memory 893 MB before and 892 after. The materials of the interface language are shared by all that is drawn with them and are
+kept (`CUiMaterialBank.Held`).
+
 ## 49. The interface's own garbage, in play and as a page opens (2026-12-24)
 
 Looked through after the redesign of BlackICE's interface, on exports, silent, paused, with `--perf` and, for whose memory it was,
