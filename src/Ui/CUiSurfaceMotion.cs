@@ -157,15 +157,16 @@ public partial class CUiSurface
 	/// <summary>
 	/// Its <c>leave</c> begun where it stands: the window is held on the screen for its length, drawn going and taking no
 	/// pointer, for whoever hides it to free it after (<see cref="CGuiWindow.GoDeclared"/>). Answers that length in
-	/// seconds; nought where it declares none.
+	/// seconds; nought where it declares none. As its whole deck closes (<paramref name="withDeck"/>) a card under others goes
+	/// by its deck's <c>clear</c> instead: they go together, each from where it stands, and only the top one as if pressed.
 	/// </summary>
-	public float Go()
+	public float Go(bool withDeck = false)
 	{
 		if (_leaving)
 		{
 			return (float)Math.Max(0, CUiAnimationPlay.Length(_motion!) - (CUiAnimator.Now - _motionStart));
 		}
-		if (Animation("leave") is not { } leave)
+		if ((withDeck && Under ? Buried ? null : DeckAnimation("clear") : Animation("leave")) is not { } leave)
 		{
 			return 0f;
 		}

@@ -184,6 +184,8 @@ and a whole sentence after one with no stop at its end begins a new one. An elec
 has no slice of the pie either, where the original gives it one of a hundredth. A battle's names the units whole where the original cuts them to
 twenty letters (`ATTDETAIL`, `DEFDETAIL` with `CMessages.Whole` after them), and its sentence that goes on with the two sides ends with a colon.
 
+*Ours*, where a mod's declaration has a key for it: every popup of the deck closed at once, after a question (`uilanguage.md`, section 11.8). A popup closed so is closed as by its OK.
+
 ## 5. The log
 
 **The message log** is `messagelog_window` in the `menubar` window of `interface/menubar.gui`: a list

@@ -16,8 +16,8 @@ namespace OpenHOI3.Ui;
 /// </summary>
 public partial class CUiSurface
 {
-	/// <summary>The facts a card publishes: <c>deck_place</c>, <c>top</c> or <c>under</c>; <c>deck_count</c>; <c>deck_many</c>, whether there are others.</summary>
-	public const string PlaceFact = "deck_place", CountFact = "deck_count", ManyFact = "deck_many";
+	/// <summary>The facts a card publishes: <c>deck_place</c>, <c>top</c> or <c>under</c>; <c>deck_count</c>; <c>deck_many</c>, whether there are others; <c>deck_closes</c>, how many go as the whole deck is closed.</summary>
+	public const string PlaceFact = "deck_place", CountFact = "deck_count", ManyFact = "deck_many", ClosesFact = "deck_closes";
 
 	private CUiDeck? _deck;
 	private CUiDeckSpec? _spec;
@@ -79,8 +79,8 @@ public partial class CUiSurface
 		_deck?.Leave(this);
 	}
 
-	/// <summary>Its deck's count: so many cards over it, so many in all.</summary>
-	public void StandInDeck(int over, int count)
+	/// <summary>Its deck's count: so many cards over it, so many in all, and so many that go as the whole deck is closed.</summary>
+	public void StandInDeck(int over, int count, int closes)
 	{
 		if (_leaving)
 		{
@@ -106,6 +106,7 @@ public partial class CUiSurface
 		_window.Publish(PlaceFact, over == 0 ? "top" : "under");
 		_window.Publish(CountFact, count.ToString(System.Globalization.CultureInfo.InvariantCulture));
 		_window.Publish(ManyFact, count > 1 ? "yes" : "no");
+		_window.Publish(ClosesFact, closes.ToString(System.Globalization.CultureInfo.InvariantCulture));
 		_follow = true;
 		Wanted();
 	}
@@ -161,6 +162,15 @@ public partial class CUiSurface
 		_shift = new Vector2((float)(was.X - now.X), (float)(was.Y - now.Y));
 		_shiftSince = CUiAnimator.Now;
 		FollowDeck();
+	}
+
+	/// <summary>The action <c>deck = close</c>: the player is asked whether all its cards that may go shall, by the game that holds them.</summary>
+	private void AskToCloseDeck()
+	{
+		if (_deck is { Count: > 1 } deck && _spec is { } spec && !_leaving && !_backing && !Apart)
+		{
+			_client.Context.CloseDeck?.Invoke(spec.Name, deck.Holders());
+		}
 	}
 
 	private CUiRect Undragged() =>

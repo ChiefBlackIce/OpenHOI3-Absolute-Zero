@@ -31,6 +31,7 @@ public static class CUiWindowKind
 		CUiKeys.Motion("move") with { Doc = "how a card moves to its new place in it" },
 		Animation("raise") with { Doc = "as it becomes the top card" },
 		Animation("back") with { Doc = "before it is put at the back" },
+		Animation("clear") with { Doc = "how a card under others goes as the whole deck is closed, in place of its window's `leave`; at once without it", Capability = "deck_close" },
 	});
 
 	public static readonly CUiSchema Veil = new("a veil", new[]

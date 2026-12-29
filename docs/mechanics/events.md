@@ -386,6 +386,12 @@ those made before it.
 | `event_images` | the picture `gfx/pictures/events/` + `picture` + `.tga`; `GFX_event_no_image` (`GFX_prov_event_no_image`) where none is written or none loads |
 | `event_option<i>` | a button for each option, in file order and **with no cap**, made from the type `EventOptionButton` (`EventPOptionButton`) and saying the option's `name`, localised |
 
+*Ours*, where a mod's declaration has a key for it: **all the open events closed at once** (`uilanguage.md`, section 11.8; `CDeckCloser`). The original has no
+such key and closes no event unanswered; its one rule for an event nobody answers is its time running out, option 0 after four months (section 7), which says
+nothing of what the player wants now. So an event with one option is answered with it - what a press on it would do, and there is nothing else to press -, one with
+no option by option 0, which does nothing, and **one with a choice stays open**. Each answer is the command a press posts (`CSelectEventOptionCommand`), so a replay and
+a game between machines hold it as any other.
+
 **Button i** of n stands at x = the offset's x and **y = the window's height - (n + 1 - i) x the
 offset's y**, the offset being the position the file gives `event_option_offset`
 (`event_province_option_offset`): the last option always sits two steps above the bottom and more

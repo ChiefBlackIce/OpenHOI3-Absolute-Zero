@@ -57,6 +57,12 @@ public sealed class CGuiContext
 	/// </summary>
 	public System.Action<System.Collections.Generic.IReadOnlyList<Godot.Control>>? RaiseHolders { get; set; }
 
+	/// <summary>
+	/// Asks the player whether a whole deck of declared windows is to close, by its name and what holds its cards, the top one first
+	/// (<c>docs/mechanics/uilanguage.md</c>, section 11.8), and closes what may be; set by the game (<see cref="Screens.CDeckCloser"/>).
+	/// </summary>
+	public System.Action<string, System.Collections.Generic.IReadOnlyList<Ui.IUiDeckHolder>>? CloseDeck { get; set; }
+
 	/// <summary>The sound effects the screens built from these files play (<c>docs/mechanics/sound.md</c>); none in a tool.</summary>
 	public Audio.CSoundEffects? Sounds { get; set; }
 

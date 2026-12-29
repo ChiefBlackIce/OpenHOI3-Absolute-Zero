@@ -2023,3 +2023,5 @@ wrong before the font's own arithmetic was read.
   language is the one way a mod draws a window ([`uilanguage.md`](mechanics/uilanguage.md), 1 and 22; [`frontendlook.md`](mechanics/frontendlook.md), 10).
 - **An edit box shows that it is typed into** (the state `focus` of an `edit`, a caret in the letters' own colour), Escape empties and leaves a search box before it shuts anything, and **a list of `uneven` rows shows no row its filter left out**:
   the Technology search had shown lines of what was typed before under what is found, which no press chose ([`uilanguage.md`](mechanics/uilanguage.md), 9.3 and 10.3; [`technologyscreen.md`](mechanics/technologyscreen.md), 8).
+- **A whole deck of events or messages closed at once** (the action `deck = close`, a deck's `clear`, the fact `deck_closes`): asked for by the user, in the game's own yes-or-no dialog. A message goes, and an event with no more than one
+  option, answered with it by the command a press posts; an event with a choice stays, the question saying how many ([`uilanguage.md`](mechanics/uilanguage.md), 11.8; [`events.md`](mechanics/events.md), 10).

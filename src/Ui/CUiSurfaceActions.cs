@@ -43,7 +43,11 @@ public partial class CUiSurface
 				case "value":
 					break;                                  // what `act` hands the page
 				case "deck":
-					if (step.Value.Text is "out" or "in")
+					if (step.Value.Text == "close")
+					{
+						AskToCloseDeck();
+					}
+					else if (step.Value.Text is "out" or "in")
 					{
 						TakeOut(step.Value.Text == "out");
 					}

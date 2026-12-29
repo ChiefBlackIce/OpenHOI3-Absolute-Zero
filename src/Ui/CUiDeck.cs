@@ -96,9 +96,10 @@ public sealed class CUiDeck
 		List<CUiSurface> up = Up();
 		Top = up.Count > 0 ? up[^1] : null;
 		Count = up.Count;
+		int closes = up.Count(card => card.CardHolder is IUiDeckHolder { MayClose: true });
 		for (int i = up.Count - 1; i >= 0; i--)
 		{
-			up[i].StandInDeck(up.Count - 1 - i, up.Count);
+			up[i].StandInDeck(up.Count - 1 - i, up.Count, closes);
 		}
 		foreach (CUiSurface card in _cards.Where(card => card.Apart).ToList())
 		{
@@ -109,6 +110,9 @@ public sealed class CUiDeck
 	/// <summary>What holds the cards that move with one, in the order they are drawn: the deck's, or its own where it stands beside it.</summary>
 	public IReadOnlyList<Control> HoldersWith(CUiSurface card) =>
 		(card.Apart ? new List<CUiSurface> { card } : Up()).Select(each => each.CardHolder).OfType<Control>().ToList();
+
+	/// <summary>What holds the cards that are in it, the top one first: those beside it are not among them.</summary>
+	public IReadOnlyList<IUiDeckHolder> Holders() => Up().Select(card => card.CardHolder).OfType<IUiDeckHolder>().Reverse().ToList();
 
 	/// <summary>How many of its cards stand beside it.</summary>
 	public int Apart => _cards.Count(card => card.Apart);

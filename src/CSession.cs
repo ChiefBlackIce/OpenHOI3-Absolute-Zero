@@ -2042,6 +2042,9 @@ public partial class CSession : Node
 		var raised = new CRaisedDialogs();
 		raised.Setup(gui);
 		layer.AddChild(raised);
+		var closer = new CDeckCloser();
+		closer.Setup(gui);
+		layer.AddChild(closer);
 		if (_events is { } eventWindows)
 		{
 			eventWindows.Raised = raised;

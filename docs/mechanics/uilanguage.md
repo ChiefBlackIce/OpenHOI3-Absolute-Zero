@@ -1340,7 +1340,7 @@ in several places of the interface. So a deck is no container (the first draft h
 of a window, and every declared window up that names the deck is a card of it.**
 
     deck = { name = "events" shown = 3 step = 28 narrow = 9 shade = 0.18
-             move = { approach = 9 } raise = card_raised back = card_back }
+             move = { approach = 9 } raise = card_raised back = card_back clear = card_clear }
 
 - **Its order is the order the windows are drawn in**, which the engine gives them as it raises windows; the last drawn
   is the top card. It stands in its own `place`, the others behind it: each `step` higher and `narrow` further in at
@@ -1360,6 +1360,12 @@ of a window, and every declared window up that names the deck is a card of it.**
   where there is room - moved by itself, answered as ever, its fact `deck_place` now `out`; the next card opens in its place.
   **`deck = in`** puts it on top again. A card taken hold of comes over whatever other card it lies under. There
   `deck_count` and `deck_many` say what the deck still holds.
+- **`deck = close`** (the capability `deck_close`) asks whether the whole deck is to close, in the game's own yes-or-no dialog (`DefaultConfirm`), and on a yes closes
+  what may go: a message, and an event with no more than one option, which is taken (`events.md`, section 10). An event with a choice stays, a card
+  beside the deck is not touched, nor is one that came after the question. All go in one frame: the top card by its window's `leave`, those under it by the
+  deck's **`clear`** where they stand - at once without one -, so that none of them comes up on the way and one sound is heard. The fact **`deck_closes`** says how
+  many would go, 0 where every card waits for a choice. The words are the mod's: the dialog is told `asks`, `CLOSE_` and the deck's name in capitals, and says
+  `OPENHOI_ASK_HEAD_<asks>`, `OPENHOI_ASK_SAY_<asks>_ONE` or `_MANY` and, where some stay, `OPENHOI_ASK_STAY_<asks>_ONE` or `_MANY`, with `$COUNT$`.
 - `move` is how a card goes to a new place in it, `raise` plays as it becomes the top card, `back` before it is put at
   the back. A card that goes (`leave`) is no card from the moment it begins to: those under it close up behind it.
 - **It is dragged as one**, by its top card's `grip`; where it was put is forgotten with its last card.
@@ -1591,7 +1597,7 @@ A `key`'s `press`, and any node's `on_press`, is one of the registry's actions [
 | `call = "<handler>"` | calls the controller's handler of that name [lua] |
 | `close = yes` | shuts the window, as its own close does: by its screen, where that says how (`CGuiWindow.CloseAsked`: the order of battle, the lists of better types, the filter of traits, whose files have no such key), else by its own way out |
 | `sound = @sound.x` | plays it |
-| `deck = front`, `back`, `out`, `in` | puts the window at the front of its deck or at its back, takes it out to stand beside it, or puts it in again (11.8) |
+| `deck = front`, `back`, `out`, `in`, `close` | puts the window at the front of its deck or at its back, takes it out to stand beside it, puts it in again, or asks whether the whole deck is to close (11.8) |
 
 Several may stand in one `press = { ... }` block and run in the order written. One that would read the game
 (`press`, `open_screen`, `toggle_screen`, `toggle_page`, `act`) is kept while the interface is held and done as it is

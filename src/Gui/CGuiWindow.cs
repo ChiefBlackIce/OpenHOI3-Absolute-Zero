@@ -486,13 +486,14 @@ public partial class CGuiWindow : CGuiObject
 	/// seconds that takes, for whoever holds it to free it after; nought where it declares none or is not on the screen,
 	/// to be freed at once.
 	/// </summary>
-	public float GoDeclared()
+	/// <param name="withDeck">Whether its whole deck closes, and a card under others goes by its deck's <c>clear</c> (section 11.8).</param>
+	public float GoDeclared(bool withDeck = false)
 	{
 		if (OwnSurface is not { } surface || !IsInstanceValid(surface) || !IsVisibleInTree())
 		{
 			return 0f;
 		}
-		return surface.Go();
+		return surface.Go(withDeck);
 	}
 
 	/// <summary>
@@ -548,13 +549,13 @@ public partial class CGuiWindow : CGuiObject
 	/// What holds a window made for a moment - the window itself, or a node of a screen's around it - freed: once the
 	/// window's declared way out has played, else at once.
 	/// </summary>
-	public static void FreeGoing(Node holder, CGuiWindow? window)
+	public static void FreeGoing(Node holder, CGuiWindow? window, bool withDeck = false)
 	{
 		if (!IsInstanceValid(holder) || holder.IsQueuedForDeletion())
 		{
 			return;
 		}
-		float going = window is not null && IsInstanceValid(window) ? window.GoDeclared() : 0f;
+		float going = window is not null && IsInstanceValid(window) ? window.GoDeclared(withDeck) : 0f;
 		if (going > 0f && holder.IsInsideTree())
 		{
 			FreeAfter(holder, going + 0.05f);

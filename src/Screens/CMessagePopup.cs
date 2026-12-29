@@ -18,7 +18,7 @@ namespace OpenHOI3.Screens;
 /// with a "Goto" where the type has <c>option</c>. Any button closes it; a message of an event or a
 /// decision goes to nothing. See <c>docs/mechanics/messages.md</c>, section 4.
 /// </summary>
-public sealed partial class CMessagePopup : Control
+public sealed partial class CMessagePopup : Control, Ui.IUiDeckHolder
 {
 	public const string WindowName = "DefaultPopup";
 	public const string CombatWindowName = "CombatStartPopup";
@@ -365,7 +365,15 @@ public sealed partial class CMessagePopup : Control
 
 	private bool _closed;
 
-	public void Close()
+	/// <summary>A report asks nothing: it may go with its deck.</summary>
+	public bool MayClose => !_closed;
+
+	/// <summary>Closed with its whole deck, as by its OK.</summary>
+	public void CloseWithDeck() => Close(withDeck: true);
+
+	public void Close() => Close(withDeck: false);
+
+	private void Close(bool withDeck)
 	{
 		if (_closed)
 		{
@@ -375,7 +383,7 @@ public sealed partial class CMessagePopup : Control
 		Closed?.Invoke();
 		if (Window is { IsDeclared: true })
 		{
-			CGuiWindow.FreeGoing(this, Window);
+			CGuiWindow.FreeGoing(this, Window, withDeck);
 			return;
 		}
 		// Hidden first where a mod gives it a way out, and gone once that has played: the picture of the window that

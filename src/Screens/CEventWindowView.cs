@@ -19,7 +19,7 @@ namespace OpenHOI3.Screens;
 /// a button for each option, which cannot be pressed for the first second. Pressing one answers the
 /// event. See <c>docs/mechanics/events.md</c>, section 10.
 /// </summary>
-public sealed partial class CEventWindowView : Control
+public sealed partial class CEventWindowView : Control, Ui.IUiDeckHolder
 {
 	/// <summary>How long the buttons wait before they may be pressed, in seconds of real time.</summary>
 	public const double Lockout = 1.0;
@@ -170,7 +170,7 @@ public sealed partial class CEventWindowView : Control
 	/// The window put away: at once, or where a mod gives it a way out, hidden and gone once that has played - the
 	/// picture of the window that plays it stands under this node.
 	/// </summary>
-	public void Dismiss()
+	public void Dismiss(bool withDeck = false)
 	{
 		if (_dismissed)
 		{
@@ -180,7 +180,7 @@ public sealed partial class CEventWindowView : Control
 		if (_window is { IsDeclared: true })
 		{
 			// A window a mod declares goes by its own leave, begun as it was answered where it was (uilanguage.md, section 14).
-			CGuiWindow.FreeGoing(this, _window);
+			CGuiWindow.FreeGoing(this, _window, withDeck);
 			return;
 		}
 		if (_window is { HasMotion: true } window && IsInsideTree())
@@ -301,7 +301,19 @@ public sealed partial class CEventWindowView : Control
 	/// <summary>A declared window's fact that an option of its event has been taken: the one <c>chosen</c>.</summary>
 	private const string AnsweredFact = "answered";
 
-	private void Choose(int option)
+	/// <summary>Whether its event may be answered without being looked at (<see cref="CDeckClosing.MayClose"/>).</summary>
+	public bool MayClose => !_answered && !_dismissed && CDeckClosing.MayClose(Open.Event, asks: Chosen is null);
+
+	/// <summary>Closed with its whole deck: its one option taken, as by a press on it - not where its time ran out while the player was asked.</summary>
+	public void CloseWithDeck()
+	{
+		if (MayClose && (Chosen is not null || _simulation.State.OpenEvents.Contains(Open)))
+		{
+			Choose(0, withDeck: true);
+		}
+	}
+
+	private void Choose(int option, bool withDeck = false)
 	{
 		if (_answered)
 		{
@@ -315,7 +327,7 @@ public sealed partial class CEventWindowView : Control
 		if (Chosen is not null)
 		{
 			// A playback's window: a click puts it away, and answers nothing.
-			Dismiss();
+			Dismiss(withDeck);
 			return;
 		}
 		_simulation.Post(new CSelectEventOptionCommand(Open.Event, Open.Scope, option));
@@ -323,9 +335,12 @@ public sealed partial class CEventWindowView : Control
 		// once, as it did.
 		if (_window is { IsDeclared: true } declared)
 		{
-			_options[option].Chosen = true;
+			if (option < _options.Count)
+			{
+				_options[option].Chosen = true;
+			}
 			declared.Publish(AnsweredFact, "yes");
-			if (declared.GoDeclared() <= 0f)
+			if (declared.GoDeclared(withDeck) <= 0f)
 			{
 				Visible = false;
 			}
