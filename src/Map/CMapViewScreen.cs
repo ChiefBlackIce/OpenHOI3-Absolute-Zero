@@ -21,6 +21,7 @@ public partial class CMapView
 		public static readonly Godot.StringName N_grade_lights = "grade_lights";
 		public static readonly Godot.StringName N_grade_shadows = "grade_shadows";
 		public static readonly Godot.StringName N_grain = "grain";
+		public static readonly Godot.StringName N_grain_moves = "grain_moves";
 		public static readonly Godot.StringName N_tilt_shift = "tilt_shift";
 		public static readonly Godot.StringName N_vignette = "vignette";
 		public static readonly Godot.StringName N_vignette_from = "vignette_from";
@@ -78,6 +79,7 @@ public partial class CMapView
 		_screenMaterial!.SetShaderParameter(ShaderNamesMapViewScreen.N_tilt_shift, look.TiltShift * lean);
 		_screenMaterial.SetShaderParameter(ShaderNamesMapViewScreen.N_vignette, look.Vignette);
 		_screenMaterial.SetShaderParameter(ShaderNamesMapViewScreen.N_grain, look.Grain);
+		_screenMaterial.SetShaderParameter(ShaderNamesMapViewScreen.N_grain_moves, Gui.CInterfaceMotion.Animations ? 1f : 0f);
 		_screenMaterial.SetShaderParameter(ShaderNamesMapViewScreen.N_grade, look.Grade);
 		_screenMaterial.SetShaderParameter(ShaderNamesMapViewScreen.N_focus_blur, Focus.Blur);
 		_screenMaterial.SetShaderParameter(ShaderNamesMapViewScreen.N_focus_dark, Focus.Dark);

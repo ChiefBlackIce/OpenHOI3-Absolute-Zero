@@ -9,6 +9,7 @@ uniform float tilt_shift = 0.0;   // the blur along the top and bottom margins, 
 uniform float vignette = 0.0;     // how dark the corners
 uniform float vignette_from = 0.35; // how far from the middle they begin
 uniform float grain = 0.0;        // the grain's strength
+uniform float grain_moves = 1.0;  // whether it is another each frame: nought where the player wants nothing to move
 uniform float grade = 0.0;        // how far shadows go cold and lights warm
 uniform vec3 grade_shadows = vec3(0.90, 0.96, 1.10); // what the shadows are taken towards
 uniform vec3 grade_lights = vec3(1.07, 1.0, 0.90);   // and the lights
@@ -33,6 +34,6 @@ void fragment() {
 	c *= 1.0 - vignette * smoothstep(vignette_from, 1.0, length(centred) * 1.25);
 	c = mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), focus_grey);
 	c *= 1.0 - focus_dark;
-	c += (hash(uv / SCREEN_PIXEL_SIZE + fract(TIME) * 61.7) - 0.5) * grain;
+	c += (hash(uv / SCREEN_PIXEL_SIZE + fract(TIME * grain_moves) * 61.7) - 0.5) * grain;
 	COLOR = vec4(c, 1.0);
 }
