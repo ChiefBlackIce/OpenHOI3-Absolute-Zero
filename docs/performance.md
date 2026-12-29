@@ -2276,6 +2276,9 @@ the spread. The sectors' own step takes 190 ms of a worker's time a day against 
 The rules of a campaign (`mechanics/sectors.md`, 4.1), Germany and the Soviet Union at war on 9 October 1941, the two in turn: 2,333, 2,380 and 2,468 ms a day before, 2,355, 2,248 and 2,435 with, within
 the spread. The sectors' own step takes 241 ms of a worker's time a day against 141.
 
+Who stands in another corps' sector (`mechanics/sectors.md`, 6.5), from 1 September 1939, a weekly look among the three days, the two in turn: 2,112, 2,051 and 2,183 ms a day
+before, 2,068, 1,936 and 1,933 with - no slower; an hour that turns a day 413 to 436 ms before and 408 to 431 with, the garbage 377 and 378 MB a day.
+
 ## 46. What observer games cost any other
 
 `profile <install> 3 warm=1 hash` of a BlackICE game nobody played, saved on 1 January 1945, the two builds in turn: 2,681, 2,631
