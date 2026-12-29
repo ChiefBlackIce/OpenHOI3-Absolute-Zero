@@ -33,7 +33,8 @@ public static class CDivisionNames
 		var kept = new StringBuilder();
 		foreach (char letter in scheme ?? "")
 		{
-			if (!char.IsControl(letter) && !Refused.Contains(letter))
+			// Not char.IsControl: a text is held as its Windows-1252 bytes, which have letters at 0x80 to 0x9F, a Š among them.
+			if (letter is >= ' ' and not '\x7F' && !Refused.Contains(letter))
 			{
 				kept.Append(letter);
 			}

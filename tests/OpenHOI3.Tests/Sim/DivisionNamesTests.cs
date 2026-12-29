@@ -102,6 +102,8 @@ public class DivisionNamesTests
 	{
 		CGameState state = State(out CCountry germany);
 		Assert.Equal("#. Sturm", CDivisionNames.Clean(" #. \"Sturm\"{\n}§ "));
+		// Windows-1252's letters where Latin-1 has controls, as the box holds them: a S with a caron, an oe, a dash.
+		Assert.Equal("#. \u008Akoda \u009C \u0096", CDivisionNames.Clean("#. \u008Akoda\u007F \u009C \u0096\t"));
 		CCommand sent = CWire.Read(CWire.Write(new CSetDivisionNamesCommand(Ger, 3, "#. Sturm", 5)), state);
 		Assert.True(sent.MayExecute(state));
 		sent.Execute(state);

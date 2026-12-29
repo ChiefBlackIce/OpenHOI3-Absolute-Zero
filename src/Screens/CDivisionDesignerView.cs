@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Godot;
 using OpenHOI3.Gui;
 using OpenHOI3.Interface.Screens;
 using OpenHOI3.Interface.Tooltips;
@@ -228,6 +229,22 @@ public partial class CDivisionDesignerView : CBuilderWindow
 		if (editor.FindButton(CDivisionNaming.CancelName) is { } cancel)
 		{
 			cancel.Pressed += CloseNamesEditor;
+		}
+	}
+
+	/// <summary>
+	/// A character neither box takes - a letter in the number's, a quotation mark in the text's - goes no further while one
+	/// of them has the keyboard: the designer's own Close has the shortcut <c>c</c>, and the space bar starts the clock.
+	/// The boxes, being under this in the tree, are asked first.
+	/// </summary>
+	public override void _Input(InputEvent @event)
+	{
+		if (@event is InputEventKey { Pressed: true } key && (key.Unicode >= ' ' || key.Keycode == Key.Space)
+			&& (!key.CtrlPressed || key.AltPressed)
+			&& (_namesText?.HasKeyboard == true || _namesFirst?.HasKeyboard == true)
+			&& Context.TypingElsewhere?.Invoke() != true)
+		{
+			GetViewport().SetInputAsHandled();
 		}
 	}
 
