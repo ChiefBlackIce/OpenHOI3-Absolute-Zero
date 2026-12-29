@@ -1723,9 +1723,10 @@ public partial class Main : Control
 	private async Task StartSession(CLoadingScreen screen, FrontEnd.CPreparedGame game, Debug.CSessionCarry? carried = null,
 		CReplayFile? replayFile = null, bool switched = false, IReadOnlyList<CCountryTag>? arriving = null)
 	{
-		if (game.State.Observed && game.State.Replay is null)
+		if (game.State.Replay is null && _net is not Multiplayer.CNetHost { RecordWanted: true })
 		{
-			// Not recorded: it goes another way from here than the recording its save came of, and its own saves name none.
+			// Not recorded: it goes another way from here than the recording its save came of, and its own saves name none. A
+			// host's to be recorded is so from the game sent at its first frame, and names the place as its parent then.
 			game.State.ReplayLink = null;
 		}
 		// The songs, read against the game's own names; a session made again around the same game keeps the music as it is.

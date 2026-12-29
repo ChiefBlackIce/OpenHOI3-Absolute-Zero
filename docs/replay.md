@@ -412,6 +412,10 @@ On Play (`Main.BeginRecording`):
   a `.start` made with `--recordreplay` and gone in one made after the change, whose tree is a plain new game's. **A
   recording begun before that keeps the fault**: its start is what it is.
 
+**A game played on from a save without the rule forgets the place the save names** (`Main.StartSession`), a game watched too: it
+goes another way than the recording, so its own saves name none and offer no replay, where they once offered the one
+that ends at the older save.
+
 **The game recorded is always one loaded from a save, on a Lua begun afresh** - *ours*, because that is the one thing a
 playback can make again: what the lobby made a new game from - its bookmark, its victory conditions, whatever a later
 lobby option adds - is all in the save, and the mod's Lua holds nothing of the front end's making of worlds. The price
@@ -841,7 +845,6 @@ export and import.
 - **Going on from a save** the recording goes on from the place the save names, whoever played before and after: a
   watched game may be taken up by a player and a played one watched, and each recording of the chain says which it is. A
   playback gives each save it loads up to be watched, or to the player, as the game was (`CObserverGame.TakeUpLoaded`).
-- **A watched game not recorded** forgets the place its save names, so that its own saves offer no replay that is not theirs.
 - **Watched again**, the parts that were watched have no fog of war and those somebody played have it, by the country looked
   through. In a watched part a click on a province looks through its holder, and the bar's *Change country*
   makes the interface alone again as that click does, with the map moved to the country's capital (section 16 has the slower way of a
