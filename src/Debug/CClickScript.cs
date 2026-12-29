@@ -750,7 +750,7 @@ public sealed class CClickScript
 				bool inwards = notches.Dequeue().Inwards;
 				MouseButton button = inwards ? MouseButton.WheelUp : MouseButton.WheelDown;
 				CCameraLog.Notch(inwards);
-				_host.GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = button, Pressed = true, Position = at, GlobalPosition = at }, true);
+				_host.GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = button, Pressed = true, AltPressed = Input.IsKeyPressed(Key.Alt), Position = at, GlobalPosition = at }, true);
 				_host.GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = button, Pressed = false, Position = at, GlobalPosition = at }, true);
 			}
 			await Frames(1);
