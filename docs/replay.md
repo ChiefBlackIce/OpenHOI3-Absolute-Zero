@@ -829,6 +829,27 @@ of the game is left out of the copy; a crossing every few months while recording
 time, and the game recorded parting further from an unrecorded one; and saves that lose nothing (`enhanced.md`, *A
 whole game's replay*), which would make every save a start.
 
+## 19. A game nobody played, recorded and watched again
+
+An observer game (`mechanics/observer.md`) is recorded by the lobby's rule *Record a replay* as a game somebody plays is, and
+everything of sections 10 to 18 holds for it: beside its saves, across loads, watched from the lobby, the bar with its saves,
+export and import.
+
+- **What the recording holds of it**: that it was watched (`observed` in the header), nobody as playing, and the stand-in with the
+  answers of its events. **A new game's set-up is over before the recording begins** - the stand-in's decisions are in the
+  recording's start, which holds the game as entered - and it is saved and loaded once as it begins, as every recorded new game is.
+- **Going on from a save** the recording goes on from the place the save names, whoever played before and after: a
+  watched game may be taken up by a player and a played one watched, and each recording of the chain says which it is. A
+  playback gives each save it loads up to be watched, or to the player, as the game was (`CObserverGame.TakeUpLoaded`).
+- **A watched game not recorded** forgets the place its save names, so that its own saves offer no replay that is not theirs.
+- **Watched again**, the parts that were watched have no fog of war and those somebody played have it, by the country looked
+  through. In a watched part a click on a province looks through its holder, and the bar's *Change country*
+  makes the interface alone again as that click does, with the map moved to the country's capital (section 16 has the slower way of a
+  game that was played). The country chosen stays across the loads and a move to another save.
+- **The victory dialog does not come up**: a playback ends where its recording does.
+
+**Checked**: `savecheck.md`, `headless`, *An observer game*, *Recorded*.
+
 ## Not established
 
 - **A playback of nine months ends a little off the game that was played**. The user's Ireland game,

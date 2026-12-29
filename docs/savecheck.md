@@ -1591,6 +1591,16 @@ Looked at besides: the production screen of the country clicked, the diplomatic 
 nothing, Versailles held by Germany looking through Germany, the victory dialog up again after a change, and BlackICE's Utility
 staying open and naming the new country.
 
+**Recorded** (`replay.md`, section 19), in the client on BlackICE with `--recordreplay`, each chain played back with
+`--replay=<its last save> --hash`: a new game watched for three days, saved, loaded and watched for two more, **5 of 5
+midnights**; a game played as Germany for two days, its save watched for two, **4 of 4**, and with `replaysave` the
+same; a watched game's save played on as Germany for two, **5 of 5**. From the lobby by `--click`: the rule ticked and Observer
+game pressed records, and Watch replay on such a save plays it back. While played back, Sweden, Germany and the
+Soviet Union clicked with the clock running and Argentina chosen on the bar, the next save then loaded and run on from: the midnights
+the same, Argentina still looked through. And on an export a BlackICE game nobody played, saved on 1 July 1944, recorded to the 8th
+with the clock at the top speed and two countries clicked: **7 of 7**; in 20 seconds of such running, recorded and not, both
+come to 5 July, two runs of each.
+
 ## `replaycheck`
 
 `OpenHOI3.SaveCheck replaycheck <install> [date]` runs two new games hour by hour side by side to the date (1 February

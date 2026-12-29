@@ -5,6 +5,7 @@ using OpenHOI3.Sim.Commands;
 using OpenHOI3.Sim.Countries;
 using OpenHOI3.Sim.Events;
 using OpenHOI3.Sim.Provinces;
+using OpenHOI3.Sim.Replay;
 
 namespace OpenHOI3.Sim.Observer;
 
@@ -56,11 +57,16 @@ public static class CObserverGame
 			}
 		}
 		state.Observed = true;
-		// The game goes another way from here than the recording the save came of, and is not recorded itself.
-		state.ReplayLink = null;
 		applyChoices();
 		// Each country's modifier by the difficulty it is now played at.
 		Modifiers.CCountryModifiers.Rebuild(state);
+	}
+
+	/// <summary>A save just loaded, given to be watched as the game a recording was made of was (<c>docs/replay.md</c>, section 19).</summary>
+	public static void TakeUpLoaded(CGameState state, CReplayHeader recorded, Action applyChoices)
+	{
+		TakeUpLoaded(state, recorded.StandIns is { Count: > 0 } standIns ? standIns[0] : null,
+			recorded.StandInAnswers ?? Array.Empty<KeyValuePair<int, string>>(), applyChoices);
 	}
 
 	/// <summary>A save of a game watched that somebody now plays: no stand-in any more, the set-up it did staying done.</summary>

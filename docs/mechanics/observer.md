@@ -74,7 +74,8 @@ chosen.
     with no loading screen - where the replay bar's change of country makes the whole session again (`replay.md`, section 16).
     The session stays, so a `--click=` script goes on in the new country.
 
-**Not built**: a recording of an observer game: the lobby's rule to record is passed over.
+- **Recorded** by the lobby's rule *Record a replay*, as a game played is, and watched again from its saves without fog of war and
+  with the same click on a province (`replay.md`, section 19).
 
 ## 4. No fog of war
 

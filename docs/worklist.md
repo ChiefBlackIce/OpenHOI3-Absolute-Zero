@@ -37,9 +37,9 @@ Four choices sit under all of it:
 ## Next up
 
 **Observer games** (`mechanics/observer.md`): the lobby's button, the set-up window, the save and the end, and the map and
-the screens without fog of war, and a click on a province to look through its holder are built - three of four steps agreed.
-**Left**: an observer game recorded as a replay. Decided: no bar like the replay's, nobody takes a country over from a
-watched game, and it is a game of one machine.
+the screens without fog of war, a click on a province to look through its holder, and its recording as a replay (`replay.md`,
+section 19) are built - all four steps agreed. Decided: no bar like the replay's, nobody takes a country over from a
+watched game, it is a game of one machine, and an open country screen closes the map to the click.
 
 **The AI's commands kept together on the front**, the choice `front_sectors` (`mechanics/sectors.md`): built and measured
 with `SaveCheck cohesion` and `headless attaches=` (its section 10). BlackICE plays it. **Left**: the attack still picks

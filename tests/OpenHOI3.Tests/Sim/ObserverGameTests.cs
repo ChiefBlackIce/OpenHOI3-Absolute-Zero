@@ -7,6 +7,7 @@ using OpenHOI3.Sim.Commands;
 using OpenHOI3.Sim.Countries;
 using OpenHOI3.Sim.Observer;
 using OpenHOI3.Sim.Provinces;
+using OpenHOI3.Sim.Replay;
 using OpenHOI3.Sim.Rules;
 
 namespace OpenHOI3.Tests.Sim;
@@ -93,6 +94,26 @@ public class ObserverGameTests
 		Assert.Equal(new[] { Ger }, loaded.Played);
 		// And a game played, or a faithful one, says nothing of it in its save.
 		Assert.DoesNotContain(CSaveObserver.Key, CSaveWriter.Write(loaded));
+	}
+
+	[Fact]
+	public void A_playback_gives_a_players_save_to_be_watched_as_its_recording_says()
+	{
+		CGameState state = State();
+		CSetPlayedCommand.Take(state, state.Country(Ger)!);
+		// Where the save stands in its recording is kept: the watched game's recording goes on from there.
+		state.ReplayLink = new CReplayLink("a", 2);
+		bool applied = false;
+
+		CObserverGame.TakeUpLoaded(state, new CReplayHeader(Array.Empty<CCountryTag>(), 1, StandIns: new[] { Bol },
+			StandInAnswers: Answers, Observed: true), () => applied = true);
+
+		Assert.True(state.Observed);
+		Assert.True(applied);
+		Assert.Empty(state.Played);
+		Assert.Equal(new[] { Bol }, state.StandIns);
+		Assert.Equal("Hard Soviets", state.StandInAnswers[50163]);
+		Assert.Equal(new CReplayLink("a", 2), state.ReplayLink);
 	}
 
 	[Fact]

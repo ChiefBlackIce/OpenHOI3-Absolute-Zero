@@ -805,7 +805,7 @@ public partial class Main : Control
 		// A game the lobby's rule says to record is recorded beside its saves from here (docs/replay.md, section 10).
 		CReplayFile? recording = null;
 		if (_net is null && hostAs is null && game.State.Rules.Enhanced && game.State.GamePlay.RecordReplay
-			&& game.State.Played.Count > 0)
+			&& (game.State.Played.Count > 0 || game.State.Observed))
 		{
 			recording = await screen.Work("", () => BeginRecording(ref game, loadedFrom, files));
 		}
@@ -883,7 +883,11 @@ public partial class Main : Control
 		}
 		Sim.CGameState? made = game.State;
 		string store = ReplayStore;
-		CCountryTag chosen = made.Played.First();
+		// Nobody's in a game watched, whose stand-in and answers are kept in the recording instead (docs/replay.md, section 19).
+		CCountryTag? chosen = made.Observed ? null : made.Played.First();
+		bool observed = made.Observed;
+		List<CCountryTag>? standIns = observed ? made.StandIns.ToList() : null;
+		List<KeyValuePair<int, string>>? answers = observed ? made.StandInAnswers.ToList() : null;
 		List<int> options = FrontEnd.CLobbyOptions.Values(made.GamePlay, made.Automation);
 		CReplayLink? parent = loadedFrom is not null && made.ReplayLink is { } link
 			&& System.IO.File.Exists(Content.Replays.CReplayStore.PathOf(store, link.Segment)) ? link : null;
@@ -899,7 +903,7 @@ public partial class Main : Control
 		}
 		else
 		{
-			if (!made.LoadedFromSave)
+			if (!made.LoadedFromSave && game.Simulation is null)
 			{
 				// A new game is entered before it is written: its first frame is where every country's units are put under
 				// the theatres they stand in (agents.md, section 2.1), and a save keeps nothing of a sort still owed - a
@@ -914,7 +918,7 @@ public partial class Main : Control
 		// its playthrough record and the record's file (playthrough.md, section 4.3) - the game read again is the one played.
 		game.AiScripts.Dispose();
 		made.Playthrough.Dispose();
-		game = game with { State = null!, AiScripts = null! };
+		game = game with { State = null!, AiScripts = null!, Simulation = null };
 		made = null;
 		string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"openhoi3_replay_{System.Environment.ProcessId}.hoi3");
 		System.IO.File.WriteAllBytes(path, save);
@@ -922,26 +926,31 @@ public partial class Main : Control
 		Sim.CGameState state;
 		try
 		{
-			state = LoadRecorded(path, parent is null ? chosen : null, game.Localisation, game.Map, scripts);
+			state = LoadRecorded(path, parent is null ? chosen : null, game.Localisation, game.Map, scripts, standIns, answers);
 		}
 		finally
 		{
 			System.IO.File.Delete(path);
 		}
-		if (parent is not null)
+		var header = new CReplayHeader(chosen is { } who ? new[] { who } : System.Array.Empty<CCountryTag>(), state.Seed, name, parent,
+			MadeWith(), options, PlayChecksum: playChecksum, StandIns: standIns, StandInAnswers: answers, Observed: observed);
+		void ApplyOptions() => FrontEnd.CLobbyOptions.Apply(options, state.GamePlay, state.Automation);
+		if (parent is not null && observed)
 		{
-			Sim.Commands.CSetPlayedCommand.TakeUpLoaded(state, chosen,
-				() => FrontEnd.CLobbyOptions.Apply(options, state.GamePlay, state.Automation));
+			Sim.Observer.CObserverGame.TakeUpLoaded(state, header, ApplyOptions);
+		}
+		else if (parent is not null && chosen is { } player)
+		{
+			Sim.Commands.CSetPlayedCommand.TakeUpLoaded(state, player, ApplyOptions);
 		}
 		else
 		{
-			FrontEnd.CLobbyOptions.Apply(options, state.GamePlay, state.Automation);
+			ApplyOptions();
 		}
 		// The save read again carries the rule it was written with: the record follows the lobby's, as Play made it.
 		state.Playthrough.FollowRule(state);
 		state.ReplayLink = parent;
-		(CReplayFile file, CReplay recording) = Content.Replays.CReplayStore.Begin(store,
-			new CReplayHeader(state.Played.ToList(), state.Seed, name, parent, MadeWith(), options, PlayChecksum: playChecksum));
+		(CReplayFile file, CReplay recording) = Content.Replays.CReplayStore.Begin(store, header with { Played = state.Played.ToList() });
 		state.Replay = recording;
 		GD.Print($"Replay: recording {name}" + (parent is null ? ", from a start of its own." : $", on from {parent.Text}."));
 		game = game with { State = state, AiScripts = scripts };
@@ -979,10 +988,11 @@ public partial class Main : Control
 
 	/// <summary>A save's file loaded as a game, played by <paramref name="played"/> or else by the save's own player.</summary>
 	private Sim.CGameState LoadRecorded(string path, CCountryTag? played, CLocalisation localisation, Content.Map.CMap map,
-		OpenHOI3.Lua.CAiScripts scripts)
+		OpenHOI3.Lua.CAiScripts scripts, IEnumerable<CCountryTag>? standIns, IEnumerable<KeyValuePair<int, string>>? answers)
 	{
 		Content.Definitions.CCountries countries = Content.Definitions.CCountries.Load(_directories, localisation);
-		return Content.Saves.CSaveLoader.Load(_directories, map, localisation, countries, path, played, scripts).State;
+		return Content.Saves.CSaveLoader.Load(_directories, map, localisation, countries, path, played, scripts,
+			standIns: standIns, standInAnswers: answers).State;
 	}
 
 	/// <summary>The recordings a playback of a save goes through, and which of them is being played.</summary>
@@ -1223,7 +1233,11 @@ public partial class Main : Control
 					FrontEnd.CLobbyOptions.Apply(options, state.GamePlay, state.Automation);
 				}
 			}
-			if (!first && segment.Header.Played.Count > 0)
+			if (!first && segment.Header.Observed)
+			{
+				Sim.Observer.CObserverGame.TakeUpLoaded(state, segment.Header, ApplyOptions);
+			}
+			else if (!first && segment.Header.Played.Count > 0)
 			{
 				Sim.Commands.CSetPlayedCommand.TakeUpLoaded(state, segment.Header.Played[0], ApplyOptions);
 			}
@@ -1475,7 +1489,8 @@ public partial class Main : Control
 			// Hosted by --host: recorded as the lobby's rule has a hosted game recorded.
 			switchedHost.RecordWanted = true;
 		}
-		if (file is null && _net is null && CSession.UserArguments().Contains("--recordreplay") && prepared.State.Played.Count > 0)
+		if (file is null && _net is null && CSession.UserArguments().Contains("--recordreplay")
+			&& (prepared.State.Played.Count > 0 || prepared.State.Observed))
 		{
 			if (prepared.State.Rules.Enhanced)
 			{
@@ -1624,7 +1639,7 @@ public partial class Main : Control
 		}
 		GD.Print(taken is null
 			? $"Multiplayer: loading the game sent, {bytes.Length / 1024} KiB, played by {string.Join(", ", played)}."
-			: $"Replay: loading the game to play back, {bytes.Length / 1024} KiB, played by {string.Join(", ", played)}.");
+			: $"Replay: loading the game to play back, {bytes.Length / 1024} KiB, played by {(played.Count == 0 ? "nobody" : string.Join(", ", played))}.");
 		CReplayFile? takenFile = null;
 		// A host whose game is to be recorded begins a recording with each game it loads (docs/replay.md, section 14).
 		if (taken is null && _net is Multiplayer.CNetHost recordingHost && recordingHost.RecordWanted)
@@ -1708,6 +1723,11 @@ public partial class Main : Control
 	private async Task StartSession(CLoadingScreen screen, FrontEnd.CPreparedGame game, Debug.CSessionCarry? carried = null,
 		CReplayFile? replayFile = null, bool switched = false, IReadOnlyList<CCountryTag>? arriving = null)
 	{
+		if (game.State.Observed && game.State.Replay is null)
+		{
+			// Not recorded: it goes another way from here than the recording its save came of, and its own saves name none.
+			game.State.ReplayLink = null;
+		}
 		// The songs, read against the game's own names; a session made again around the same game keeps the music as it is.
 		IReadOnlyList<CSong>? songs = null;
 		if (carried is null)

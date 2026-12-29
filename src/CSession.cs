@@ -356,12 +356,17 @@ public partial class CSession : Node
 		{
 			return;
 		}
-		// Not inside the click, which the interface about to go is still part of.
+		LookThroughSoon(holder);
+	}
+
+	/// <summary>Another country looked through once the frame has ended: not inside the click, which the interface about to go is still part of.</summary>
+	private void LookThroughSoon(CCountryTag tag)
+	{
 		if (_lookNext is null)
 		{
 			CallDeferred(MethodName.LookThroughNext);
 		}
-		_lookNext = holder;
+		_lookNext = tag;
 	}
 
 	/// <summary>
@@ -379,6 +384,13 @@ public partial class CSession : Node
 		// Hours running beside the frame are done first, and what they told goes to the interface that was up.
 		CollectHours(finish: true);
 		HoldInterface(false);
+		if (_crossing || _handedOver)
+		{
+			// Those hours ended a playback's recording, or another session is on its way: that one is looked at through the country.
+			_lookNext = null;
+			LookChosen?.Invoke(tag);
+			return;
+		}
 		var clock = Stopwatch.StartNew();
 		Player = country;
 		_enteredAs = tag;
@@ -505,6 +517,19 @@ public partial class CSession : Node
 
 	private void LookThroughAnother(CCountryTag tag)
 	{
+		if (State.Observed)
+		{
+			// A recorded game that was watched: the interface alone is made again, as at a click on the map.
+			if (tag != Player?.Tag)
+			{
+				if (State.Country(tag)?.ActingCapital is > 0 and var seat)
+				{
+					_mapView.CentreOn(seat);
+				}
+				LookThroughSoon(tag);
+			}
+			return;
+		}
 		_enteredAs = tag;
 		_keepSimulation = true;
 		// The map goes to the country's capital, at the height it stands at; the next session takes the view over.
@@ -800,7 +825,9 @@ public partial class CSession : Node
 	/// </summary>
 	private void CheckTheGamesEnd()
 	{
-		if (_gui is null || _endGame is not null || !(_simulation.TakesCommands || State.Observed) || Player is null)
+		// A playback comes to no end but its recording's, a watched game's too.
+		if (_gui is null || _endGame is not null || State.Replay is { IsReplaying: true } && Net is null
+			|| !(_simulation.TakesCommands || State.Observed) || Player is null)
 		{
 			return;
 		}
