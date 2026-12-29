@@ -187,6 +187,23 @@ public class OwnEffectSaveTests
 	}
 
 	[Fact]
+	public void What_was_lost_and_taken_while_the_clock_stood_is_still_to_be_told_after_a_load()
+	{
+		CGameState state = State(out _);
+		state.LostThisHour.Add(new CUnitLoss("Bismarck (BB)", Ger, 1));
+		state.LostThisHour.Add(new CUnitLoss("Tirpitz (BB)", Ger, 1));
+		state.CapturedThisHour.Add(new CProvinceCapture(1, Ger, Pol));
+		state.CapturedThisHour.Add(new CProvinceCapture(1, Pol, null));
+
+		ClausewitzNode save = ClausewitzParser.Parse(CSaveWriter.Write(state));
+		CGameState loaded = State(out _);
+		CSaveHourEvents.Read(loaded, save.Get(CSaveHourEvents.Key)!, new CSaveReport());
+
+		Assert.Equal(state.LostThisHour, loaded.LostThisHour);
+		Assert.Equal(state.CapturedThisHour, loaded.CapturedThisHour);
+	}
+
+	[Fact]
 	public void A_leader_brought_down_to_no_skill_stays_there_over_an_enhanced_load_alone()
 	{
 		CLeader Loaded(bool enhanced)
@@ -217,7 +234,7 @@ public class OwnEffectSaveTests
 		germany.ActiveLeaders.Add(new CLeader(8) { Rank = 1 });
 		germany.Constructions.Add(new CConstruction(Ger) { Building = state.Buildings[0], Location = 1 });
 		string text = CSaveWriter.Write(state);
-		foreach (string key in new[] { CSaveDelayedEvents.Key, CSaveUnitsToGo.Key, CSaveLeaders.TraitsTakenKey, CSaveLeaders.InactiveKey, CSaveLines.FixedCostKey, CSaveLines.FixedTimeKey })
+		foreach (string key in new[] { CSaveDelayedEvents.Key, CSaveUnitsToGo.Key, CSaveHourEvents.Key, CSaveLeaders.TraitsTakenKey, CSaveLeaders.InactiveKey, CSaveLines.FixedCostKey, CSaveLines.FixedTimeKey })
 		{
 			Assert.DoesNotContain(key, text);
 		}

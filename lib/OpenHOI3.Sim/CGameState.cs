@@ -328,8 +328,9 @@ public sealed class CGameState
 		new Dictionary<string, IReadOnlyList<int>>();
 
 	/// <summary>
-	/// What this hour has lost and taken, for an enhanced game's <c>on_unit_lost</c> and <c>on_province_captured</c>: empty
-	/// between hours, so no save holds it (<see cref="OpenHOI3.Sim.Events.COwnOnActions"/>).
+	/// What this hour has lost and taken, for an enhanced game's <c>on_unit_lost</c> and <c>on_province_captured</c>
+	/// (<see cref="OpenHOI3.Sim.Events.COwnOnActions"/>): empty between hours but for what an order did while the clock stood,
+	/// which a save keeps.
 	/// </summary>
 	public List<Events.CUnitLoss> LostThisHour { get; } = new();
 

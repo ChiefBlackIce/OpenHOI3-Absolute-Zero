@@ -208,6 +208,10 @@ public static class CSaveLoader
 				case CSaveUnitsToGo.Key when node.IsBlock:
 					unitsToGo = node;
 					break;
+				// An enhanced save's losses and captures not told yet (CSaveHourEvents).
+				case CSaveHourEvents.Key when node.IsBlock:
+					CSaveHourEvents.Read(state, node, report);
+					break;
 				// An enhanced save's events ordered for a later day (CSaveDelayedEvents).
 				case CSaveDelayedEvents.Key when node.IsBlock:
 					CSaveDelayedEvents.Read(state, node, report);

@@ -1494,3 +1494,24 @@ with `Script`. The reason is what tells `on_unit_lost` a loss from a unit a scri
 alone, as a save once held it, is read as a script's. The queue is empty after every hour, so
 the key is met only in a game saved between a player's answer to an event and the end of that hour, where without it the unit
 would still be there after the load. The original saves no such queue, and a faithful game's save has no such key.
+
+**And after those**, `openhoi_hour_events`: what was lost and taken since the last hour ended and is not told yet (`events.md`,
+section 8.1; `CSaveHourEvents`), in the order it happened, met in the same saves alone:
+
+    openhoi_hour_events=
+    {
+    	captured=
+    	{
+    		province=1861
+    		by="GER"
+    		from="POL"
+    	}
+    	lost=
+    	{
+    		name="Bismarck (BB)"
+    		owner="GER"
+    		province=2047
+    	}
+    }
+
+`from` is left out where nobody held the province.

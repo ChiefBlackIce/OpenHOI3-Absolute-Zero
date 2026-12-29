@@ -90,6 +90,7 @@ public static class CSaveWriter
 		CSaveTop.WriteFiredEvents(writer, state);
 		CSaveDelayedEvents.Write(writer, state);
 		CSaveUnitsToGo.Write(writer, state);
+		CSaveHourEvents.Write(writer, state);
 		foreach (CProvince province in state.Provinces)
 		{
 			if (province.Id != 0)

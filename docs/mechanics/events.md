@@ -211,8 +211,9 @@ has fired is dropped as it fires and hides nothing after it.
   own**: an answer sets its chance back to its seed (section 7), so with one seed for all, two events of a list that each
   roll `random = { chance = 50 ... }` would always roll alike. A game whose files name none of the three keeps nothing and
   draws nothing.
-- **A save holds none of it**, being made between hours, when both lists are empty - but for one case: a unit an order leaves
-  without a base while the clock stands, saved before the clock runs again, goes without `on_unit_lost`.
+- **A save keeps what is not told yet**: between hours there is only what an order did while the clock stood - an event's answer
+  with `damage_units`, say - and it is told at the end of the first hour after the load, as it would have been without one
+  (`savegame.md`, section 34).
 - A capture fires for every province of an advance. **An `on_province_captured` event without a trigger that narrows it down
   fires some thousands of times in a war.**
 
