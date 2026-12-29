@@ -106,6 +106,10 @@ public sealed class CUiDeck
 		}
 	}
 
+	/// <summary>What holds the cards that move with one, in the order they are drawn: the deck's, or its own where it stands beside it.</summary>
+	public IReadOnlyList<Control> HoldersWith(CUiSurface card) =>
+		(card.Apart ? new List<CUiSurface> { card } : Up()).Select(each => each.CardHolder).OfType<Control>().ToList();
+
 	/// <summary>How many of its cards stand beside it.</summary>
 	public int Apart => _cards.Count(card => card.Apart);
 

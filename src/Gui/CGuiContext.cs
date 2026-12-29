@@ -51,6 +51,12 @@ public sealed class CGuiContext
 	/// </summary>
 	public System.Action<CGuiWindow>? RaiseDialog { get; set; }
 
+	/// <summary>
+	/// The same for the cards of a deck of declared dialogs, by what holds each (<c>docs/mechanics/uilanguage.md</c>, section 11.8):
+	/// the holder is a card's place in the interface's order, so it goes with its window.
+	/// </summary>
+	public System.Action<System.Collections.Generic.IReadOnlyList<Godot.Control>>? RaiseHolders { get; set; }
+
 	/// <summary>The sound effects the screens built from these files play (<c>docs/mechanics/sound.md</c>); none in a tool.</summary>
 	public Audio.CSoundEffects? Sounds { get; set; }
 

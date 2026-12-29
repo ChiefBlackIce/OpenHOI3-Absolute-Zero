@@ -1349,6 +1349,10 @@ of a window, and every declared window up that names the deck is a card of it.**
 - **A card knows where it is by facts the engine publishes under it**: `deck_place`, `top` or `under`; `deck_many`, `yes`
   where there are others; `deck_count`. So what an under card shows is an ordinary variant - `when = { fact = {
   deck_place = under } }` - and what the variant does not place is hidden and pressed by nothing.
+- **The cards of a dialog - a message's popup, `eu3dialogtype` with a background in its file - come in front of every window once the
+  top one is pressed on its ground**, a drag among them, as the original's dialog does (`interface.md`, section 3; `CRaisedDialogs`): the
+  deck as one, or a card beside it alone. Here as the button comes up. An event's window is no dialog and stays in its place, as the
+  original's. A dialog whose veil covers the screen is over everything from the first (section 16), one whose veil covers its host is that window's.
 - **The action `deck = front`** brings a card to the top, `deck = back` puts the top one at the back, by moving what its
   screen holds it in within the interface's own order.
 - **`deck = out`** takes the top card out of the deck, to stand `aside` units beside it - on its right and its left in turn,

@@ -110,6 +110,21 @@ public partial class CUiSurface
 		Wanted();
 	}
 
+	/// <summary>
+	/// Pressed on its ground: the cards of a dialog - a message's popup - come in front of every window, as the original's dialog does
+	/// once it is pressed on its background (<c>docs/mechanics/interface.md</c>, section 3): the deck as one, or one beside it alone.
+	/// As the button comes up and not as it goes down, since leaving the tree would let go of what is dragged.
+	/// </summary>
+	private void RaiseCards()
+	{
+		if (_deck is { } deck && !_leaving && _window.GuiType is Content.Gui.CGuiWindowType { IsDialog: true, Background.Length: > 0 }
+			&& _client.Context.RaiseHolders is { } raise)
+		{
+			raise(deck.HoldersWith(this));
+			deck.Changed();
+		}
+	}
+
 	/// <summary>Beside its deck, which holds so many: a card alone, that may be put in again where there are any.</summary>
 	public void StandApart(int count)
 	{

@@ -67,6 +67,9 @@ public partial class CUiSurface
 
 	public override void _GuiInput(InputEvent @event) => Input_(@event, -1, this);
 
+	/// <summary>Whether the left button went down on it where nothing of it takes a press, and is still down.</summary>
+	private bool _onGround;
+
 	/// <summary>The pointer over a part of the mod's, on the window itself or on a <c>lean</c> group's flat plane.</summary>
 	/// <param name="over">What the event came to, which takes it.</param>
 	internal void Input_(InputEvent @event, int group, Control over)
@@ -90,6 +93,11 @@ public partial class CUiSurface
 				break;
 			case InputEventMouseButton { ButtonIndex: MouseButton.Left } button:
 				int at = PartAt(button.Position, group);
+				if (!button.Pressed && _onGround && at < 0)
+				{
+					RaiseCards();
+				}
+				_onGround = button.Pressed && at < 0 && group < 0;
 				_gripped = button.Pressed && at < 0 && group < 0 && GripsAt(button.Position);
 				_gripAt = button.GlobalPosition;
 				if (_gripped)

@@ -539,6 +539,8 @@ public partial class CGuiWindow : CGuiObject
 				}
 			}
 		};
+		// Over a dialog raised before it too (CRaisedDialogs): its veil covers all there is.
+		over.MoveToFront();
 		over.AddChild(window);
 	}
 
