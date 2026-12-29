@@ -207,8 +207,10 @@ has fired is dropped as it fires and hides nothing after it.
 - **What the hour took and lost is told at the hour's end**, the provinces first, in the order it happened: nothing changes in
   the middle of a battle, and what was lost is gone, so `brigade_exist` no longer finds it.
 - **`lost_unit = "Bismarck"`** (`triggers.md`, section 9) tells which was lost.
-- Each scope draws its seed from the game's generator. A game whose files name none of the three keeps nothing and draws
-  nothing.
+- Each scope draws its seed from the game's generator, and **each event of a list after the first that fires draws one of its
+  own**: an answer sets its chance back to its seed (section 7), so with one seed for all, two events of a list that each
+  roll `random = { chance = 50 ... }` would always roll alike. A game whose files name none of the three keeps nothing and
+  draws nothing.
 - **A save holds none of it**, being made between hours, when both lists are empty - but for one case: a unit an order leaves
   without a base while the clock stands, saved before the clock runs again, goes without `on_unit_lost`.
 - A capture fires for every province of an advance. **An `on_province_captured` event without a trigger that narrows it down
