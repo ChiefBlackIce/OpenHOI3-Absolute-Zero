@@ -1585,6 +1585,12 @@ peace, near Königsberg: every German and Soviet unit with its type and figures 
 same save played as Sweden shows none of them and "?" in the province view; and through Germany, the Soviet Union's stocks, its whole
 research queue and its production on the intelligence screen.
 
+**Another country clicked** (`observer.md`, section 3), in the client with the clock running: that save looked at through Sweden, and
+Germany and Sweden clicked in turn four times - the two midnights after it are those of the same run with nothing clicked.
+Looked at besides: the production screen of the country clicked, the diplomatic mode in its colours, a click on the sea that changes
+nothing, Versailles held by Germany looking through Germany, the victory dialog up again after a change, and BlackICE's Utility
+staying open and naming the new country.
+
 ## `replaycheck`
 
 `OpenHOI3.SaveCheck replaycheck <install> [date]` runs two new games hour by hour side by side to the date (1 February

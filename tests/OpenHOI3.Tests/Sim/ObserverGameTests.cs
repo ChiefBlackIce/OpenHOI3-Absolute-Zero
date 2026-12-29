@@ -104,4 +104,26 @@ public class ObserverGameTests
 		// One that owns no land is not looked at.
 		Assert.Equal(Pol, CObserverGame.FirstLooked(state, Bol)!.Tag);
 	}
+
+	[Fact]
+	public void A_click_looks_through_the_provinces_controller_or_the_owner_where_rebels_hold_it()
+	{
+		CGameState state = State();
+		CProvince warsaw = state.Province(2);
+		Assert.Equal(Pol, CObserverGame.LookedThroughAt(state, warsaw));
+
+		warsaw.Controller = Ger;
+		Assert.Equal(Ger, CObserverGame.LookedThroughAt(state, warsaw));
+
+		warsaw.Controller = new CCountryTag("REB");
+		Assert.Equal(Pol, CObserverGame.LookedThroughAt(state, warsaw));
+	}
+
+	[Fact]
+	public void A_click_on_the_sea_or_on_land_that_is_nobodys_changes_nothing()
+	{
+		CGameState state = State();
+		Assert.Null(CObserverGame.LookedThroughAt(state, new CProvince(3, "Baltic", isSea: true) { Controller = Ger }));
+		Assert.Null(CObserverGame.LookedThroughAt(state, new CProvince(4, "", isSea: false)));
+	}
 }

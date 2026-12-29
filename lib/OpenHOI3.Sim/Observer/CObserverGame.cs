@@ -4,6 +4,7 @@ using System.Linq;
 using OpenHOI3.Sim.Commands;
 using OpenHOI3.Sim.Countries;
 using OpenHOI3.Sim.Events;
+using OpenHOI3.Sim.Provinces;
 
 namespace OpenHOI3.Sim.Observer;
 
@@ -84,5 +85,17 @@ public static class CObserverGame
 			: state.Countries.Where(Has).OrderByDescending(country => country.TotalIc).FirstOrDefault();
 
 		bool Has(CCountry country) => country.ActingCapital > 0 && CCountryLists.OwnedCount(state, country.Tag) > 0;
+	}
+
+	/// <summary>
+	/// The country a click on a province looks through: its controller, or its owner where rebels hold it; null for the sea
+	/// and for land that is nobody's, which change nothing.
+	/// </summary>
+	public static CCountryTag? LookedThroughAt(CGameState state, CProvince province)
+	{
+		return province.IsSea ? null
+			: Seen(province.Controller) ?? Seen(province.Owner);
+
+		CCountryTag? Seen(CCountryTag? tag) => tag is { } holder && holder.Value != "REB" && state.Country(holder) is not null ? holder : null;
 	}
 }

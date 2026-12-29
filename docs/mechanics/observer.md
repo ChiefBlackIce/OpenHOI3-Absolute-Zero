@@ -61,8 +61,20 @@ chosen.
   game played. It is titled *Victory!* whoever has won, and the end screen words its result and picks its music as the winner's, a
   watcher having no side. **The country looked through losing its last province ends nothing.**
 
-**Not built**: a bar and a click on a province to look through another country, and a recording of an observer game: the
-lobby's rule to record is passed over.
+- **A plain click on a province looks through the country that holds it**: its controller, or its owner where rebels do
+  (`CObserverGame.LookedThroughAt`). The sea, land that is nobody's, a unit's counter, a battle's marker, a drag and a click with
+  Shift change nothing.
+  - *What changes*: the top bar and every screen, the outliner, the province view, the message log - begun anew - the map
+    modes about one country, and the country the Wiki's and the mod's pages are about.
+  - *What stays*: the map with its view, its mode and the province selected, the clock and its speed, the count to the next
+    autosave, the battle plans, the Wiki and the mod's window with the page they show, the console and its lines, and a dialog
+    waiting for an answer.
+  - A country screen closes the map to the pointer, as in the original: it is shut before another country is clicked.
+  - *How*: the interface alone is made again (`CSession.LookThroughNext`), in about a tenth of a second (`performance.md`, section 48),
+    with no loading screen - where the replay bar's change of country makes the whole session again (`replay.md`, section 16).
+    The session stays, so a `--click=` script goes on in the new country.
+
+**Not built**: a recording of an observer game: the lobby's rule to record is passed over.
 
 ## 4. No fog of war
 

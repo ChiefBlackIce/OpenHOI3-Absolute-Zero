@@ -2299,3 +2299,14 @@ a BlackICE game on 1 July 1944 looked through Germany, near enough for the count
 About half a millisecond a frame, for watched games alone. The third run with fog was slower in everything, its hours too, so something
 else was likely on the machine; without it the gap is 10 to 15 in a hundred frames. The game's own speed is within the spread: 152, 157
 and 131 hours in the time with fog, 147, 145 and 140 without. In a game played what is shown asks one flag more; that was not timed.
+
+## 48. What a click on another country costs in a watched game
+
+An export, the same 1944 game standing still, Germany and Sweden clicked in turn 40 times: **the interface is made again in 90 to 133 ms**,
+Germany's and Sweden's alike, the frame it falls in 140 to 170 ms. Making the whole session again, as the replay bar does, took 1,480 ms
+in a debug build, where the interface was 134 of it: 380 for the map with it, 500 for the memory given back, and a loading screen.
+
+**Each interface left 75 MB of video memory behind**: 2,774 MB before the 40 clicks and 5,810 after. Its nodes were freed, but the
+materials of its elements - 361 or 838 of them, one to an element - are held by their .NET wrappers until a full collection, which a game
+standing still never came to, and under Direct3D 12 the smallest buffer takes a block of 64 KB. They are let go of as the interface goes
+(`CSession.ReleaseMaterials`), in 1 or 2 ms: 3,118 MB before and 3,113 after.

@@ -83,6 +83,7 @@ public partial class CSession : Node
 	private FrontEnd.CEndGameScreen? _endGame;
 	private bool _gameWasFinished;
 	private bool _victoryDialogShown;
+	private CConfirmDialog? _victoryDialog;
 	private CProvinceView? _provinceView;
 	private CEventWindows? _events;
 	private CDeployMenu? _deployMenu;
@@ -246,8 +247,7 @@ public partial class CSession : Node
 		Player = Net?.Country is { } given ? State.Country(given)
 			: LookThrough is { } look && State.Replay is { IsReplaying: true } && State.Country(look) is { } seen ? seen
 			// A game watched is looked at through the country chosen, at first the one the mod names (docs/mechanics/observer.md, section 3).
-			: State.Observed ? (LookThrough is { } watched ? State.Country(watched) : null)
-				?? Sim.Observer.CObserverGame.FirstLooked(State, Content.Headless.CHeadlessFile.Read(_directories).Watch)
+			: State.Observed ? Sim.Observer.CObserverGame.FirstLooked(State, LookThrough ?? Content.Headless.CHeadlessFile.Read(_directories).Watch)
 			: State.Played.Count > 0 ? State.Country(State.Played.First()) : null;
 		_enteredAs = _carried is { } carried ? carried.EnteredAs : Player?.Tag;
 		_mapCache = prepared.Cache;
@@ -312,10 +312,11 @@ public partial class CSession : Node
 			Map.Width, Map.Height, Interface.Screenshots.CMapPicture.Make(State, Map, playersOnly)));
 		AddChild(pictureKeys);
 
-		BuildHud(gui);
-		// The readout is of the province selected, not of the one under the mouse: it is
-		// long, and following the mouse it jumped about.
-		_mapView.ProvinceSelected += ShowProvince;
+		MakeInterface(gui);
+		_simulation.DayPassed += () => _unitsMoved = true;
+		_simulation.DayPassed += DecideAutosave;
+		_simulation.HourPassed += () => _hourPassed = true;
+		_simulation.AfterHoursBeside = ReadAfterHours;
 
 		_mapView.RenderLayers = Settings.RenderTrees || UserArguments().Contains("--trees") ? 0xFFFF : 0xFFFE;
 		if (_carried is { } carried)
@@ -328,6 +329,128 @@ public partial class CSession : Node
 			// loaded one alike (so decided). Before the map modes are prepared, so that the view
 			// the loading screen makes ready is the one the game opens on.
 			_mapView.CentreOnFrom(played.ActingCapital, CMapCamera.StartHeight);
+		}
+	}
+
+	/// <summary>The interface over the map, for the country played or looked through.</summary>
+	private void MakeInterface(CGuiContext gui)
+	{
+		BuildHud(gui);
+		// The readout is of the province selected, not of the one under the mouse: it is
+		// long, and following the mouse it jumped about.
+		_mapView.ProvinceSelected += ShowProvince;
+		if (State.Observed)
+		{
+			_mapView.ProvinceClicked += LookThroughHolder;
+		}
+	}
+
+	/// <summary>In a game watched, the country a click has just asked to look through, until the frame's end.</summary>
+	private CCountryTag? _lookNext;
+
+	/// <summary>A province of a game watched clicked: the game is looked at through its holder from now on (docs/mechanics/observer.md, section 3).</summary>
+	private void LookThroughHolder(int province)
+	{
+		if (_endGame is not null || Sim.Observer.CObserverGame.LookedThroughAt(State, State.Province(province)) is not { } holder
+			|| holder == Player?.Tag)
+		{
+			return;
+		}
+		// Not inside the click, which the interface about to go is still part of.
+		if (_lookNext is null)
+		{
+			CallDeferred(MethodName.LookThroughNext);
+		}
+		_lookNext = holder;
+	}
+
+	/// <summary>
+	/// A game watched looked at through another country: the interface made again for it, and nothing else. The map stays with
+	/// its view, its mode and what is selected on it, and so do the clock, the autosaves' count, the Wiki, the mod's windows,
+	/// the console and the developer's switches - where a playback's change of country makes the whole session again.
+	/// </summary>
+	private void LookThroughNext()
+	{
+		if (_lookNext is not { } tag || _gui is not { } gui || _hud is not { } old || State.Country(tag) is not { } country)
+		{
+			_lookNext = null;
+			return;
+		}
+		// Hours running beside the frame are done first, and what they told goes to the interface that was up.
+		CollectHours(finish: true);
+		HoldInterface(false);
+		var clock = Stopwatch.StartNew();
+		Player = country;
+		_enteredAs = tag;
+		LookChosen?.Invoke(tag);
+		// The plans drawn are the game's and not the window's: the next window takes them up as it does a save's.
+		bool plansShown = _battlePlans?.ShowOnMap ?? true;
+		if (State.BattlePlansToSave is { } plans)
+		{
+			State.LoadedBattlePlans.AddRange(plans());
+		}
+		// And a dialog still to be answered comes up again.
+		bool victoryAsked = _victoryDialog is { IsOpen: true };
+		string? savesFailed = _saveFailedDialog is { IsOpen: true } ? _saveFailedShown : null;
+		State.ForgetListeners();
+		_mapView.ForgetListeners();
+		foreach (Node? kept in new Node?[] { _provinceLabel, _debugMenu, _console })
+		{
+			if (kept is not null)
+			{
+				old.RemoveChild(kept);
+			}
+		}
+		int place = old.GetIndex();
+		RemoveChild(old);
+		ReleaseMaterials(old);
+		old.QueueFree();
+		gui.KeyboardFocus = null;
+		_saveFailedDialog = null;
+		_shownModeButton = -1;
+		_unitsRead = null;
+		_mapView.Player = tag;
+		MakeInterface(gui);
+		// Under the layers it stood under, the tooltips' among them.
+		MoveChild(_hud, place);
+		if (_battlePlans is not null)
+		{
+			_battlePlans.ShowOnMap = plansShown;
+		}
+		_lookNext = null;
+		// What is drawn by who looks on, and the province clicked, in the new interface.
+		_mapView.RefreshColours();
+		_mapView.RefreshModeIcons();
+		_unitsMoved = true;
+		ShowProvinceView(_mapView.SelectedProvince);
+		ShowProvince(_mapView.SelectedProvince);
+		if (victoryAsked)
+		{
+			_victoryDialogShown = false;
+			ShowVictoryDialog();
+		}
+		if (savesFailed is not null)
+		{
+			TellSavesFailed(savesFailed.Split('\n').ToList());
+		}
+		GD.Print($"Looked at through {tag}: the interface made again in {clock.ElapsedMilliseconds} ms.");
+	}
+
+	/// <summary>
+	/// The materials of an interface that has left the tree let go of now, each element having its own (CButtonShader,
+	/// CProgressBars). An interface has near a thousand, and each holds a block of video memory until the collector comes to
+	/// its wrapper - which in a game standing still may be never: 40 changes of country kept 3 GB (docs/performance.md).
+	/// </summary>
+	private static void ReleaseMaterials(Node of)
+	{
+		if (of is CanvasItem { Material: ShaderMaterial material })
+		{
+			material.Dispose();
+		}
+		int count = of.GetChildCount(includeInternal: true);
+		for (int i = 0; i < count; i++)
+		{
+			ReleaseMaterials(of.GetChild(i, includeInternal: true));
 		}
 	}
 
@@ -708,6 +831,7 @@ public partial class CSession : Node
 		System.Func<string, string> localise = _gui.Localisation.Localise;
 		CConfirmDialog? dialog = CConfirmDialog.Open(_hud, _gui, Interface.Screens.CEndGameText.DialogName,
 			Interface.Screens.CEndGameText.DialogTitle(localise, State, Player), Interface.Screens.CEndGameText.DialogText(localise, State));
+		_victoryDialog = dialog;
 		if (dialog is not null)
 		{
 			dialog.Agreed += ShowEndGame;
@@ -813,6 +937,19 @@ public partial class CSession : Node
 			_topBar?.HideWikiButton();
 			return;
 		}
+		var wikiWords = new Interface.Wiki.CWikiWords(_localisation.Localise);
+		_topBar?.AddWikiButton(wikiWords.Text("WIKI_TOPBAR", "W"),
+			wikiWords.Text("WIKI_TOPBAR_TOOLTIP", "The Wiki: the chronicle of this playthrough.\nAlt+click a unit, a province, a battle, a commander, a flag or a message to open its page."));
+		if (_topBar is not null)
+		{
+			_topBar.WikiPressed += () => _wikiView?.Toggle();
+		}
+		if (_wikiView is not null)
+		{
+			// A game watched, looked at through another country: the window stays.
+			_wikiView.LookThrough(Player?.Tag.Value ?? "");
+			return;
+		}
 		_wikiView = new CWikiWindow();
 		_wikiView.Setup(_localisation.Localise, () => GameBusy, _simulation, Player?.Tag.Value ?? "", pictureOf);
 		// The look of its window and pages, its text's size, its explanations and where its window was left, kept with this
@@ -874,13 +1011,6 @@ public partial class CSession : Node
 				: unit is not null ? Interface.Wiki.CWikiTargets.Unit(unit.Id)
 				: Interface.Wiki.CWikiTargets.Province(province)) is { } page && OpenWiki(page);
 		AddChild(_wikiView);
-		var wikiWords = new Interface.Wiki.CWikiWords(_localisation.Localise);
-		_topBar?.AddWikiButton(wikiWords.Text("WIKI_TOPBAR", "W"),
-			wikiWords.Text("WIKI_TOPBAR_TOOLTIP", "The Wiki: the chronicle of this playthrough.\nAlt+click a unit, a province, a battle, a commander, a flag or a message to open its page."));
-		if (_topBar is not null)
-		{
-			_topBar.WikiPressed += () => _wikiView.Toggle();
-		}
 		gui.TypingElsewhere ??= () => _wikiView.IsTyping;
 	}
 
@@ -1209,7 +1339,9 @@ public partial class CSession : Node
 			// everything (docs/mechanics/modwindows.md). Their Lua runs in the screens' own Lua state, made when first
 			// asked. The session's own child and not the HUD's: a page is drawn every frame, the frames the HUD is not
 			// processed in among them, and reads the game only when it may (GameBusy).
-			if (_enhancedGame)
+			// A game watched and looked at through another country keeps the window, its pages about the new one.
+			_modWindowsView?.LookThrough(Player.Tag);
+			if (_enhancedGame && _modWindowsView is null)
 			{
 				_modWindowsView = new CModWindows();
 				// What a page inspects the interface through: the session's elements and the fonts their files declare,
@@ -1480,10 +1612,6 @@ public partial class CSession : Node
 				}
 			};
 		}
-		_simulation.DayPassed += () => _unitsMoved = true;
-		_simulation.DayPassed += DecideAutosave;
-		_simulation.HourPassed += () => _hourPassed = true;
-		_simulation.AfterHoursBeside = ReadAfterHours;
 		_mapView.UnitSelected += unit =>
 		{
 			_orders?.Close();                                   // it was for the unit selected before
@@ -1504,27 +1632,7 @@ public partial class CSession : Node
 			}
 		};
 
-		_provinceLabel = new Label
-		{
-			Position = new Vector2(16, 96),
-			MouseFilter = Control.MouseFilterEnum.Ignore,
-		};
-		_provinceLabel.AddThemeFontSizeOverride("font_size", 18);
-		_provinceLabel.AddThemeColorOverride("font_outline_color", Colors.Black);
-		_provinceLabel.AddThemeConstantOverride("outline_size", 6);
-		layer.AddChild(_provinceLabel);
-
-		// The developer switches, on Shift and 4. The readout of the selected province, scaffolding with the supply and
-		// the country's figures nothing else shows, is one of them and starts put away: the province view is up.
-		_provinceLabel.Visible = false;
-		_debugMenu = new Debug.CDebugMenu();
-		layer.AddChild(_debugMenu);
-		if (gui is not null)
-		{
-			_console = new CConsoleView();
-			_console.Setup(gui, new Interface.Console.CConsoleRunner(new CConsoleHost(this)));
-			layer.AddChild(_console);
-		}
+		MakeDeveloperTools(layer, gui);
 		// The chat in play, made only in a game between machines, as the original's is (docs/mechanics/chat.md). It reads
 		// nothing of the game: the frame hands it who plays what and the player's channel (NetFrame).
 		if (gui is not null && Net is { } chatting)
@@ -1535,32 +1643,6 @@ public partial class CSession : Node
 			_chat.Whispered += chatting.Whisper;
 			layer.AddChild(_chat);
 		}
-		_debugMenu.AddSwitch("Province readout", false, on => _provinceLabel.Visible = on);
-		// The original's console command debug fow, here for the countries played alone (intelligence.md, section 3;
-		// compatibility.md, entry 21), as a command.
-		if (!State.Observed)
-		{
-			// A game watched has none to turn off (observer.md, section 4).
-			_debugMenu.AddSwitch("Fog of war (debug fow)", State.FogOfWar, on => _simulation.Post(new CFogOfWarCommand(on)));
-		}
-		// The original's console command cpaint, an editor switch left in the release (mapmodes.md, section 7).
-		_debugMenu.AddSwitch("Continent painting (cpaint)", false, on => _mapView.ContinentPainting = on);
-		// The hierarchy of a theatre without its garrisons, whose lines cover the rest (mapunits.md, section 8).
-		_debugMenu.AddSwitch("Hide the lines of garrisons", false, on =>
-		{
-			if (_mapView.Counters is { } counters)
-			{
-				counters.GarrisonLinesHidden = on;
-			}
-		});
-		// The markers of the land battles nobody here has a part in too (combatview.md, section 8).
-		_debugMenu.AddSwitch("Show every country's battles", false, on =>
-		{
-			if (_mapView.Counters is { } counters)
-			{
-				counters.Markers.EveryBattle = on;
-			}
-		});
 
 		// The in-game menu, over the other windows: the top bar's menu button and Escape with nothing selected open it,
 		// and opening it lets the selection go and shuts the side menus and a country view (docs/mechanics/ingamemenu.md).
@@ -1623,24 +1705,30 @@ public partial class CSession : Node
 		};
 
 		// Every tooltip, over everything else.
-		var tooltips = new CTooltips();
-		_tooltips = tooltips;
-		tooltips.Setup(gui);
-		tooltips.KeepOnScreen = () => State.Rules.Has(Sim.Rules.EFix.TooltipsOnScreen);
-		tooltips.Scrolls = () => State.Rules.Has(Sim.Rules.EFix.TooltipScroll);
-		// Over a counter the map's tooltip is the unit's own, else the province's (tooltips.md, section 7.1).
-		tooltips.MapTooltip = _ => _mapView.HoveredBase is { } hoveredBase
-			? new CTooltip { Text = CBaseTooltip.Build(_localisation.Localise, State, hoveredBase.Province, hoveredBase.Kind, Player?.Tag) }
-			: _mapView.HoveredUnit is { } unit
-				? new CTooltip { Text = CUnitCounterTooltip.Build(_localisation.Localise, State, unit, Player?.Tag) }
-				: ProvinceTooltip(_mapView.HoveredProvince);
-		tooltips.MapTooltipAnchor = () => _minimap?.Corner;
-		AddChild(tooltips);
+		if (_tooltips is null)
+		{
+			var tooltips = new CTooltips();
+			_tooltips = tooltips;
+			tooltips.Setup(gui);
+			tooltips.KeepOnScreen = () => State.Rules.Has(Sim.Rules.EFix.TooltipsOnScreen);
+			tooltips.Scrolls = () => State.Rules.Has(Sim.Rules.EFix.TooltipScroll);
+			// Over a counter the map's tooltip is the unit's own, else the province's (tooltips.md, section 7.1).
+			tooltips.MapTooltip = _ => _mapView.HoveredBase is { } hoveredBase
+				? new CTooltip { Text = CBaseTooltip.Build(_localisation.Localise, State, hoveredBase.Province, hoveredBase.Kind, Player?.Tag) }
+				: _mapView.HoveredUnit is { } unit
+					? new CTooltip { Text = CUnitCounterTooltip.Build(_localisation.Localise, State, unit, Player?.Tag) }
+					: ProvinceTooltip(_mapView.HoveredProvince);
+			tooltips.MapTooltipAnchor = () => _minimap?.Corner;
+			AddChild(tooltips);
+		}
 
 		// The gamma setting over all of it, and what else of the settings shows at once; the multisampling the original
 		// takes at its start (gameoptions.md, section 3).
-		_brightness = new Gfx.CBrightnessLayer();
-		AddChild(_brightness);
+		if (_brightness is null)
+		{
+			_brightness = new Gfx.CBrightnessLayer();
+			AddChild(_brightness);
+		}
 		ApplySettings(Settings);
 		GetViewport().Msaa2D = Settings.MultiSampling switch
 		{
@@ -1649,6 +1737,68 @@ public partial class CSession : Node
 			>= 2 => Viewport.Msaa.Msaa2X,
 			_ => Viewport.Msaa.Disabled,
 		};
+	}
+
+	/// <summary>
+	/// The province readout, the developer switches and the console: no country's, and so kept as they are where a game
+	/// watched is looked at through another country.
+	/// </summary>
+	private void MakeDeveloperTools(CanvasLayer layer, CGuiContext gui)
+	{
+		if (_debugMenu is not null)
+		{
+			layer.AddChild(_provinceLabel);
+			layer.AddChild(_debugMenu);
+			if (_console is not null)
+			{
+				layer.AddChild(_console);
+			}
+			return;
+		}
+		_provinceLabel = new Label
+		{
+			Position = new Vector2(16, 96),
+			MouseFilter = Control.MouseFilterEnum.Ignore,
+		};
+		_provinceLabel.AddThemeFontSizeOverride("font_size", 18);
+		_provinceLabel.AddThemeColorOverride("font_outline_color", Colors.Black);
+		_provinceLabel.AddThemeConstantOverride("outline_size", 6);
+		layer.AddChild(_provinceLabel);
+
+		// The developer switches, on Shift and 4. The readout of the selected province, scaffolding with the supply and
+		// the country's figures nothing else shows, is one of them and starts put away: the province view is up.
+		_provinceLabel.Visible = false;
+		_debugMenu = new Debug.CDebugMenu();
+		layer.AddChild(_debugMenu);
+		_console = new CConsoleView();
+		_console.Setup(gui, new Interface.Console.CConsoleRunner(new CConsoleHost(this)));
+		layer.AddChild(_console);
+		_debugMenu.AddSwitch("Province readout", false, on => _provinceLabel.Visible = on);
+		// The original's console command debug fow, here for the countries played alone (intelligence.md, section 3;
+		// compatibility.md, entry 21), as a command.
+		if (!State.Observed)
+		{
+			// A game watched has none to turn off (observer.md, section 4).
+			_debugMenu.AddSwitch("Fog of war (debug fow)", State.FogOfWar, on => _simulation.Post(new CFogOfWarCommand(on)));
+		}
+		// The original's console command cpaint, an editor switch left in the release (mapmodes.md, section 7).
+		_debugMenu.AddSwitch("Continent painting (cpaint)", false, on => _mapView.ContinentPainting = on);
+		// The hierarchy of a theatre without its garrisons, whose lines cover the rest (mapunits.md, section 8).
+		_debugMenu.AddSwitch("Hide the lines of garrisons", false, on =>
+		{
+			if (_mapView.Counters is { } counters)
+			{
+				counters.GarrisonLinesHidden = on;
+			}
+		});
+		// The markers of the land battles nobody here has a part in too (combatview.md, section 8).
+		_debugMenu.AddSwitch("Show every country's battles", false, on =>
+		{
+			if (_mapView.Counters is { } counters)
+			{
+				counters.Markers.EveryBattle = on;
+			}
+		});
 	}
 
 	/// <summary>The bottom bar, its buttons for the map modes as the game has them; not yet in the tree.</summary>
@@ -1797,7 +1947,8 @@ public partial class CSession : Node
 	/// </summary>
 	private void ShowProvinceView(int provinceId)
 	{
-		if (_provinceView is null || _mapView.IsPlacing)
+		// A click that looks through another country shows the province in that country's interface, made at the frame's end.
+		if (_provinceView is null || _mapView.IsPlacing || _lookNext is not null)
 		{
 			return;
 		}
