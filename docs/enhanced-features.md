@@ -344,7 +344,7 @@ A faithful game's save is the original's, key for key. An enhanced game's has ke
 | `openhoi_event_candidates` | A country's candidate events (the fix `saved_event_candidates`) |
 | `openhoi_automation` | What a player other than the host has handed to the AI, in a multiplayer game; in any game, not the mode's alone |
 | `openhoi_delayed_events` | The events an effect ordered for a later day |
-| `openhoi_units_to_go` | The units an effect has taken out, until the hour ends |
+| `openhoi_units_to_go` | The units on their way out of the game and why, until the hour ends |
 | `openhoi_traits_taken` | The traits an effect took from a leader |
 | `openhoi_inactive_leaders` | The leaders not in service whom an effect changed |
 | `openhoi_fixed_build_cost`, `openhoi_fixed_build_time` | The price a file fixed for a line of the build queue |

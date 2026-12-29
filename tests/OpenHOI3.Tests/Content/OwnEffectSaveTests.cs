@@ -162,6 +162,31 @@ public class OwnEffectSaveTests
 	}
 
 	[Fact]
+	public void A_unit_queued_to_go_goes_for_its_reason_after_a_load_and_one_with_none_said_by_a_script()
+	{
+		CGameState state = State(out _);
+		state.Rules.CopyFrom(new OpenHOI3.Sim.Rules.CRules(System.Array.Empty<OpenHOI3.Sim.Rules.EFix>()));
+		var fleet = new CUnit(EUnitKind.Navy, Ger) { Id = 40, Location = 1 };
+		var taken = new CUnit(EUnitKind.Division, Ger) { Id = 41, Location = 1 };
+		var units = new Dictionary<int, CUnit> { [40] = fleet, [41] = taken };
+		CPendingUnitRemovals.Queue(state, fleet, EUnitRemoval.BaseLost);
+		CPendingUnitRemovals.Queue(state, taken, EUnitRemoval.Script);
+
+		ClausewitzNode save = ClausewitzParser.Parse(Written(writer => CSaveUnitsToGo.Write(writer, state)));
+		CGameState loaded = State(out _);
+		CSaveUnitsToGo.Read(loaded, save.Get(CSaveUnitsToGo.Key)!, units);
+		Assert.Equal(new[] { 40, 41 }, loaded.PendingUnitRemovals);
+		Assert.Equal((EUnitRemoval.BaseLost, EUnitRemoval.Script), (loaded.Playthrough.QueuedReason(40), loaded.Playthrough.QueuedReason(41)));
+		// Writing it took nothing off the game's own queue.
+		Assert.Equal(EUnitRemoval.BaseLost, state.Playthrough.QueuedReason(40));
+
+		CGameState older = State(out _);
+		CSaveUnitsToGo.Read(older, ClausewitzParser.Parse("openhoi_units_to_go={ 40 41 }").Get(CSaveUnitsToGo.Key)!, units);
+		Assert.Equal(new[] { 40, 41 }, older.PendingUnitRemovals);
+		Assert.Equal(EUnitRemoval.Script, older.Playthrough.QueuedReason(40));
+	}
+
+	[Fact]
 	public void A_leader_brought_down_to_no_skill_stays_there_over_an_enhanced_load_alone()
 	{
 		CLeader Loaded(bool enhanced)
@@ -192,7 +217,7 @@ public class OwnEffectSaveTests
 		germany.ActiveLeaders.Add(new CLeader(8) { Rank = 1 });
 		germany.Constructions.Add(new CConstruction(Ger) { Building = state.Buildings[0], Location = 1 });
 		string text = CSaveWriter.Write(state);
-		foreach (string key in new[] { CSaveDelayedEvents.Key, CSaveLeaders.TraitsTakenKey, CSaveLeaders.InactiveKey, CSaveLines.FixedCostKey, CSaveLines.FixedTimeKey })
+		foreach (string key in new[] { CSaveDelayedEvents.Key, CSaveUnitsToGo.Key, CSaveLeaders.TraitsTakenKey, CSaveLeaders.InactiveKey, CSaveLines.FixedCostKey, CSaveLines.FixedTimeKey })
 		{
 			Assert.DoesNotContain(key, text);
 		}

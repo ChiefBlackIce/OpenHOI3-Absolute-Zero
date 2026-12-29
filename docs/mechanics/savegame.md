@@ -1488,7 +1488,9 @@ day comes. A load gives him this state and leaves him out of service.
 **In a unit's or a building's line of the queue**, `openhoi_fixed_build_cost` and `openhoi_fixed_build_time`, what its file fixed
 (`buildqueue.md`, section 2.1). `cost` and `duration` are written as ever and hold the same figures.
 
-**At the top, after the events ordered**, `openhoi_units_to_go`: the numbers of the units queued to go at the hour's end
-(`CSaveUnitsToGo`), those of `remove_unit` and of a last brigade's `remove_brigade` alike. The queue is empty after every hour, so
+**At the top, after the events ordered**, `openhoi_units_to_go`: each unit queued to go at the hour's end
+by its number and why it goes, `40=BaseLost` (`CSaveUnitsToGo`), those of `remove_unit` and of a last brigade's `remove_brigade`
+with `Script`. The reason is what tells `on_unit_lost` a loss from a unit a script took (`events.md`, section 8.1); a number
+alone, as a save once held it, is read as a script's. The queue is empty after every hour, so
 the key is met only in a game saved between a player's answer to an event and the end of that hour, where without it the unit
 would still be there after the load. The original saves no such queue, and a faithful game's save has no such key.
