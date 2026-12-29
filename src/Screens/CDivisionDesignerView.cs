@@ -562,7 +562,7 @@ public partial class CDivisionDesignerView : CBuilderWindow
 	}
 
 	/// <summary>
-	/// Ours, for a declared window (builders.md, section 13): the totals its columns have no element for, and the men as the
+	/// Ours, for a declared window (builders.md, section 14): the totals its columns have no element for, and the men as the
 	/// table's lines write them. One division's, whatever number is ordered.
 	/// </summary>
 	protected override void Quoted(CConstruction? quote)

@@ -2373,7 +2373,7 @@ A file of `script/openhoi/ui/` answers a table for one window, named by the wind
 ### 19.2 Budgets
 
 What each window was built to keep, set against what a scene had cost. What was measured of them on an export is in
-`docs/performance.md`, sections 39 to 45; a figure not there is an aim and not a fact.
+`docs/performance.md`, sections 49 to 55; a figure not there is an aim and not a fact.
 
 | | target | the scenes' figure it is set against |
 | --- | --- | --- |

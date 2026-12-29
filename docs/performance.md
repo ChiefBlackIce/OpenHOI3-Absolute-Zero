@@ -2321,7 +2321,8 @@ in a debug build, where the interface was 134 of it: 380 for the map with it, 50
 materials of its elements - 361 or 838 of them, one to an element - are held by their .NET wrappers until a full collection, which a game
 standing still never came to, and under Direct3D 12 the smallest buffer takes a block of 64 KB. They are let go of as the interface goes
 (`CSession.ReleaseMaterials`), in 1 or 2 ms: 3,118 MB before and 3,113 after.
-## 39. The interface's own garbage, in play and as a page opens (2026-12-24)
+
+## 49. The interface's own garbage, in play and as a page opens (2026-12-24)
 
 Looked through after the redesign of BlackICE's interface, on exports, silent, paused, with `--perf` and, for whose memory it was,
 `dotnet-trace`'s allocation ticks. **What an interface allocates is felt as its collections**: a young one holds a frame 20 to 45 ms on
@@ -2362,7 +2363,7 @@ brought up - most of the 57 ms a category's opening was first said to take. The 
 **Left**: the four pies of the land army in 1960 are 35 to 45 ms the first time, the supply, the fuel and the reinforcement of every brigade; and a switch of density, 2 MB a
 frame while every window is laid out again.
 
-## 40. The zoom, and an event answered (2026-12-24)
+## 50. The zoom, and an event answered (2026-12-24)
 
 The user: "the game doesn't feel smooth for some reason when zooming in and zooming out", and "when accepting an event, the
 animation is stuttery". Measured on exports of BlackICE on a screen of 180 Hz, silent, with two steps of `--click=` made for it:
@@ -2395,7 +2396,7 @@ next to nothing; the GPU 0.6.
 **Left**, at the top speed: the hours' own garbage, whose young collections hold a frame 10 to 20 ms five to eight times a second; the frame
 after a run of hours, some 6 ms, of it the top bar laid out again 2.5; and the frame a day turns in, up to 45.
 
-## 41. The unit counters on their way (2026-12-24)
+## 51. The unit counters on their way (2026-12-24)
 
 What the counters' motion (`mechanics/mapunits.md`, section 13) costs, one export of BlackICE with the player's box off and on, on
 the save of 1960 as the United States, over Italy with some sixty stacks in view, silent, `--perf`; the frame's median, 95th and
@@ -2415,7 +2416,7 @@ what is new in a drawing is one look in a table for each counter in view. At res
 
 The midnight hashes are the same with it on, off and in the build before it - five of 1936, and off and on eleven of 1960 at the top speed.
 
-## 42. The arrows of units' ways filling between the hours (2026-12-25)
+## 52. The arrows of units' ways filling between the hours (2026-12-25)
 
 What it costs that an arrow fills evenly (`mechanics/mapunits.md`, section 14): one export of BlackICE and the one before it, on the save of
 1960 as the United States, **821 land units selected and ordered to Maine**, their arrows over the east coast, silent, `--perf`; the
@@ -2433,7 +2434,7 @@ The filling itself (`ways filled`): 0.00 / 0.01 / 0.05 at half a second an hour 
 arrow's material in view, and nothing at all once the game stands and the arrows show what they are to. **A way that is as it was is no longer laid
 again each hour**, which the drawing of the counters gains.
 
-## 43. The battles on the map (2026-12-25)
+## 53. The battles on the map (2026-12-25)
 
 What the battles shown on the ground (`mechanics/mapbattles.md`) cost, one export of BlackICE with the player's box off and on, twice each
 in turn, with eighteen fights in view at once put there by hand - land, sea, bombers, fighters, three quarters of the most
@@ -2482,7 +2483,7 @@ So a sixth of a millisecond with a front full of them and nothing without. The f
 160 drawing calls for the lot. The table's first five rows are the first of the two pairs: the second gave the same at rest (1.12, 1.28), and its other phases ran
 beside other work on the machine and are left out. The rows of 1960 are the second pair; the first says the same but at rest (1.38, 1.46).
 
-## 44. The counters in the order they stand (2026-12-25)
+## 54. The counters in the order they stand (2026-12-25)
 
 What drawing the nearer counter over the farther one costs (`mechanics/mapunits.md`, 15), an export of before and of after in turn, BlackICE's save of 1960
 at 2560 by 1080 with every other window kept out, Europe whole with some hundreds of stacks in view and from close by; medians in ms:
@@ -2497,7 +2498,7 @@ at 2560 by 1080 with every other window kept out, Europe whole with some hundred
 At rest nothing is looked at. A frame in which a counter travels puts the stacks in order again, 0.1 ms with Europe in view. The memory a drawing takes is the same:
 266 KB, 84 close by.
 
-## 45. A battle's marker in two views (2026-12-25)
+## 55. A battle's marker in two views (2026-12-25)
 
 What the small view of the battles' markers and the way between the two cost (`mechanics/uilanguage.md`, 11.7, `views`): one export with BlackICE's markers as they
 were, the plate at every height, and with two views, by turns, three runs of the one and one of the other as it ended up, twenty-four markers put there by hand beside the real ones, eight of them going badly and so swelling, the war of 1942 at 2560 by 1080 with every

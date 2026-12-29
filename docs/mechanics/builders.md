@@ -639,7 +639,7 @@ Its words: `OPENHOI_DIVISION_NAMES_NEXT` (`$NAME$`), and the tooltips `OPENHOI_D
 
 The template's text, the counts and each line's text are in the save (`savegame.md`, section 37).
 
-## 13. What the windows say of themselves
+## 14. What the windows say of themselves
 
 *Ours*, for a mod's declared windows (`uilanguage.md`, section 13.4); the original's are left as they are.
 
