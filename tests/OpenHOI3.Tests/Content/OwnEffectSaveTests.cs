@@ -162,6 +162,30 @@ public class OwnEffectSaveTests
 	}
 
 	[Fact]
+	public void A_leader_brought_down_to_no_skill_stays_there_over_an_enhanced_load_alone()
+	{
+		CLeader Loaded(bool enhanced)
+		{
+			CGameState state = State(out CCountry germany);
+			germany.ActiveLeaders.Add(new CLeader(8) { Skill = 0, StartingSkill = 1 });
+			ClausewitzNode save = ClausewitzParser.Parse(Written(writer => CSaveLeaders.Write(writer, germany)));
+			CGameState loaded = State(out CCountry again);
+			if (enhanced)
+			{
+				loaded.Rules.CopyFrom(new OpenHOI3.Sim.Rules.CRules(System.Array.Empty<OpenHOI3.Sim.Rules.EFix>()));
+			}
+			var fresh = new CLeader(8) { Skill = 1, StartingSkill = 1, StartingExperience = 1500000, Experience = CLeaders.Floor(1) };
+			loaded.Leaders[8] = fresh;
+			CSaveLeaders.Read(loaded, again, save.Get("active_leaders")!, new CSaveReport());
+			return fresh;
+		}
+
+		Assert.Equal((0, CFixed15.Zero), (Loaded(enhanced: true).Skill, Loaded(enhanced: true).Experience));
+		// The original settles him as from his file after a load too.
+		Assert.Equal(1, Loaded(enhanced: false).Skill);
+	}
+
+	[Fact]
 	public void A_game_with_none_of_it_writes_none_of_it()
 	{
 		CGameState state = State(out CCountry germany);
