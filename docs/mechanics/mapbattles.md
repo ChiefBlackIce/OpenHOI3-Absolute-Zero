@@ -40,7 +40,9 @@ rule says which battles he is shown and what of them, `CBattleSight` (tested in 
   level of 2 or more, the one at which the fog of war lifts and an enemy's counter is drawn; on land from the fourth hour too. At
   sea the simulation shares nothing of what an ally's fleet sees, so an ally's sea battle shows only where the player's own ships or
   radar see it. A country on his side of a war without a pact is no friend here.
-- **Nobody else's**: strangers', the enemy's with others, in sight or not; none for an observer, who plays no country.
+- **Nobody else's**: strangers', the enemy's with others, in sight or not; none where no country is looked through.
+- **In a game watched** (`observer.md`, section 4) every battle is shown as his own is, whichever country is looked through: it hides
+  nothing, and every land battle has its marker there too.
 - **No raid on a convoy.** It is fought within its hour and on no list, and its own messages tell of it.
 
 | | in his own battle | where else he reads it | in a friend's |

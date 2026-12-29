@@ -79,6 +79,12 @@ public sealed class CUiMaterialBank
 		}
 	}
 
+	/// <summary>
+	/// The materials it holds now, each shared by all that is drawn with it: not to be let go of with an interface that goes
+	/// (CSession.ReleaseMaterials), since the next is drawn with them.
+	/// </summary>
+	public HashSet<ShaderMaterial> Held() => _compiled.Values.OfType<Compiled>().SelectMany(compiled => compiled.ByPicture.Values).ToHashSet();
+
 	/// <summary>Every file read again on its next use: what a reload of the files does.</summary>
 	public void Forget()
 	{

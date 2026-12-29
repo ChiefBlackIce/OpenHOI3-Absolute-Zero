@@ -241,6 +241,7 @@ public partial class CBattleMarkers : Node2D
 		}
 		if (_declared)
 		{
+			MakeSeats();
 			LookFrom(Height(), CUiAnimator.Now);
 			PlaceSeats();
 		}
@@ -280,12 +281,18 @@ public partial class CBattleMarkers : Node2D
 	private void TellSeats()
 	{
 		var there = new HashSet<(int, int)>();
+		_unmade.Clear();
 		foreach (Marker marker in _markers)
 		{
 			(int, int) key = marker.Key;
 			there.Add(key);
 			if (!_seats.TryGetValue(key, out CUiMarkerSeat? seat))
 			{
+				if (ShowsEvery)
+				{
+					_unmade[key] = (marker.Place, DataOf(marker));
+					continue;
+				}
 				if (CUiMarkerSeat.Make(_gui, MarkerName) is not { } made)
 				{
 					return;
@@ -301,6 +308,53 @@ public partial class CBattleMarkers : Node2D
 			_seats.Remove(key);
 			_going.Add(seat);
 			seat.Leave();
+		}
+	}
+
+	/// <summary>
+	/// With every country's battles marked, those whose declared marker is not made yet, with what it is to say: a great war has
+	/// some hundreds, so one is made only as it is first in view, some a frame.
+	/// </summary>
+	private readonly Dictionary<(int Province, int Nth), (Vector2 Place, Dictionary<string, object> Data)> _unmade = new();
+
+	/// <summary>How many of those are made in one frame at the most.</summary>
+	private const int MadeAFrame = 2;
+
+	private void MakeSeats()
+	{
+		if (_unmade.Count == 0)
+		{
+			return;
+		}
+		Rect2 near = _view.Grow(PlainSize.X / Mathf.Max(_zoom, 0.0001f));
+		var inView = new List<(int, int)>();
+		foreach (((int, int) key, (Vector2 place, _)) in _unmade)
+		{
+			for (int copy = -1; copy <= 1; copy++)
+			{
+				if (near.HasPoint(new Vector2(place.X + copy * _map.Width, place.Y)))
+				{
+					inView.Add(key);
+					break;
+				}
+			}
+			if (inView.Count == MadeAFrame)
+			{
+				break;
+			}
+		}
+		foreach ((int, int) key in inView)
+		{
+			_unmade.Remove(key, out (Vector2 Place, Dictionary<string, object> Data) waiting);
+			if (CUiMarkerSeat.Make(_gui, MarkerName) is not { } seat)
+			{
+				_unmade.Clear();
+				return;
+			}
+			_seats[key] = seat;
+			AddChild(seat);
+			seat.Place = waiting.Place;
+			seat.Take(waiting.Data);
 		}
 	}
 
@@ -413,7 +467,8 @@ public partial class CBattleMarkers : Node2D
 		TellGlides();
 		if (_placeOf is { } places)
 		{
-			_allied.Refresh(Player, places, Motion);
+			// With every battle marked here, a friend's has no second marker there.
+			_allied.Refresh(ShowsEvery ? null : Player, places, Motion);
 		}
 		if (_declared)
 		{

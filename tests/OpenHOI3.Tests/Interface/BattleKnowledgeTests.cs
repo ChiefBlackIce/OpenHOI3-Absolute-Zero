@@ -228,6 +228,22 @@ public class BattleKnowledgeTests
 	}
 
 	[Fact]
+	public void A_game_watched_shows_every_battle_as_ones_own()
+	{
+		foreach (ECombatKind kind in new[] { ECombatKind.Land, ECombatKind.Naval, ECombatKind.Air })
+		{
+			CGameState state = State();
+			Of(state, kind, Eng, Swe);
+			Assert.Empty(Read(state));
+			state.Observed = true;
+			CBattleScene shown = Assert.Single(Read(state));
+			Assert.False(shown.OfFriends);
+			// Every land battle has the player's own kind of marker there, and none a second one.
+			Assert.Empty(Allied(state, Ger));
+		}
+	}
+
+	[Fact]
 	public void A_friends_land_battle_waits_for_its_fourth_hour()
 	{
 		CGameState state = State();

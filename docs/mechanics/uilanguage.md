@@ -1288,7 +1288,8 @@ and stands it over the battle's province (`openhoi_battle_marker`; `combatview.m
   what the engine hands for that one as it collects the hours, never read by the mod. **For a battle**: `attacker` and `defender`,
   the two sides' tags, `attacker_flag` and `defender_flag`, their flags' files; `share`, the attacker's, nought to one, `ours`, the player's own side's, and `percent`, the
   number written; which of `good`, `even` and `bad` it goes for the player, and `defends`, whether he does - only a battle he has a part
-  in has a marker -; and `turn`, the way of the attack in degrees clockwise from north. A name it is not handed is reported at load.
+  in has a marker, but where every country's battles are marked (`combatview.md`, section 8): one he has no part in says it for the
+  attacker, and is made as it first comes into the view, two a frame -; and `turn`, the way of the attack in degrees clockwise from north. A name it is not handed is reported at load.
 - **The engine places it** with its middle on the place, or `offset` from it, as large on the screen at any zoom, after the camera has moved
   in the frame. What stands on the map is a node and no control: Godot snaps a control to whole units of its parent's, the map's,
   each many of the screen's pixels close in, which had the scene's markers step. A marker has no `place`; `reach`, `offset`, `enter` and

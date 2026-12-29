@@ -29,7 +29,8 @@ public readonly record struct CBattleSight(bool Own, CUnit Attacker, CUnit? Defe
 		{
 			return null;
 		}
-		bool own = IsOwn(state, combat, player);
+		// A game watched hides nothing, and every battle is shown as his own is (observer.md, section 4).
+		bool own = state.Observed || IsOwn(state, combat, player);
 		if (!own && !SeesFriends(state, combat, player))
 		{
 			return null;

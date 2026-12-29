@@ -447,9 +447,12 @@ public partial class CSession : Node
 		}
 		int place = old.GetIndex();
 		RemoveChild(old);
-		ReleaseMaterials(old);
+		ReleaseMaterials(old, gui.UiLanguage?.Materials.Held());
 		old.QueueFree();
 		gui.KeyboardFocus = null;
+		_modScreens.Clear();                                // the mod's own screens went with the interface, and are made again
+		// A theme may have a look of its own for the country now looked through (uilanguage.md, section 8.2).
+		gui.UiLanguage?.TakeNation(tag.ToString());
 		_saveFailedDialog = null;
 		_shownModeButton = -1;
 		_unitsRead = null;
@@ -485,16 +488,17 @@ public partial class CSession : Node
 	/// CProgressBars). An interface has near a thousand, and each holds a block of video memory until the collector comes to
 	/// its wrapper - which in a game standing still may be never: 40 changes of country kept 3 GB (docs/performance.md).
 	/// </summary>
-	private static void ReleaseMaterials(Node of)
+	/// <param name="kept">Those of the interface language, which are no element's own.</param>
+	private static void ReleaseMaterials(Node of, HashSet<ShaderMaterial>? kept)
 	{
-		if (of is CanvasItem { Material: ShaderMaterial material })
+		if (of is CanvasItem { Material: ShaderMaterial material } && kept?.Contains(material) != true)
 		{
 			material.Dispose();
 		}
 		int count = of.GetChildCount(includeInternal: true);
 		for (int i = 0; i < count; i++)
 		{
-			ReleaseMaterials(of.GetChild(i, includeInternal: true));
+			ReleaseMaterials(of.GetChild(i, includeInternal: true), kept);
 		}
 	}
 

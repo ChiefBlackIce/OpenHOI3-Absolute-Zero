@@ -151,7 +151,7 @@ public partial class CLobbyOptions : Control
 		_observer = _context.Types.FindWindow(ObserverWindowName) is null ? null : CGuiWindow.Create(_context, ObserverWindowName);
 		if (_observer is not null)
 		{
-			AddChild(_observer);
+			PutUp(_observer);
 			if (_observer.TryFindButton(ObserveButton) is { } observe)
 			{
 				observe.SetText(CReplayText.Text(Localise, CObserverText.ObserveKey, CObserverText.Observe));
@@ -491,7 +491,7 @@ public partial class CLobbyOptions : Control
 		}
 		if (_observer is not null)
 		{
-			_observer.Position = Home(_observer) - new Vector2(0, between ? 0f : step);
+			Move(_observer, Home(_observer) - new Vector2(0, between ? 0f : step));
 		}
 		Refresh();
 	}

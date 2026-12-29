@@ -589,6 +589,7 @@ public partial class CMapView : Node2D
 		backing_ProvinceSelected = null;
 		backing_UnitSelected = null;
 		UnitsOrdered = null;
+		ProvinceAsked = null;
 		GroupStored = null;
 		BoxReleased = null;
 		ProvinceClicked = null;
