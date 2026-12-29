@@ -140,14 +140,21 @@ public partial class CSoundEffects : Node, ISoundVolumes
 		{
 			return;
 		}
+		// The player's own volume of a sound holds for what the theme plays in its place too.
+		int asked = Volume(name);
+		if (asked <= 0)
+		{
+			return;
+		}
 		if (!world && InPlace?.Invoke(name) is { } other && other != name)
 		{
 			if (other.Contains('/'))
 			{
-				PlayFile(other);
+				PlayFile(other, Mathf.DbToLinear(CSoundVolume.OwnDecibels(asked)));
 				return;
 			}
 			name = other;
+			asked = Math.Min(asked, Volume(name));
 		}
 		OpenHOI3.Content.Frontend.CSoundLook? look = Looks.Find(name);
 		// A sound the mod has heard once: several windows coming up together sound it once, not on a voice each.
@@ -156,12 +163,11 @@ public partial class CSoundEffects : Node, ISoundVolumes
 			return;
 		}
 		float scale = Scale();
-		if (scale <= 0f || Volume(name) <= 0 || Player(name, world) is not { } player
-			|| !_effects.TryGetValue(name, out CSoundEffect? effect))
+		if (scale <= 0f || asked <= 0 || Player(name, world) is not { } player || !_effects.TryGetValue(name, out CSoundEffect? effect))
 		{
 			return;
 		}
-		player.VolumeDb = Decibels(effect, scale);
+		player.VolumeDb = Decibels(effect, scale, asked);
 		player.Play();
 	}
 
@@ -227,8 +233,7 @@ public partial class CSoundEffects : Node, ISoundVolumes
 		{
 			return -80f;
 		}
-		CUserSettings settings = _settings();
-		float scale = CSoundVolume.Scale(settings.MasterVolume, settings.SoundFxVolume);
+		float scale = Scale();
 		return scale <= 0f ? -80f : CSoundVolume.Decibels(100, scale);
 	}
 
@@ -239,9 +244,9 @@ public partial class CSoundEffects : Node, ISoundVolumes
 	}
 
 	/// <summary>The decibels a sound plays at: the original's, and what the player's own volume of it takes off.</summary>
-	private float Decibels(CSoundEffect effect, float scale)
+	private static float Decibels(CSoundEffect effect, float scale, int own)
 	{
-		return Math.Max(CSoundVolume.Decibels(effect.Volume, scale) + CSoundVolume.OwnDecibels(Volume(effect.Name)), CSoundVolume.Silence);
+		return Math.Max(CSoundVolume.Decibels(effect.Volume, scale) + CSoundVolume.OwnDecibels(own), CSoundVolume.Silence);
 	}
 
 	/// <summary>
@@ -281,7 +286,7 @@ public partial class CSoundEffects : Node, ISoundVolumes
 		// One playing is heard at it at once: a battle's sounds are long.
 		if (_players.TryGetValue(name, out AudioStreamPlayer? player) && player is not null)
 		{
-			player.VolumeDb = Decibels(effect, Scale());
+			player.VolumeDb = Decibels(effect, Scale(), percent);
 		}
 		_untilKept = KeptAfter;
 	}
@@ -289,8 +294,20 @@ public partial class CSoundEffects : Node, ISoundVolumes
 	public bool Try(string name)
 	{
 		Play(name);
-		return IsPlaying(name);
+		return IsPlaying(name) || InPlaceOf(name) is { Playing: true };
 	}
+
+	/// <summary>What the theme plays in place of a sound, where that has a player already; null where it plays the sound itself.</summary>
+	private AudioStreamPlayer? InPlaceOf(string name)
+	{
+		if (InPlace?.Invoke(name) is not { } other || other == name)
+		{
+			return null;
+		}
+		return other.Contains('/') ? _files.GetValueOrDefault(other) : _players.GetValueOrDefault(other);
+	}
+
+	bool ISoundVolumes.IsPlaying(string name) => IsPlaying(name) || InPlaceOf(name) is { Playing: true };
 
 	public void Stop(string name)
 	{
@@ -298,6 +315,7 @@ public partial class CSoundEffects : Node, ISoundVolumes
 		{
 			player.Stop();
 		}
+		InPlaceOf(name)?.Stop();
 	}
 
 	public override void _Process(double delta)
