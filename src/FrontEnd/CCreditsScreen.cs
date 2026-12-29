@@ -131,7 +131,14 @@ public sealed partial class CCreditsScreen : Control
 		{
 			return;
 		}
-		_scroll.Step((float)delta);
+		if (OpenHOI3.Gui.CInterfaceMotion.Animations)
+		{
+			_scroll.Step((float)delta);
+		}
+		else
+		{
+			_scroll.StepByPages((float)delta);
+		}
 		Place();
 	}
 

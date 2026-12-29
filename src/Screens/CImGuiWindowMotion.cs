@@ -1,5 +1,6 @@
 using System;
 using OpenHOI3.Content.Frontend;
+using OpenHOI3.Gui;
 using Vec2 = System.Numerics.Vector2;
 
 namespace OpenHOI3.Screens;
@@ -27,7 +28,7 @@ public sealed class CImGuiWindowMotion
 	public bool Step(bool shown, double delta)
 	{
 		_landing = false;
-		if (_look is null)
+		if (_look is null || !CInterfaceMotion.Animations)
 		{
 			_t = shown ? 1f : 0f;
 			_shown = shown;
