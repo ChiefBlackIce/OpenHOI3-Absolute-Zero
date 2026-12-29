@@ -310,7 +310,7 @@ public sealed class CUiCanvasPainter
 			RenderingServer.CanvasItemSetTransform(rid, item.Transform is { } transform ? Transform(transform) : Transform2D.Identity);
 			if (item.Effect?.Pulse is { } pulse)
 			{
-				if (pulse.Moves)
+				if (pulse.Moves())
 				{
 					_pulses[rid] = pulse;
 				}

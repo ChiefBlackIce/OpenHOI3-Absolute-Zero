@@ -12,10 +12,10 @@ namespace OpenHOI3.Interface.Ui.Motion;
 public sealed record CUiPulse(string Layer, double From, double To, double Period, double Since)
 {
 	/// <summary>Whether it swells at all, or stands.</summary>
-	public bool Moves => Period > 0 && From != To;
+	public bool Moves() => Period > 0 && From != To;
 
 	/// <summary>The same for who wants nothing to move (section 14.2): lit, as bright as it ever is.</summary>
-	public CUiPulse Stilled => this with { From = Math.Max(From, To), To = Math.Max(From, To), Period = 0 };
+	public CUiPulse Stilled() => this with { From = Math.Max(From, To), To = Math.Max(From, To), Period = 0 };
 
 	/// <summary>The alpha at a moment.</summary>
 	public double At(double now) => Period <= 0 ? To
@@ -35,7 +35,7 @@ public sealed record CUiPulse(string Layer, double From, double To, double Perio
 		{
 			var pulse = new CUiPulse(spec.Props.Text("layer"), spec.Props.Get("from") is { } from ? look.NumberOf(from) : 0,
 				spec.Props.Get("to") is { } to ? look.NumberOf(to) : 1, spec.Motion.Time, since + spec.Motion.Delay);
-			found.Add(look.Still ? pulse.Stilled : pulse);
+			found.Add(look.Still ? pulse.Stilled() : pulse);
 		}
 		foreach (CUiAnimationPlay.Spec part in spec.Parts)
 		{

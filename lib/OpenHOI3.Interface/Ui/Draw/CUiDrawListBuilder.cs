@@ -749,7 +749,7 @@ public sealed class CUiDrawListBuilder
 					if (i == whole && props.Get("next") is { } next)
 					{
 						// Swelling by the renderer's group: nothing is drawn again for it.
-						into.Add(new CUiDrawGroup(id, true, "pulse") { Pulse = _look.Still ? NextPulse.Stilled : NextPulse });
+						into.Add(new CUiDrawGroup(id, true, "pulse") { Pulse = _look.Still ? NextPulse.Stilled() : NextPulse });
 						into.Add(new CUiDrawPolygon(id, outline, Colour(next).TimesAlpha(alpha)));
 						into.Add(new CUiDrawGroup(id, false, "pulse"));
 					}

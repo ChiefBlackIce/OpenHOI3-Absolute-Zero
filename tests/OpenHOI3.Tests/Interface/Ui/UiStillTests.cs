@@ -64,7 +64,7 @@ public class UiStillTests
 		Assert.Null(Read("kind = turn from = 0 to = 360 time = 2 loop = yes").Spec);
 		(CUiAnimationPlay.Spec? spec, CUiLook look) = Read("kind = pulse layer = alarm from = 0.05 to = 0.8 time = 0.9");
 		CUiPulse pulse = Assert.Single(CUiPulse.Of(spec!, 10, look));
-		Assert.False(pulse.Moves);
+		Assert.False(pulse.Moves());
 		Assert.Equal(new[] { 0.8, 0.8, 0.8 }, new[] { 10, 10.45, 99 }.Select(pulse.At));
 		(spec, look) = Read("kind = pulse from = 1 to = 0.44 time = 2.4");
 		Assert.Equal(1.0, Assert.Single(CUiPulse.Of(spec!, 0, look)).At(1.2));
