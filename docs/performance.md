@@ -2518,3 +2518,22 @@ other window kept out; medians in ms:
 
 **A ring was a hundred and ninety-four smoothed lines**: each edge of a polygon that is neither across nor down has a smoothed line of its own, three commands of the renderer's, and two dozen
 badges cost the drawing 1.6 ms a frame, at rest, before their edges were smoothed in one piece (`CUiCanvasPainter.EdgesTogether`). That is done for the markers alone: a window has a ring or two, and its look stays to the pixel.
+
+## 56. A panel made as large as the page (2026-12-30)
+
+What `widens` (`mechanics/uilanguage.md`, 10.4) costs, on an export with BlackICE's save of January 1960, the longest lists there are (eighty nations, two hundred kinds of unit, a hundred trades), 1920 by 1080. The machine was not quiet: other work ran
+beside it, so the figures are of the stretches in which the pages themselves opened as fast as in the run before.
+
+| the frame of the press, in ms of work | as first built | as it is |
+| --- | --- | --- |
+| Diplomacy's nations made wide; put back | 52; 25 | 47; 18 |
+| the same a second time | 48; 42 | 19; 25 |
+| its decisions made wide | 44 | 23 |
+| Production's trades made wide; put back | 52; 39 | 50; 17 |
+| the theatre's forces made wide; put back | 82; 64 | 43; 46 |
+| for comparison, Diplomacy opened; Production opened | 90; 70 | 86; 67 |
+
+Ten to forty of these are the collector's pause, which that save's heap makes long. The way itself runs at the screen's own rate, its frames 2 to 5 ms of work; at rest a wide panel costs what a page does or less (the median 1.7 to 4 ms), the page under it nothing.
+
+**What it was is the rows**: a list of `uneven` rows laid every one of them out in the frame it was given another width in, seen or not. Now those out of sight wait (`CGuiListBox.WidensLater`), each as high meanwhile as it last was in that width, and on the way out
+those that show go by ten milliseconds a frame (`CUiAnimator.RowsEachFrame`).
