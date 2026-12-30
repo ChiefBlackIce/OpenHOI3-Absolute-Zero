@@ -64,12 +64,19 @@ public partial class CUiSurface
 	private readonly List<(double Width, double Height)> _heights = new();
 
 	/// <summary>
-	/// The width given a row that is out of sight, which is laid out in it as it is next seen, or in a frame that has the time: until
-	/// then as high as it came out in that width before, or as it is.
+	/// Whether it is a row given another width by a panel made as large as the page, and not laid out in it yet: seen or not, it may
+	/// be left to the next frame where this one has laid out enough (<see cref="CUiAnimator"/>).
 	/// </summary>
-	/// <param name="sure">Only where that height is known: a row over those that are seen moves them by it.</param>
+	internal bool MayWait { get; private set; }
+
+	/// <summary>
+	/// The width given a row of a panel made as large as the page or put back, which is laid out in it in the animator's turn where it
+	/// is seen, and else as it next is, or in a frame that has the time: until then as high as it came out in that width before, or as it is.
+	/// </summary>
+	/// <param name="sure">Only where that height is known: a row that is seen, or one over those that are, moves the others by it.</param>
+	/// <param name="wait">Whether it may be left to the next frame though it is seen (<see cref="MayWait"/>).</param>
 	/// <returns>False where it is to be laid out now.</returns>
-	public bool GiveLater(double width, bool sure)
+	public bool GiveLater(double width, bool sure, bool wait)
 	{
 		int known = _heights.FindIndex(laid => Math.Abs(laid.Width - width) < 0.01);
 		if (_layout is null || !IsInsideTree() || (sure && known < 0))
@@ -85,6 +92,8 @@ public partial class CUiSurface
 		_client.LastGiven[_type.Name] = width;
 		Size_(width, known < 0 ? Placed.H : _heights[known].Height);
 		_rebuild = true;
+		MayWait = wait;
+		_client.Animator(this).Want(this);                  // passed over there while it is out of sight
 		_client.Animator(this).Later(this);
 		return true;
 	}

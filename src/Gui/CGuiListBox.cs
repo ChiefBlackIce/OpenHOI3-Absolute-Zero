@@ -919,9 +919,9 @@ public partial class CGuiListBox : CGuiObject, Ui.IUiScrolled
 		int seen = WidensLater ? Standing.Row : 0;
 		for (int index = 0; index < _entries.Count; index++)
 		{
-			// One out of sight is laid out as it is next seen, or in a frame that has the time: over what shows only where its height is known.
-			if (!WidensLater || _entries[index] is not CGuiWindow { Visible: false, OwnSurface: { } surface } || Stays(_entries[index])
-				|| !surface.GiveLater(_rowWidth ?? 0f, sure: index < seen))
+			// Laid out in its turn, those out of sight as they are next seen: what shows, and what lies over it, only where its height is known.
+			if (!WidensLater || _entries[index] is not CGuiWindow { OwnSurface: { } surface } row || Stays(row)
+				|| !surface.GiveLater(_rowWidth ?? 0f, sure: row.Visible || index < seen, wait: SeenWait))
 			{
 				Widen(_entries[index]);
 			}
@@ -929,10 +929,16 @@ public partial class CGuiListBox : CGuiObject, Ui.IUiScrolled
 	}
 
 	/// <summary>
-	/// Whether rows out of sight wait to be laid out in another width: set as a declared window's panel is made as large as the page
+	/// Whether rows wait their turn to be laid out in another width: set as a declared window's panel is made as large as the page
 	/// or put back (uilanguage.md, section 10.4), where a list of two hundred is given another width in the frame of a press.
 	/// </summary>
 	public bool WidensLater { get; set; }
+
+	/// <summary>
+	/// Whether those that show may wait a frame or two as well: as the panel sets out over the page, which uncovers them one after
+	/// another - and not on its way back, where a row drawn for the wide panel would stand out past the list.
+	/// </summary>
+	public bool SeenWait { get; set; }
 
 	private void Unfilter()
 	{

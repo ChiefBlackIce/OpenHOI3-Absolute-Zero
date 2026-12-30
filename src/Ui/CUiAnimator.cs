@@ -43,6 +43,9 @@ public partial class CUiAnimator : Node
 	private readonly Queue<CUiSurface> _later = new();
 	private const double LaterEachFrame = 0.003;
 
+	/// <summary>How much of a frame goes by before a row that may wait is left to the next one, in seconds.</summary>
+	private const double RowsEachFrame = 0.010;
+
 	/// <summary>A hidden surface to lay out in a frame that has the time.</summary>
 	public void Later(CUiSurface surface) => _later.Enqueue(surface);
 
@@ -100,6 +103,10 @@ public partial class CUiAnimator : Node
 				{
 					_wanting.Remove(surface);
 					continue;
+				}
+				if (surface is CUiSurface { MayWait: true } && Now - now > RowsEachFrame)
+				{
+					continue;                               // still wanted: among the first of the next frame
 				}
 				// Taken off before it is asked, so that what its own work asks of it is not lost.
 				_wanting.Remove(surface);

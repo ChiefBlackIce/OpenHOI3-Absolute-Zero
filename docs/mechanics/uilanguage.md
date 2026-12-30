@@ -1003,14 +1003,14 @@ A part of a page that shows a few rows of many can be made as large as the page 
 | a `when`, a binding | the fact `wide` | the name of the panel that is wide, from the press until it is sent back; `none` while none is. **What stands in the panel is laid out for the room by it**: more columns, a list's `across`, parts beside one another. The rows of its lists hear it as any fact, and are laid out again by their new width |
 
 - **One at a time in a window**: another one's press puts the first back at once.
-- **Escape puts it back and does nothing else**, before the button of the page that has that key shuts the page: the next one does. What stands over the page - a dialog, a
-  search box being typed in - has it first, as ever. A page that is shut opens with every panel in its place.
+- **Escape puts it back and does nothing else**, before the button of the page that has that key shuts the page: the next one does. A choice laid over the page is called off by
+  it first, as by a press on its veil, and a search box being typed in has it before that, as ever. A page that is shut opens with every panel in its place.
 - **What the player had is kept both ways**: the tab, the filter, the choice and the sorting, which are its screen's and not asked; a list's place by the row at its top, in however many columns; and back in its place a list
   or a `scroll` stands to the unit where it stood, unless it was scrolled in the wide panel, and then at the row it was scrolled to.
 - **What it costs** [engine]. As it is pressed the window is laid out once, the panel in all of its room and the page under it as it stood, its place kept free (`CUiWide`, `CUiLayoutBuilder.PlaceWide`), and it sets out in the frame after. On its way the
   panel is moved by one position and cut by one size a frame (`CUiWidePane`), its plate alone drawn again: nothing is laid out, and nothing in it is taken out of the renderer's tree. Arrived, **the rest of the area is not laid out, not drawn and not
-  looked at**: what its screen writes there meanwhile is taken as it is seen again, and a page of the mod's docked there gathers nothing (`CGuiWindow.UnderPanel`). Sent back, the window is laid out once and the plate closes on its place. A list's rows out of sight
-  are laid out in the new width as they are next seen or in frames that have the time (`CGuiListBox.WidensLater`), each as high meanwhile as it came out in that width before.
+  looked at**: what its screen writes there meanwhile is taken as it is seen again, and a page of the mod's docked there gathers nothing (`CGuiWindow.UnderPanel`). Sent back, the window is laid out once and the plate closes on its place. A list's rows
+  are laid out in the new width in their turn, those that show so many a frame and the rest as they are next seen or in frames that have the time (`CGuiListBox.WidensLater`, `CUiSurface.MayWait`), each as high meanwhile as it came out in that width before.
 - **It is not for** a part that holds the panel's neighbours too, nor for one inside a `view` or a `lean` group; a window with a surface of its own (11.2) in a panel is a part of it as any other.
 
 ## 11. A declared window and the original's names

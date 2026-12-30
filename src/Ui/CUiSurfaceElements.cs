@@ -353,6 +353,7 @@ public partial class CUiSurface
 			list.StayWider = props.Has("pin") ? beside : 0f;
 			list.Across = across;
 			list.WidensLater = _way is not null && !_wayLaid;
+			list.SeenWait = _way is { Out: true };
 			list.RowWidth = Mathf.Floor((room.Size.X - beside - 2f * list.Border - (across - 1) * list.Gap) / across);
 			list.WidensLater = false;
 			list.Relayout();                                // cut to its new height, which its offsets may have set already

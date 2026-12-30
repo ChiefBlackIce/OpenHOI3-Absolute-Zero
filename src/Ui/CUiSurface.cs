@@ -958,6 +958,7 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 
 	private void Build(double now)
 	{
+		MayWait = false;
 		TakeElements();
 		Relayout(now, restyled: true);
 	}
