@@ -85,8 +85,8 @@ public static class CCombatTactics
 		{
 			int attack = LeaderSkill(combat.Attacker);
 			int defence = LeaderSkill(combat.Defender);
-			long aggressiveness = Aggressiveness(state, combat, combat.Attacker);
-			long defending = Aggressiveness(state, combat, combat.Defender);
+			long aggressiveness = CTacticRules.Aggression(state, combat, combat.Attacker);
+			long defending = CTacticRules.Aggression(state, combat, combat.Defender);
 			if (defence < attack)
 			{
 				PickFor(state, combat, combat.Defender, defending, 0, 0);
@@ -220,9 +220,7 @@ public static class CCombatTactics
 				* (skillDifference * (long)CFixedPoint.Scale) / CFixedPoint.Scale;
 			weight = (lead + CFixedPoint.Scale) * weight / CFixedPoint.Scale;
 		}
-		long distance = Math.Clamp(Math.Abs(aggressiveness - tactic.Aggressiveness.Raw), 0, CFixedPoint.Scale);
-		long impact = state.Defines[CManpower.MilitarySection, AggressivenessImpact].Raw;
-		return (CFixedPoint.Scale - distance * impact / CFixedPoint.Scale) * weight / CFixedPoint.Scale;
+		return CTacticRules.Weigh(state, tactic, aggressiveness, weight);
 	}
 
 	/// <summary>

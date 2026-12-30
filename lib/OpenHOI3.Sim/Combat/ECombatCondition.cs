@@ -51,4 +51,7 @@ public enum ECombatCondition
 	All,
 	Any,
 	None,
+
+	/// <summary>Absolute Zero's: a unit on the side's front has at least half its brigades <c>is_mobile</c>.</summary>
+	HasMobileUnit,
 }

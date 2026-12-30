@@ -72,6 +72,8 @@ public sealed class CCombatCondition
 					: HasCombinedArms(state, combat, side, leader);
 			case ECombatCondition.HasCombatModifier:
 				return HadModifier(side, Name);
+			case ECombatCondition.HasMobileUnit:
+				return CTacticRules.IsMobile(side) == Wanted;
 			case ECombatCondition.IsConvoy:
 				return combat.IsConvoyBattle == Wanted;
 			case ECombatCondition.IsWinner:

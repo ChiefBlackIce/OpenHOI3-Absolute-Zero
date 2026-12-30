@@ -49,6 +49,10 @@ public static class CCombatConditionReader
 			bool wanted = value.Equals("yes", StringComparison.OrdinalIgnoreCase);
 			bool isYesNo = wanted || value.Equals("no", StringComparison.OrdinalIgnoreCase);
 			bool isNumber = CFixedPoint.TryParse(value, out CFixedPoint amount);
+			if (CTacticRules.Read(group, key, value))
+			{
+				continue;
+			}
 			switch (key)
 			{
 				case "is_attacker" when isYesNo:
