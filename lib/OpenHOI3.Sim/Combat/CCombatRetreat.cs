@@ -31,6 +31,7 @@ public static class CCombatRetreat
 	/// </summary>
 	public static void Retreat(CGameState state, CUnit unit, CCombatSide side)
 	{
+		CLostGenerals.NoteRetreat(state, unit, side);
 		CCombat combat = side.Combat;
 		int to = combat.Province != unit.Location ? unit.Location : FindRetreatProvince(state, unit);
 
@@ -239,6 +240,7 @@ public static class CCombatRetreat
 	/// </summary>
 	public static void Shatter(CGameState state, CCountry owner, CUnit unit)
 	{
+		CLostGenerals.NoteShatter(state, unit);
 		int home = ShatterHome(state, owner, unit);
 		if (home <= 0 || home == unit.Location)
 		{
@@ -335,7 +337,7 @@ public static class CCombatRetreat
 			unit.CarriedBy = null;
 		}
 		CCombats.LeaveAll(state, unit);
-		Leaders.CLeaders.SetLeader(state, unit, null, false, false);   // its leader is free again
+		CLostGenerals.LoseLeader(state, unit, reason);   // its leader is free again
 		unit.Path.Clear();
 		state.Positions.Remove(unit, unit.Location);
 

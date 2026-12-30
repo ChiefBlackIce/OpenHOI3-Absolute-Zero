@@ -16,6 +16,7 @@ public static class CUiBoxKind
 				Doc = "`glide`: its elements never over one another, but whole, cut at the box and moved along it by the wheel and its rail",
 			},
 			CUiKeys.Length("gap") with { Default = "0", Doc = "the room between two elements of a box that glides", Capability = "box_glide" },
+			CUiKeys.Number("across", least: 1) with { Doc = "how many of a gliding box's elements stand side by side, the next under them", Capability = "box_glide" },
 			CUiKeys.Block("rail", _ => CUiListKind.Rail) with
 			{
 				Doc = "`{ style thumb width gap }`: a gliding box's, at its foot, or at its right where it runs down", Capability = "box_glide",

@@ -398,9 +398,10 @@ public partial class CUiSurface
 	{
 		bool glides = props.Text("scroll") == "glide";
 		box.Gap = glides && props.Get("gap") is { } gap ? (float)Look.NumberOf(gap) : 0f;
+		box.Abreast = glides && props.Get("across") is { } across ? (int)Look.NumberOf(across) : 0;
 		box.Glides = glides;
 		CUiProps? keys = glides ? props.Get("rail")?.Block : null;
-		if (_boxRails.TryGetValue(box, out CUiRail? made) && (keys is null || made.Across == box.Down))
+		if (_boxRails.TryGetValue(box, out CUiRail? made) && (keys is null || made.Across == box.RunsDown))
 		{
 			made.LetGo();                                   // it has none under this look, or runs the other way
 			_boxRails.Remove(box);
@@ -414,7 +415,7 @@ public partial class CUiSurface
 		(float width, float strip) = ((float)rail.Width, (float)rail.Strip);
 		if (made is null)
 		{
-			_boxRails[box] = made = new CUiRail(_client, box) { Across = !box.Down };
+			_boxRails[box] = made = new CUiRail(_client, box) { Across = !box.RunsDown };
 			ShownWith(made, box);
 			(box.GetParent() ?? _window).AddChild(made);
 			if (_seatOf.TryGetValue(box, out CUiSeat? listed) && NodeOf(listed) is { } railed)
@@ -424,7 +425,7 @@ public partial class CUiSurface
 		}
 		made.Ground = _seatOf.TryGetValue(box, out CUiSeat? on) && NodeOf(on) is { } stood ? GroundOf(stood) : _ground;
 		made.Style(rail.Track, rail.Thumb);
-		if (box.Down)
+		if (box.RunsDown)
 		{
 			var kept = new CUiStrip(!_strips.TryGetValue(box, out CUiStrip? was) || was.Kept, () => box.Count > 0, () => box.Scrolls,
 				beside => box.OffsetRight = box.OffsetLeft + room.Size.X - (beside ? strip : 0f));

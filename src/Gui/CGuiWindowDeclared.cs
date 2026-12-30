@@ -179,6 +179,9 @@ public partial class CGuiWindow
 	/// <summary>Raised by <see cref="PageAct"/>: the native pages hear it for the page whose window this is.</summary>
 	public event Action<string, string>? PageActed;
 
+	/// <summary>Whether the window was taken out of its deck, to stand beside it (<c>deck = out</c>, uilanguage.md, section 11.8).</summary>
+	public bool StandsApart => OwnSurface is { Apart: true };
+
 	/// <summary>
 	/// A key of a declared window asks it to shut (<c>close = yes</c>, uilanguage.md, section 13.5): as its screen shuts it, where
 	/// the screen says how (<see cref="CloseAsked"/>), else it goes by itself.

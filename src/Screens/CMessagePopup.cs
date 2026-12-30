@@ -44,6 +44,15 @@ public sealed partial class CMessagePopup : Control, Ui.IUiDeckHolder
 	/// <summary>Raised when the popup is closed.</summary>
 	public event Action? Closed;
 
+	/// <summary>What a declared popup's key asks by <c>act</c>: every popup of the pile shut at once.</summary>
+	public const string CloseAllAction = "close_all_popups";
+
+	/// <summary>Raised by a key of the popup that asks <see cref="CloseAllAction"/>.</summary>
+	public event Action? CloseAllAsked;
+
+	/// <summary>Whether it still stands in the pile: not closed, nor taken out to stand by itself.</summary>
+	public bool InPile => !_closed && Window is { StandsApart: false };
+
 	/// <summary>Raised by a right click on the background or a button: the settings of the message's type.</summary>
 	public event Action<CMessageType>? SettingsAsked;
 
@@ -82,6 +91,13 @@ public sealed partial class CMessagePopup : Control, Ui.IUiDeckHolder
 			Window.ShowQuietly(false);
 		}
 		AddChild(Window);
+		Window.PageActed += (action, _) =>
+		{
+			if (action == CloseAllAction)
+			{
+				Window.WhenFree(() => CloseAllAsked?.Invoke());
+			}
+		};
 		foreach (string name in new[] { "CenterOK", "AgreeButton", "DeclineButton" })
 		{
 			if (Window.TryFindButton(name) is { } button)
@@ -364,6 +380,19 @@ public sealed partial class CMessagePopup : Control, Ui.IUiDeckHolder
 	}
 
 	private bool _closed;
+
+	/// <summary>Closed as by its OK, but gone at once: no way out played, nor its sound.</summary>
+	public void CloseQuietly()
+	{
+		if (_closed)
+		{
+			return;
+		}
+		_closed = true;
+		Closed?.Invoke();
+		Visible = false;
+		QueueFree();
+	}
 
 	/// <summary>A report asks nothing: it may go with its deck.</summary>
 	public bool MayClose => !_closed;

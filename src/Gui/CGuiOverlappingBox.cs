@@ -77,6 +77,28 @@ public partial class CGuiOverlappingBox : CGuiObject, Ui.IUiScrolled
 
 	private bool _glides;
 
+	/// <summary>
+	/// Black'd Ice's, for a declared window (<c>across</c>, as a list's): so many elements of a box that glides stand side by side,
+	/// spread over its width, the next under them, and it is moved down where the lines are more than it holds. 0 for one line.
+	/// </summary>
+	public int Abreast
+	{
+		get => _abreast;
+		set
+		{
+			if (_abreast != value)
+			{
+				_abreast = value;
+				Arrange();
+			}
+		}
+	}
+
+	private int _abreast;
+
+	/// <summary>Whether what does not fit is moved down, not along.</summary>
+	public bool RunsDown => _down || _abreast > 0;
+
 	/// <summary>The room between two elements of a box that glides.</summary>
 	public float Gap
 	{
@@ -101,11 +123,14 @@ public partial class CGuiOverlappingBox : CGuiObject, Ui.IUiScrolled
 	/// <summary>How far a notch of the wheel sends it.</summary>
 	private const float Notch = 72f;
 
-	private float Along => _down ? Size.Y : Size.X;
+	private float Along => RunsDown ? Size.Y : Size.X;
 
-	private float First => _elements.Count == 0 ? 0f : _down ? _elements[0].Size.Y : _elements[0].Size.X;
+	private float First => _elements.Count == 0 ? 0f : RunsDown ? _elements[0].Size.Y : _elements[0].Size.X;
 
-	private float Length => _elements.Count == 0 ? 0f : _elements.Count * (First + _gap) - _gap;
+	/// <summary>How many lines the elements make: each its own, or so many abreast.</summary>
+	private int Lines => _abreast > 0 ? (_elements.Count + _abreast - 1) / _abreast : _elements.Count;
+
+	private float Length => _elements.Count == 0 ? 0f : Lines * (First + _gap) - _gap;
 
 	private float Most => Math.Max(0f, Length - Along);
 
@@ -229,11 +254,30 @@ public partial class CGuiOverlappingBox : CGuiObject, Ui.IUiScrolled
 		}
 	}
 
+	/// <summary>The lines of a box with so many abreast, in its middle where they do not fill it, every column at the same place in each.</summary>
+	private void LayAbreast()
+	{
+		float top = Mathf.Round(Math.Max(0f, Along - Length) / 2f);
+		float column = Size.X / _abreast;
+		for (int index = 0; index < _elements.Count; index++)
+		{
+			float at = Mathf.Round(top + index / _abreast * (First + _gap) - _offset);
+			_elements[index].Position = new Vector2(Mathf.Round(index % _abreast * column), at);
+			_elements[index].Visible = at + First > 0f && at < Along;
+		}
+		Glided?.Invoke();
+	}
+
 	/// <summary>A box that glides: each element whole beside the last, all moved by how far it is scrolled; where they fit, from the side its format names.</summary>
 	private void LayAlong()
 	{
 		_aim = Math.Clamp(_aim, 0f, Most);
 		_offset = Math.Clamp(_offset, 0f, Most);
+		if (_abreast > 0)
+		{
+			LayAbreast();
+			return;
+		}
 		float spare = Math.Max(0f, Along - Length);
 		float start = Format switch { EGuiTextFormat.Right => spare, EGuiTextFormat.Centre => Mathf.Round(spare / 2f), _ => 0f };
 		if (_down && !Mathf.IsEqualApprox(_across, Size.X))

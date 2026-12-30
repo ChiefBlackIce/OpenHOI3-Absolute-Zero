@@ -24,8 +24,9 @@ public sealed class CSpyProductionEntry
 	private readonly CConstruction _construction;
 	private readonly Func<string, string> _localise;
 
-	private CSpyProductionEntry(CGuiWindow window, CGuiContext context, CConstruction construction, CDate today)
+	private CSpyProductionEntry(CGuiWindow window, CGuiContext context, CConstruction construction, CGameState state)
 	{
+		CDate today = state.Date;
 		Window = window;
 		_construction = construction;
 		_localise = context.Localisation.Localise;
@@ -38,17 +39,19 @@ public sealed class CSpyProductionEntry
 			}
 		}
 		window.FindIcon("counter_type")?.SetSprite(CBuildQueueText.CounterSprite(construction));
-		Set("unit_name", CBuildQueueText.Name(construction));
+		Set("unit_name", construction.Building is not null ? CBuildQueueText.BuildingName(_localise, state, construction)
+			: construction.IsConvoy ? _localise(construction.IsEscorts ? "CC_ESCORT" : "CC_CONVOY")
+			: CBuildQueueText.Name(construction));
 		Set("unit_target", "");
 		Update(today);
 	}
 
 	public CGuiWindow Window { get; }
 
-	public static CSpyProductionEntry? Create(CGuiContext context, CConstruction construction, CDate today)
+	public static CSpyProductionEntry? Create(CGuiContext context, CConstruction construction, CGameState state)
 	{
 		CGuiWindow? window = CGuiWindow.CreateEntry(context, WindowName);
-		return window is null ? null : new CSpyProductionEntry(window, context, construction, today);
+		return window is null ? null : new CSpyProductionEntry(window, context, construction, state);
 	}
 
 	/// <summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using OpenHOI3.Content.Messages;
 using OpenHOI3.Gui;
@@ -58,6 +59,19 @@ public sealed partial class CMessagePopups : Control
 		GetParent().AddChild(window);
 	}
 
+	/// <summary>
+	/// Every popup of the pile closed, as by its OK: those under the one that was asked go at once, and that one by its own
+	/// way out, so that one is seen and heard going and not all of them. One taken out of the pile stays.
+	/// </summary>
+	private void CloseAll(CMessagePopup asked)
+	{
+		foreach (CMessagePopup popup in GetChildren().OfType<CMessagePopup>().Where(popup => popup != asked && popup.InPile).ToList())
+		{
+			popup.CloseQuietly();
+		}
+		asked.Close();
+	}
+
 	public void Open(CMessage message)
 	{
 		var popup = new CMessagePopup();
@@ -65,6 +79,7 @@ public sealed partial class CMessagePopups : Control
 		popup.Setup(_context, _simulation, message, keepOnScreen);
 		popup.Goto = Goto;
 		popup.SettingsAsked += OpenSettings;
+		popup.CloseAllAsked += () => CloseAll(popup);
 		AddChild(popup);
 		// Under the popups that stand: the original sends each new popup's window behind every other window.
 		MoveChild(popup, 0);

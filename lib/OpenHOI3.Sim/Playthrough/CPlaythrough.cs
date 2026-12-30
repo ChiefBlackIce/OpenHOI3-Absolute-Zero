@@ -347,6 +347,7 @@ public sealed class CPlaythrough : IDisposable
 	/// <summary>After the hour's passes, the AI's and the removals: what changed in it, and at a day's and a month's turn the day's and month's.</summary>
 	public void RunHour(CGameState state, CDate before)
 	{
+		Combat.CEncircled.Hour(state, before);   // the players told of divisions encircled, whether the game records or not
 		// The hour's shots were all settled within it; none is kept past it.
 		_shots.Clear();
 		if (!IsRecording(state))

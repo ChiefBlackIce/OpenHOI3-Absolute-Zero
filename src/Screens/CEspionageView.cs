@@ -729,7 +729,7 @@ public sealed partial class CEspionageView : CCountryView
 			queue.Clear();
 			foreach (CConstruction construction in CEspionageScreenText.SeenConstructions(State, Player, _chosen))
 			{
-				if (CSpyProductionEntry.Create(Context, construction, State.Date) is { } row)
+				if (CSpyProductionEntry.Create(Context, construction, State) is { } row)
 				{
 					_production.Add(row);
 					queue.Add(row.Window);

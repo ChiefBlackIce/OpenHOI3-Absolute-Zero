@@ -13,7 +13,7 @@ namespace OpenHOI3.Screens;
 /// </summary>
 public sealed class CBuildingMemberEntry
 {
-	private const int Pips = 10;
+	private const int Pips = 20;
 	private readonly CGuiButton? _button;
 	private readonly CGuiIcon?[] _pips = new CGuiIcon?[Pips];
 
@@ -78,13 +78,14 @@ public sealed class CBuildingMemberEntry
 		}
 		// For a row a mod declares: a building known to stand there, how much of it not known, in place of a pip left from another province.
 		Window.Publish("level", pips.Length > 0 && pips[0] == CProvinceBuildingRows.FrameOnly ? "unknown" : "known");
-		for (int pip = 0; pip < pips.Length && pip < Pips; pip++)
+		for (int pip = 0; pip < Pips; pip++)
 		{
 			if (_pips[pip] is not { } icon)
 			{
 				continue;
 			}
-			if (pips[pip] == CProvinceBuildingRows.Hidden)
+			// A building with fewer levels than the row has marks: the rest are hidden.
+			if (pip >= pips.Length || pips[pip] == CProvinceBuildingRows.Hidden)
 			{
 				icon.Visible = false;
 				continue;

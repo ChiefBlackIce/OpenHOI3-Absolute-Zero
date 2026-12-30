@@ -968,7 +968,7 @@ progress icon's fill, and for any other icon its frame's share of its frames, un
 not given: a row's height is its card's alone), `across` (how many of a gliding list's rows stand side by side, the next under them; of `uneven` rows each line is as high as the highest in it) and `border` (how far in its rows begin, its file's where not given), `rail` (a style), `row_height`, `columns`, `fill`, `pin` (section 16); a `box`'s `from` (`left`, `right`,
 `centre`), `axis` (`across`, `down`), and **`scroll = glide`**: its elements never laid over one another, as the original's
 box closes them up, but each whole and `gap` past the last, cut at the box and moved along it by the wheel and its `rail` - a list's block, at its foot, or at its right
-where it runs down, where each declared element with no width of its own is as wide as the box; a `scrollbar`'s are below; an `icon`'s `as = flag` the plain flag of the country it
+where it runs down, where each declared element with no width of its own is as wide as the box; with `across` so many stand side by side, spread over its width, the next under them, moved down where they are too many; a `scrollbar`'s are below; an `icon`'s `as = flag` the plain flag of the country it
 shows; a `window`'s are a window's (section 11); a `place`'s are a container's, for it
 *is* one (section 11.4).
 

@@ -174,6 +174,7 @@ public static class CWarfareTally
 	/// <summary>A land unit lost whole, every brigade at its full price - on top of what its battle has already counted hour by hour, as in the original.</summary>
 	public static void UnitLost(CGameState state, CCountryTag? killer, CUnit unit)
 	{
+		CLostGenerals.NoteKiller(state, killer, unit);
 		if (Player(state) is not { } player || killer is not { } by || !CMovementRules.IsLandUnit(unit) || state.Country(unit.Owner) is not { } owner)
 		{
 			return;
