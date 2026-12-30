@@ -824,7 +824,10 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 		KeepViews();
 		KeepLeans();
 		List<(CUiTreeNode Node, CUiNodeLife? Life)> played = _animated.Select(node => (node, _life.GetValueOrDefault(node.Id))).ToList();
+		CUiTree was = _tree;
 		_tree = TreeNow();
+		HashSet<string>? hovered = _life.GetValueOrDefault(_hover)?.States, held = _life.GetValueOrDefault(_held)?.States;
+		PointAgain(was);
 		_grown = false;
 		_seatByNode.Clear();
 		Watch();
@@ -836,6 +839,14 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 		_life.Clear();
 		_active.Clear();
 		_targets.Clear();
+		if (_hover >= 0 && hovered is not null)
+		{
+			LifeOf(_hover).States = hovered;                // lit as it was, the pointer still over it
+		}
+		if (_held >= 0 && held is not null)
+		{
+			LifeOf(_held).States = held;
+		}
 		GoOnPlaying(played);
 	}
 

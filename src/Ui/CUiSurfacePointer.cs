@@ -155,6 +155,21 @@ public partial class CUiSurface
 		return area is { Presses: true } && !_tree.Nodes[area.Node].IsElement && !IsAway(_tree.Nodes[area.Node]) ? area.Node : -1;
 	}
 
+	/// <summary>
+	/// The part the pointer is over and the one it holds, found again in the tree of another look, whose nodes have other
+	/// numbers. One that is gone is left as the pointer leaves it, and a press begun on it presses nothing.
+	/// </summary>
+	private void PointAgain(CUiTree was)
+	{
+		int over = _hover;
+		_hover = _tree.Again(was, _hover);
+		_held = _tree.Again(was, _held);
+		if (over >= 0 && over < was.Nodes.Count && _hover < 0)
+		{
+			Publish(was.Nodes[over].Props.Get("point")?.Block, was.Nodes[over], taken: false);
+		}
+	}
+
 	private void LeaveDead()
 	{
 		if (IsInstanceValid(this) && _hover >= 0 && _hits?.Areas.Any(area => area.Node == _hover && area.Presses) == false)

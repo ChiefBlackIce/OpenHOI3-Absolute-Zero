@@ -83,6 +83,10 @@ public sealed class CUiTreeNode
 	public bool Answers(string name) =>
 		name.Length > 0 && (Name.Equals(name, StringComparison.OrdinalIgnoreCase) || BlockName.Equals(name, StringComparison.OrdinalIgnoreCase));
 
+	/// <summary>Whether another node, of a tree built under another look, was made from the same line for the same entry and has its name.</summary>
+	public bool IsDeclaredAs(CUiTreeNode other) => Line == other.Line && Kind.Name == other.Kind.Name && File == other.File && Window == other.Window
+		&& Name.Equals(other.Name, StringComparison.OrdinalIgnoreCase) && Entry.Equals(other.Entry, StringComparison.OrdinalIgnoreCase);
+
 	/// <summary>Whether it is there under these conditions: not hidden, and every <c>when</c> of conditions alone holding.</summary>
 	public bool IsPresent(IUiConditions conditions)
 	{

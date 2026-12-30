@@ -97,6 +97,22 @@ public sealed class CUiTree
 		return Elements.Where(name => !placed.Contains(name));
 	}
 
+	/// <summary>
+	/// Where a node of the window's tree under another look stands in this one, by the line that declares it, its name and its
+	/// entry: a patch of a density's has other nodes, and what a number named there is another here, or none. -1 where this tree
+	/// has it not, or has another number of them, so that which it was cannot be said.
+	/// </summary>
+	public int Again(CUiTree was, int node)
+	{
+		if (ReferenceEquals(was, this) || node < 0 || node >= was.Nodes.Count)
+		{
+			return node >= 0 && node < Nodes.Count ? node : -1;
+		}
+		CUiTreeNode sought = was.Nodes[node];
+		List<CUiTreeNode> before = was.Nodes.Where(sought.IsDeclaredAs).ToList(), now = Nodes.Where(sought.IsDeclaredAs).ToList();
+		return before.Count == now.Count ? now[before.IndexOf(sought)].Id : -1;
+	}
+
 	/// <summary>The first node a name answers to - its name or its block's - depth first; null where none does.</summary>
 	public CUiTreeNode? Find(string name) => Nodes.FirstOrDefault(node => node.Answers(name));
 }
