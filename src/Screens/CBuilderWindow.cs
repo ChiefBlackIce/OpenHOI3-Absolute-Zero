@@ -237,6 +237,12 @@ public abstract partial class CBuilderWindow : Control
 			_shown = now;
 			Refresh();
 		}
+		EachFrame(delta);
+	}
+
+	/// <summary>What of a window is looked at every frame it is up, once all else is shown: what is typed in it.</summary>
+	protected virtual void EachFrame(double delta)
+	{
 	}
 
 	private (long Executed, int Serial, int Parallel, int Chosen) _shown = (-1, 0, 0, 0);

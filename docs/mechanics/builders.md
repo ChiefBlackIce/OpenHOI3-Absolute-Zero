@@ -631,7 +631,7 @@ quote, a brace, a backslash and the marks the texts use themselves cannot be typ
   whole of one too long - and `names_edit` the button, hidden where the second window is not declared.
 - `openhoi_division_names_edit`, over the designer: `names_text` and `names_first` the two boxes, `names_reset` which puts 1
   in the second, `names_next` what the next division would be called by them, `names_accept` - Enter in either box as well -
-  and `names_cancel`. While either box has the keyboard, a character it does not take does nothing: the designer's `cancel`
+  and `names_cancel`; one a mod's interface language declares comes and goes by its own motion, and goes with the designer. While either box has the keyboard, a character it does not take does nothing: the designer's `cancel`
   has the shortcut `c`, and the space bar starts the clock.
 
 Its words: `OPENHOI_DIVISION_NAMES_NEXT` (`$NAME$`), and the tooltips `OPENHOI_DIVISION_NAMES_EDIT_TIP` and
@@ -639,7 +639,7 @@ Its words: `OPENHOI_DIVISION_NAMES_NEXT` (`$NAME$`), and the tooltips `OPENHOI_D
 
 The template's text, the counts and each line's text are in the save (`savegame.md`, section 37).
 
-## 14. What the windows say of themselves
+## 15. What the windows say of themselves
 
 *Ours*, for a mod's declared windows (`uilanguage.md`, section 13.4); the original's are left as they are.
 
