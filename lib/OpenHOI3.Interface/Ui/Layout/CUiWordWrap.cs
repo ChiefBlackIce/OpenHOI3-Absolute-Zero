@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using OpenHOI3.Interface.Text;
 
 namespace OpenHOI3.Interface.Ui.Layout;
 
@@ -8,7 +9,8 @@ namespace OpenHOI3.Interface.Ui.Layout;
 /// that has no shaping of its own - the check's and the tests': a word goes on the line while the line holds it; a word
 /// wider than the whole line stands alone on its line and runs past it - but a run of more than forty letters is no word,
 /// and is broken after a slash: what the console's <c>debug</c> takes; a trailing space is not counted. A newline in
-/// the text breaks the line where it stands.
+/// the text breaks the line where it stands. Each line is drawn by itself, so one after a colour escape begins with the
+/// colour in force where the line before it ended (<see cref="CColouredText.CarryColour"/>), an escape taking no room.
 /// </summary>
 public static class CUiWordWrap
 {
@@ -40,7 +42,7 @@ public static class CUiWordWrap
 			}
 			lines.Add(line.TrimEnd(' '));
 		}
-		return lines;
+		return lines.Count > 1 && text.Contains(CColouredText.Escape) ? CColouredText.CarryColour(lines) : lines;
 	}
 
 	/// <summary>The widest word's width: a text's least.</summary>
