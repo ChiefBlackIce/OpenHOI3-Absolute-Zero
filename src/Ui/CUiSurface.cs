@@ -395,8 +395,8 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 		{
 			_rebuild = false;
 			_told.Clear();
+			_factChanged = false;                           // laid out by the facts as they are; one a slider tells as it is laid out lays it out again
 			Build(now);
-			_factChanged = false;                           // laid out by the facts as they are
 		}
 		bool layout = _factChanged;
 		_factChanged = false;
