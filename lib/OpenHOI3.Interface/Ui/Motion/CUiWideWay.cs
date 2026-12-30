@@ -27,17 +27,23 @@ public sealed class CUiWideWay
 	/// <summary>Whether it is wide, or on its way there; not, on its way back.</summary>
 	public bool Out { get; private set; }
 
-	/// <summary>Sent the one way or the other from a rectangle.</summary>
-	public void Send(bool wide, CUiRect from, double now, CUiMotionSpec motion)
+	/// <summary>Sent the one way or the other from a rectangle, where it stands until it begins; there at once where the motion takes no time.</summary>
+	public void Send(bool wide, CUiRect from, CUiMotionSpec motion)
 	{
 		Out = wide;
 		_from = from;
-		_since = now;
+		_since = motion.Delay + motion.Time > 0 ? double.PositiveInfinity : double.NegativeInfinity;
 		_motion = motion;
 	}
 
-	/// <summary>Put where it was sent, whatever of its way is left.</summary>
-	public void Arrive() => _motion = CUiMotionSpec.Instant;
+	/// <summary>It sets out now, unless it has.</summary>
+	public void Begin(double now)
+	{
+		if (double.IsPositiveInfinity(_since))
+		{
+			_since = now;
+		}
+	}
 
 	public bool Arrived(double now) => now - _since >= _motion.Delay + _motion.Time - 1e-9;
 

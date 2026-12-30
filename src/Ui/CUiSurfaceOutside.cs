@@ -60,6 +60,35 @@ public partial class CUiSurface
 		}
 	}
 
+	/// <summary>The heights it was laid out to in the widths it was given, the two last ones: a row of a panel made wide and put back goes between them.</summary>
+	private readonly List<(double Width, double Height)> _heights = new();
+
+	/// <summary>
+	/// The width given a row that is out of sight, which is laid out in it as it is next seen, or in a frame that has the time: until
+	/// then as high as it came out in that width before, or as it is.
+	/// </summary>
+	/// <param name="sure">Only where that height is known: a row over those that are seen moves them by it.</param>
+	/// <returns>False where it is to be laid out now.</returns>
+	public bool GiveLater(double width, bool sure)
+	{
+		int known = _heights.FindIndex(laid => Math.Abs(laid.Width - width) < 0.01);
+		if (_layout is null || !IsInsideTree() || (sure && known < 0))
+		{
+			return false;
+		}
+		if (_given is { } now && Math.Abs(now - width) < 0.01 && _givenHeight is null)
+		{
+			return true;
+		}
+		_given = width;
+		_givenHeight = null;
+		_client.LastGiven[_type.Name] = width;
+		Size_(width, known < 0 ? Placed.H : _heights[known].Height);
+		_rebuild = true;
+		_client.Animator(this).Later(this);
+		return true;
+	}
+
 	/// <summary>Let off the width it was given: as wide as what it holds again, where a density places it as it comes and another in a column.</summary>
 	private void AskAgain()
 	{

@@ -916,11 +916,23 @@ public partial class CGuiListBox : CGuiObject, Ui.IUiScrolled
 	/// <summary>The rows listed as wide as the list's are now: one left out while that changed has the width it had.</summary>
 	private void WidenAll()
 	{
-		foreach (Control entry in _entries)
+		int seen = WidensLater ? Standing.Row : 0;
+		for (int index = 0; index < _entries.Count; index++)
 		{
-			Widen(entry);
+			// One out of sight is laid out as it is next seen, or in a frame that has the time: over what shows only where its height is known.
+			if (!WidensLater || _entries[index] is not CGuiWindow { Visible: false, OwnSurface: { } surface } || Stays(_entries[index])
+				|| !surface.GiveLater(_rowWidth ?? 0f, sure: index < seen))
+			{
+				Widen(_entries[index]);
+			}
 		}
 	}
+
+	/// <summary>
+	/// Whether rows out of sight wait to be laid out in another width: set as a declared window's panel is made as large as the page
+	/// or put back (uilanguage.md, section 10.4), where a list of two hundred is given another width in the frame of a press.
+	/// </summary>
+	public bool WidensLater { get; set; }
 
 	private void Unfilter()
 	{

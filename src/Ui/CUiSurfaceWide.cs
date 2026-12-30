@@ -95,10 +95,14 @@ public partial class CUiSurface
 		_rebuild = true;                                    // all that was under it taken as it is now
 	}
 
+	/// <summary>Whether the window was laid out for the way it is on: it sets out in the frame after, so that the layout takes nothing of its time.</summary>
+	private bool _wayLaid;
+
 	private void Send(CUiTreeNode panel, bool wide, CUiRect from)
 	{
 		CUiAnimationPlay.Spec? spec = CUiAnimationPlay.Read(panel.EffectiveProps(_conditions).Get("widens"), Look);
-		_way!.Send(wide, from, CUiAnimator.Now, spec?.Motion ?? CUiMotionSpec.Instant);
+		_way!.Send(wide, from, spec?.Motion ?? CUiMotionSpec.Instant);
+		_wayLaid = false;
 		if (spec is not null)
 		{
 			Sound(spec);
@@ -124,6 +128,7 @@ public partial class CUiSurface
 		HearKeys();
 		_window.Publish(WideFact, "");
 		_rebuild = true;
+		_client.Animator(this).Later(this);                 // shut with a panel wide: laid out before it is next opened, in frames that have the time
 	}
 
 	/// <summary>An Escape: whichever panel is wide put back before the page is shut. Answers whether one was.</summary>
@@ -219,8 +224,8 @@ public partial class CUiSurface
 	private (double W, double H)? GrowingTo(int node) => _way is { } way && IsOnItsWay(_tree.Nodes[node]) && !way.Arrived(_now)
 		&& way.At(_now, _layout.Boxes[node].Rect) is var shown ? (shown.W, shown.H) : null;
 
-	/// <summary>The plate laid under a panel while it is off its place (<c>wide_style</c>).</summary>
-	private CUiComputedStyle? PlateUnder(int node) => IsOnItsWay(_tree.Nodes[node]) && _tree.Nodes[node].Props.Text("wide_style") is { Length: > 0 } style
+	/// <summary>The plate laid under a panel on its way, over what it passes (<c>wide_style</c>): arrived, there is nothing left under it.</summary>
+	private CUiComputedStyle? PlateUnder(int node) => GrowingTo(node) is not null && _tree.Nodes[node].Props.Text("wide_style") is { Length: > 0 } style
 		? new CUiStyleSheet(Look, _sources, _client.StyleChains).Compute(style, null, _conditions) : null;
 
 	/// <summary>The panel on its way moved on by the wall's clock; arrived, the page under it let go, or the panel put back among it. Answers whether it still moves.</summary>
@@ -230,6 +235,11 @@ public partial class CUiSurface
 		{
 			return false;
 		}
+		if (_wayLaid)
+		{
+			way.Begin(now);
+		}
+		_wayLaid = true;
 		if (!way.Arrived(now))
 		{
 			_drawer.Repaint(_list, panel.Id);
@@ -275,15 +285,22 @@ public partial class CUiSurface
 			{
 				return;
 			}
+			List<CUiSeat> beside = _seats.Where(seat => IsInstanceValid(seat.Control) && seat.Control != control && seat.Control.GetParent() == holder).ToList();
 			int from = control.GetIndex();
 			int last = holder.GetChildCount() - 1;
-			foreach (CUiSeat seat in _seats)
+			foreach (CUiSeat seat in beside)
 			{
-				if (seat.Control is CGuiWindow && IsInstanceValid(seat.Control) && seat.Control.GetParent() == holder && seat.Control != control
-					&& seat.Control.GetIndex() > from && NodeOf(seat) is { } node && node.Id > panel.Id && !wide.Hides(node))
+				if (seat.Control is CGuiWindow && seat.Control.GetIndex() > from && NodeOf(seat) is { } node && node.Id > panel.Id && !wide.Hides(node)
+					&& !wide.IsOnTheWay(node))
 				{
 					last = Math.Min(last, seat.Control.GetIndex() - 1);
 				}
+			}
+			// What its screen put at a place of the page since stands over those windows too: under them, where the file has it.
+			foreach (CUiSeat seat in beside.Where(seat => seat.Control.GetIndex() > last && NodeOf(seat) is { } node && wide.Hides(node)).ToList())
+			{
+				holder.MoveChild(seat.Control, last + 1);
+				last++;
 			}
 			if (last > from)
 			{

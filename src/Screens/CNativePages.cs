@@ -298,7 +298,7 @@ public partial class CNativePages : Control
 				// by standing under them.
 				if (page.Opener is not null)
 				{
-					bool uncovered = page.OpenerWithin || !_hostCovered(page.Page.Host);
+					bool uncovered = page.OpenerWithin ? !page.Opener.UnderPanel : !_hostCovered(page.Page.Host);
 					if (fresh)
 					{
 						page.Opener.Visible = uncovered;
@@ -422,7 +422,7 @@ public partial class CNativePages : Control
 		{
 			Open(page);
 		}
-		if (!up || page.Window is null || page.Canvas is null)
+		if (!up || page.Window is null || page.Canvas is null || page.Window.UnderPanel)
 		{
 			return;
 		}

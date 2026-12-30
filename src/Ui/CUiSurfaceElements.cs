@@ -28,6 +28,10 @@ public partial class CUiSurface
 				continue;
 			}
 			CUiTreeNode? node = NodeOf(seat);
+			if (seat.Control is CGuiWindow put_)
+			{
+				put_.UnderPanel = node is not null && _layout.Wide?.Hides(node) == true;
+			}
 			if (node is null || !_layout.Boxes.TryGetValue(node.Id, out CUiBox? box))
 			{
 				// Not placed by the variant on screen, or hidden by its screen: the first hidden by the surface.
@@ -348,7 +352,9 @@ public partial class CUiSurface
 			list.Resize(new Vector2(room.Size.X - beside, room.Size.Y));
 			list.StayWider = props.Has("pin") ? beside : 0f;
 			list.Across = across;
+			list.WidensLater = _way is not null && !_wayLaid;
 			list.RowWidth = Mathf.Floor((room.Size.X - beside - 2f * list.Border - (across - 1) * list.Gap) / across);
+			list.WidensLater = false;
 			list.Relayout();                                // cut to its new height, which its offsets may have set already
 		}
 	}

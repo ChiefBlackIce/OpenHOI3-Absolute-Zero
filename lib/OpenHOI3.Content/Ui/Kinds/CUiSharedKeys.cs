@@ -99,7 +99,7 @@ public static class CUiSharedKeys
 	{
 		CUiKeys.Either(CUiKeys.Bool("widens"), CUiWindowKind.Animation("widens")) with
 			{ Doc = "the action `widen` of its name makes it as large as the `wide_area` it stands in, and back: by a `grow`, or at once with `yes`", Capability = "widens" },
-		CUiKeys.Name("wide_style") with { Doc = "the plate laid under it from the press until it is back in its place, over what it covers", Capability = "widens" },
+		CUiKeys.Name("wide_style") with { Doc = "the plate laid under it while it is on its way, over what it passes", Capability = "widens" },
 	};
 
 	/// <summary>Every container's (section 10.1), with <c>each</c> and its <c>key</c> (13.3) and <c>walk</c> (16).</summary>

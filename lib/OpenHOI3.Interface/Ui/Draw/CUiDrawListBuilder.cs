@@ -116,7 +116,7 @@ public sealed class CUiDrawListBuilder
 	/// <summary>How large a panel that <c>widens</c> is drawn on its way (section 10.4), from the corner it is laid out at; null for one that is not on it.</summary>
 	public Func<int, (double W, double H)?>? Growing { get; set; }
 
-	/// <summary>The plate under such a panel while it is off its place; null while it is in it.</summary>
+	/// <summary>The plate under such a panel while it is on its way; null at rest.</summary>
 	public Func<int, CUiComputedStyle?>? Under { get; set; }
 
 	/// <summary>How far past a panel at rest what stands in it may still be drawn: anywhere.</summary>

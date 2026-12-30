@@ -408,6 +408,12 @@ public partial class CGuiWindow : CGuiObject
 	/// <summary>The surface of the declared window this one is placed in and laid out by; null where it is laid out alone.</summary>
 	internal Ui.CUiSurface? LaidBy { get; set; }
 
+	/// <summary>
+	/// Whether it lies under a panel of its screen's that is made as large as the page (<c>docs/mechanics/uilanguage.md</c>, section
+	/// 10.4), which keeps it hidden: who shows it each frame leaves it so, and gathers nothing for it.
+	/// </summary>
+	public bool UnderPanel { get; internal set; }
+
 	private Dictionary<string, string>? _facts;
 
 	/// <summary>

@@ -132,15 +132,20 @@ public class UiWideTests
 		CUiRect place = new(100, 100, 200, 100), room = new(0, 0, 1000, 500);
 		var motion = new CUiMotionSpec(0.2, CUiEaseSpec.Linear);
 		static void Near(CUiRect wanted, CUiRect found) => Assert.True(wanted.Holds(found, 1e-6) && found.Holds(wanted, 1e-6), $"{wanted} {found}");
-		way.Send(true, place, 5, motion);
+		way.Send(true, place, motion);
+		Assert.Equal(place, way.At(4, room));                                                // laid out for it, and not yet on its way
+		Assert.False(way.Arrived(4));
+		way.Begin(5);
+		way.Begin(5.05);                                                                     // it has begun
 		Assert.Equal(place, way.At(5, room));
 		Near(new CUiRect(50, 50, 600, 300), way.At(5.1, room));
 		Assert.False(way.Arrived(5.1));
-		way.Send(false, way.At(5.1, room), 5.1, motion);
+		way.Send(false, way.At(5.1, room), motion);
+		way.Begin(5.1);
 		Near(new CUiRect(50, 50, 600, 300), way.At(5.1, place));
 		Assert.True(way.Arrived(5.3));
 		Assert.Equal(place, way.At(5.3, place));
-		way.Send(true, place, 6, CUiMotionSpec.Instant);                                     // no motion: there at once
+		way.Send(true, place, CUiMotionSpec.Instant);                                        // no motion: there at once
 		Assert.True(way.Arrived(6));
 		Assert.Equal(room, way.At(6, room));
 	}

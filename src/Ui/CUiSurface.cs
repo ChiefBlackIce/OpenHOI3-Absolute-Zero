@@ -1107,6 +1107,15 @@ public partial class CUiSurface : Control, IUiMoving, IUiTips, Interface.Ui.Layo
 		{
 			Callable.From(LeaveDead).CallDeferred();        // a key that can no longer be pressed is lit no longer
 		}
+		if (_given is { } laidIn && _givenHeight is null)
+		{
+			_heights.RemoveAll(laid => Math.Abs(laid.Width - laidIn) < 0.01);
+			_heights.Add((laidIn, placed.H));
+			if (_heights.Count > 2)
+			{
+				_heights.RemoveAt(0);
+			}
+		}
 		PlaceWindow(placed);
 		PlaceElements();
 		LayWide();
