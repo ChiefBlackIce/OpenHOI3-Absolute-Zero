@@ -217,15 +217,15 @@ public class CombatTacticTests
 	}
 
 	[Fact]
-	public void A_tactic_weighs_less_the_further_its_aggressiveness_is_from_the_leader_s()
+	public void A_tactic_of_the_leader_s_leaning_weighs_more_and_one_of_the_other_less()
 	{
 		CCombatTactic reckless = Tactic(1, "tactic_reckless_assault", attacker: true, basis: "2", aggressiveness: "1");
 		CGameState state = State(out CCountry germany, out CCountry poland, reckless);
 		CCombat combat = Battle(state, germany, poland);
 
-		Assert.Equal(1000, CCombatTactics.Weight(state, combat, combat.Attacker, reckless, 0, 0, 0));        // 2 * (1 - 1 * 0.5)
-		Assert.Equal(2000, CCombatTactics.Weight(state, combat, combat.Attacker, reckless, 1000, 0, 0));
-		Assert.Equal(1000, CCombatTactics.Weight(state, combat, combat.Attacker, reckless, -1000, 0, 0));    // the distance is held to 1
+		Assert.Equal(2000, CCombatTactics.Weight(state, combat, combat.Attacker, reckless, 0, 0, 0));        // no aggression set: its own weight
+		Assert.Equal(4000, CCombatTactics.Weight(state, combat, combat.Attacker, reckless, 1000, 0, 0));     // 2 / (1 - 1 * 0.5)
+		Assert.Equal(1000, CCombatTactics.Weight(state, combat, combat.Attacker, reckless, -1000, 0, 0));    // 2 * (1 - 1 * 0.5)
 	}
 
 	[Fact]
